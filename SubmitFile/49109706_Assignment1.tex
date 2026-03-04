@@ -1,0 +1,136 @@
+\documentclass[10pt,a4paper,noindent]{article}
+
+% Your detail and answers are entered after the preamble
+
+%% PREAMBLE: Do not remove any commands %%
+%=========================================
+\newcommand*\CourseCode{STAT3006} 
+\newcommand*\CourseName{Statistical Learning} 
+\newcommand*\Session{Semester 1, 2026} 
+\newcommand*\Title{Assignment 01}
+
+\title{\CourseCode\ \CourseName\ (\Session)\\
+\Title }%-- \textbf{Report Template}}
+\date{} % keep this blank
+
+\usepackage{graphicx,amssymb,caption}
+%\usepackage{minted} % For including pretty code
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{geometry}
+\geometry{margin=13mm, bottom=20mm}
+\usepackage{titling}
+\setlength{\droptitle}{-2cm}
+
+\begin{document}
+\maketitle
+\vspace{-30mm}
+
+
+%% ENTER YOUR DETAILS HERE %%
+%=============================
+\section*{Name: Haoyun Jiang% Your name here
+}
+\section*{Student ID: 49109706% Your SID number here
+}
+\section*{Student email: haoyun.jiang@student.uq.edu.au % Your email address
+}
+
+\noindent
+Note: Please enter the name, student ID number and student email to reflect your identity. When submitting to Gradescope, ensure you mark the start of each question. 
+
+\medskip\hrule
+
+%% ENTER YOUR ANSWERS BELOW %%
+%=============================
+\bigskip\noindent
+\textbf{Question 1} (Complete your full answer to Question 1 on the remainder of page 1)
+
+\textbf{High-Dimensional Distance Analysis}
+
+\textbf{(a) CLT and Delta Method for $D_d$}
+
+Let $x = (x_1, \ldots, x_d)^\top$, $y = (y_1, \ldots, y_d)^\top \in \mathbb{R}^d$. For each coordinate $j = 1, \ldots, d$:
+\begin{itemize}
+	\item $x_j$ and $y_j$ are independent;
+	\item $(x_j, y_j)$ are independent across $j$;
+	\item All coordinates are IID.
+\end{itemize}
+
+Define $z_j = |x_j - y_j|^p$, so $z_1, \ldots, z_d$ are IID with $\mathbb{E}[z_j] = \mu_z$, $\mathrm{Var}(z_j) = \sigma_z^2$.
+
+Let $S_d = \sum_{j=1}^d z_j$, and $D_d = (S_d)^{1/p}$.
+
+\textbf{Step 1: CLT for $S_d$}
+
+By the Central Limit Theorem (CLT):
+\begin{align*}
+	S_d &\approx N(d\mu_z, d\sigma_z^2)
+\end{align*}
+
+\textbf{Step 2: Delta Method for $D_d$}
+
+$D_d = g(S_d)$, where $g(s) = s^{1/p}$.
+
+By the Delta Method:
+\begin{align*}
+	\mathrm{Var}(D_d) &\approx [g'(d\mu_z)]^2 \cdot \mathrm{Var}(S_d) \\
+	g'(s) &= \frac{1}{p} s^{1/p - 1} \\
+	g'(d\mu_z) &= \frac{1}{p} (d\mu_z)^{1/p - 1}
+\end{align*}
+
+So,
+\begin{align*}
+	\mathrm{Var}(D_d) &\approx \left[ \frac{1}{p} (d\mu_z)^{1/p - 1} \right]^2 d\sigma_z^2 \\
+	\mathrm{std}(D_d) &\approx \frac{1}{p} (d\mu_z)^{1/p - 1} \sqrt{d}\sigma_z
+\end{align*}
+
+The expectation:
+\begin{align*}
+	\mathbb{E}[D_d] &\approx (d\mu_z)^{1/p}
+\end{align*}
+
+\textbf{(b) Contrast Ratio and Suitability for k-NN}
+
+Consider the ratio:
+\begin{align*}
+	\frac{\mathrm{std}(D_d)}{\mathbb{E}[D_d]} &\approx \frac{\frac{1}{p} (d\mu_z)^{1/p - 1} \sqrt{d}\sigma_z}{(d\mu_z)^{1/p}} \\
+	&= \frac{1}{p} \frac{\sigma_z}{\mu_z} d^{-1/2}
+\end{align*}
+
+As $d \to \infty$, $\frac{\mathrm{std}(D_d)}{\mathbb{E}[D_d]} \to 0$, meaning the contrast between nearest and farthest points vanishes.
+
+For $p=1$ (Manhattan norm), the convergence is slower, so the distance distribution remains more spread out, making k-NN more effective at distinguishing neighbors. For $p=2$ (Euclidean norm), the ratio shrinks faster, and distances concentrate, reducing k-NN effectiveness.
+
+\textbf{Conclusion:} The Manhattan norm ($\ell_1$) is more suitable for k-NN in high dimensions because it preserves greater contrast between distances, improving neighbor discrimination.
+
+\newpage\noindent
+\textbf{Question 2} (Complete your full answer to Question 2 on page 2)
+
+% Your answer to Question 2 goes here
+
+\newpage\noindent
+\textbf{Question 3} (Complete your full answer to Question 3 on page 3)
+
+% Your answer to Question 3 goes here
+
+\newpage\noindent
+\textbf{Question 4} (Complete your full answer to Question 4 on page 4)
+
+% Your answer to Question 4 goes here
+
+\newpage\noindent
+\textbf{Question 5} (Complete your full answer to Question 5 on page 5)
+
+% Your answer to Question 5 goes here
+
+\newpage\noindent
+\textbf{Question 6} (Complete your full answer to Question 6 on page 6)
+
+% Your answer to Question 6 goes here
+
+\newpage\noindent
+\textbf{Appendix/References} (Include references and usage of Generative AI on the last page)
+
+% Your references and discussion of AI tools goes here
+
+\end{document}

@@ -237,7 +237,60 @@ So consistency typically requires model complexity to increase with $n$ (e.g., t
 \newpage\noindent
 \textbf{Question 4: Cost-complexity Pruning for Decision Trees}
 
-% Your answer to Question 4 goes here
+\textbf{(a) Why a fully grown tree can have $R_n(T)=0$}
+
+If we grow a classification tree until each leaf contains exactly one training observation, then each leaf is pure (its label is exactly that observation's label). Therefore the fitted tree predicts every training point correctly, so
+\[
+R_n(T)=\frac{1}{n}\sum_{i=1}^n \mathbf{1}\{\hat f_T(x_i)\neq y_i\}=0.
+\]
+
+\textbf{(b) Why this does not imply small test error}
+
+Zero training error only means interpolation of the training sample. A very deep tree has high variance and can fit noise/idiosyncrasies in the sample, so its generalization error can still be large. In other words, $R_n(T)$ can be small while test error remains high (overfitting).
+
+\textbf{(c) Why $\alpha\to\infty$ gives a single-leaf tree}
+
+Cost-complexity objective is
+\[
+R_\alpha(T)=R_n(T)+\alpha|T|, \qquad \alpha\ge 0.
+\]
+For any tree, $|T|\ge 1$. As $\alpha\to\infty$, the penalty term $\alpha|T|$ dominates $R_n(T)\in[0,1]$. Hence minimizing $R_\alpha(T)$ is asymptotically equivalent to minimizing $|T|$, whose minimum is achieved at $|T|=1$ (the stump with no split, i.e., a single leaf). So the minimizer converges to the single-leaf tree.
+
+\textbf{(d) Why increasing $\alpha$ trades variance for bias}
+
+Larger $\alpha$ penalizes complexity more strongly, so the selected tree has fewer leaves and smoother decision boundaries.
+\begin{itemize}
+	\item Variance decreases: simpler trees are less sensitive to sample fluctuations.
+	\item Bias increases: overly simple partitions underfit nonlinear structure.
+\end{itemize}
+Thus increasing $\alpha$ performs the standard variance-bias tradeoff.
+
+\textbf{(e) Empirical pruning path on noisy nonlinear data}
+
+Using the exact setup in the question:
+\begin{itemize}
+	\item Data: \texttt{make\_moons(n\_samples=1000, noise=0.5, random\_state=0)}
+	\item Split: 50\% train / 50\% test with \texttt{random\_state=0}
+	\item Model: \texttt{DecisionTreeClassifier} and \texttt{cost\_complexity\_pruning\_path}
+\end{itemize}
+
+Numerical summary from the pruning path:
+\begin{itemize}
+	\item Number of candidate $\alpha$ values: $33$
+	\item Fully grown tree ($\alpha=0$): leaves $=98$, train error $=0.0000$, test error $=0.2860$
+	\item Best test error: $0.1960$ at $\alpha=0.00536646$ with $6$ leaves
+	\item Extreme pruning (largest $\alpha=0.14892285$): leaves $=1$, train error $=0.4920$, test error $=0.5080$
+\end{itemize}
+
+The first plot shows that training error increases monotonically as $\alpha$ grows (tree is pruned more). Test error first decreases (variance reduction), reaches a minimum at intermediate complexity, then increases again (bias dominates). The second plot confirms that leaf count decreases sharply with $\alpha$, linking model complexity directly to this bias-variance pattern.
+
+\begin{center}
+	\includegraphics[width=0.85\textwidth]{../Code/question4_error_vs_alpha.png}
+\end{center}
+
+\begin{center}
+	\includegraphics[width=0.85\textwidth]{../Code/question4_leaves_vs_alpha.png}
+\end{center}
 
 \newpage\noindent
 \textbf{Question 5: Bayesian Linear Regression}

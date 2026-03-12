@@ -10,6 +10,7 @@ template/
 __MACOSX/
 
 .vscode/
+.venvs/
 
 SubmitFile/49109706_Assignment1.aux
 SubmitFile/49109706_Assignment1.fdb_latexmk

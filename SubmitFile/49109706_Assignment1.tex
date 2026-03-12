@@ -365,11 +365,83 @@ so $\lambda=\sigma^2/\tau^2$ is the ridge penalty strength. Therefore:
 \newpage\noindent
 \textbf{Question 6: Logistic Regression and Perfect Separation Paradox}
 
-% Your answer to Question 6 goes here
+Let $s_i = 2y_i-1\in\{-1,+1\}$ and logistic link $\sigma(t)=\frac{1}{1+e^{-t}}$.  
+For data $(x_i,y_i)_{i=1}^n$, the log-likelihood is
+\[
+\ell(\theta)
+= \sum_{i=1}^n \Big[y_i\log\sigma(x_i^\top\theta)+(1-y_i)\log(1-\sigma(x_i^\top\theta))\Big]
+= -\sum_{i=1}^n \log\big(1+e^{-s_i x_i^\top\theta}\big).
+\]
+
+\textbf{(a) Why the MLE does not exist under perfect separation}
+
+Perfect separation means there exists $\theta^\star$ such that
+\[
+s_i x_i^\top\theta^\star > 0,\qquad i=1,\dots,n.
+\]
+Consider the ray $\theta_t=t\theta^\star$ with $t>0$. Then for every $i$,
+\[
+s_i x_i^\top\theta_t = t\,s_i x_i^\top\theta^\star \to \infty,
+\]
+so each term satisfies
+\[
+-\log\big(1+e^{-s_i x_i^\top\theta_t}\big) \uparrow 0.
+\]
+Hence
+\[
+\ell(\theta_t) \uparrow 0 \quad \text{as } t\to\infty.
+\]
+But for any finite $\theta$, each term is strictly negative, so $\ell(\theta)<0$. Therefore the supremum is
+\[
+\sup_\theta \ell(\theta)=0,
+\]
+yet it is not attained at any finite parameter value. So a finite MLE does not exist, and optimization drives $\|\hat\theta\|\to\infty$ along a separating direction.
+
+Intuition: with perfect separation, the model can always increase likelihood by making predicted probabilities closer to 1 on the positive side and 0 on the negative side, which requires larger and larger coefficient magnitude.
+
+\textbf{(b) Why regularization gives a finite solution}
+
+With ridge regularization, maximize
+\[
+\ell_\lambda(\theta)=\ell(\theta)-\frac{\lambda}{2}\|\theta\|_2^2,\qquad \lambda>0.
+\]
+Equivalent minimization form:
+\[
+\min_\theta\; \Big[-\ell(\theta)+\frac{\lambda}{2}\|\theta\|_2^2\Big].
+\]
+The quadratic penalty is coercive (goes to $\infty$ as $\|\theta\|\to\infty$ in minimization form), so it prevents divergence. Also, adding $\frac{\lambda}{2}\|\theta\|_2^2$ makes the objective strongly convex (equivalently, $\ell_\lambda$ is strictly concave), yielding a unique finite optimizer.
+
+Effects of regularization:
+\begin{itemize}
+	\item Coefficients are shrunk toward zero and remain finite even under separation.
+	\item Predicted probabilities stay away from exact 0/1, improving numerical stability.
+	\item Training likelihood is no longer pushed to its unregularized supremum (0), but variance is reduced and out-of-sample generalization is typically better.
+\end{itemize}
 
 \newpage\noindent
 \textbf{Appendix/References} (Include references and usage of Generative AI on the last page)
 
-% Your references and discussion of AI tools goes here
+\textbf{References}
+
+\begin{enumerate}
+\item Hastie, T., Tibshirani, R., \& Friedman, J. (2009). \textit{The Elements of Statistical Learning} (2nd ed.). Springer.
+\item James, G., Witten, D., Hastie, T., \& Tibshirani, R. (2021). \textit{An Introduction to Statistical Learning} (2nd ed.). Springer.
+\item Murphy, K. P. (2012). \textit{Machine Learning: A Probabilistic Perspective}. MIT Press.
+\item Bishop, C. M. (2006). \textit{Pattern Recognition and Machine Learning}. Springer.
+\item Scikit-learn Developers. (2026). \textit{scikit-learn documentation}. \texttt{https://scikit-learn.org/stable/}
+\item Lecture notes and tutorial materials for STAT3006/7305 (Semester 1, 2026), The University of Queensland.
+\end{enumerate}
+
+\textbf{Usage of Generative AI}
+
+I used Generative AI (GitHub Copilot, GPT-5.3-Codex) as a study assistant to:
+\begin{itemize}
+\item improve wording and structure of written explanations,
+\item check derivation steps for clarity,
+\item help draft Python code for numerical experiments and plotting,
+\item assist with LaTeX formatting and document editing.
+\end{itemize}
+
+All mathematical reasoning, code execution, numerical outputs, figure generation, and final verification were reviewed and validated by me before submission.
 
 \end{document}

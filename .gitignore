@@ -9,6 +9,8 @@ template/
 .DS_Store
 __MACOSX/
 
+.vscode/
+
 SubmitFile/49109706_Assignment1.aux
 SubmitFile/49109706_Assignment1.fdb_latexmk
 SubmitFile/49109706_Assignment1.fls

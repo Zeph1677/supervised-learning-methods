@@ -170,7 +170,69 @@ The figure below displays both the test error and cross-validation error curves:
 \newpage\noindent
 \textbf{Question 3: Approximation and Stability of Decision Trees}
 
-% Your answer to Question 3 goes here
+\textbf{(a) Approximating a Diagonal Boundary}
+
+Let the Bayes region for class 1 be
+\[
+\mathcal{A} = \{(x_1,x_2)\in [0,1]^2: x_2 > x_1\},
+\]
+whose boundary is the diagonal line $x_2=x_1$.
+
+\textbf{(i) Why depth-1 is poor.}
+
+A depth-1 CART tree makes exactly one axis-aligned split, either $x_1\le t$ (vertical line) or $x_2\le t$ (horizontal line). So its decision boundary is one vertical/horizontal line, producing two rectangles. But the Bayes boundary is diagonal. Geometrically, no single vertical/horizontal line can align with the diagonal, so one large triangular region is always misclassified. Hence depth-1 has large irreducible approximation error.
+
+\textbf{(ii) Depth lower bound for error $\varepsilon$.}
+
+For an axis-aligned tree of depth $d$, the number of leaves is at most
+\[
+L \le 2^d.
+\]
+Any such tree induces a piecewise-constant region that can approximate $\mathcal{A}$ by a staircase-type union of rectangles. Let the staircase have $m$ vertical steps ($m\le L$). Write step widths as $w_1,\dots,w_m$ with $w_i>0$ and $\sum_{i=1}^m w_i=1$.
+
+Within each strip, the best constant height approximation to the diagonal gives area error at least $\frac{1}{2}w_i^2$. Therefore total symmetric-difference area satisfies
+\[
+\operatorname{Err} \ge \frac12\sum_{i=1}^m w_i^2.
+\]
+By Cauchy (or Jensen),
+\[
+\sum_{i=1}^m w_i^2 \ge \frac{(\sum_i w_i)^2}{m}=\frac1m,
+\]
+so
+\[
+\operatorname{Err} \ge \frac{1}{2m} \ge \frac{1}{2L} \ge \frac{1}{2\cdot 2^d}.
+\]
+If we require $\operatorname{Err}\le \varepsilon$, then necessarily
+\[
+\frac{1}{2\cdot 2^d} \le \varepsilon
+\quad\Longrightarrow\quad
+2^d \ge \frac{1}{2\varepsilon}
+\quad\Longrightarrow\quad
+d \ge \log_2\!\left(\frac{1}{2\varepsilon}\right).
+\]
+Hence
+\[
+d \ge C\log(1/\varepsilon)
+\]
+for some constant $C>0$ (e.g. $C=1/\log 2$ up to additive constants), i.e. required depth grows on the order of $O(\log(1/\varepsilon))$.
+
+\textbf{(b) Instability of Trees}
+
+\textbf{(i) Why a tiny perturbation can drastically change a tree.}
+
+CART is built greedily: each split is chosen by maximizing impurity reduction among many candidate thresholds. A small change in one sample can alter the best split at some node (especially when several candidates are close), and once an early split changes, the downstream subset of data at child nodes changes too. This can cascade through the full recursive procedure, producing a very different tree structure and different predictions on large regions.
+
+\textbf{(ii) Why k-NN is usually more stable.}
+
+In k-NN there is no global recursive partition. Changing one observation only affects predictions for query points where that sample enters/leaves the local set of $k$ nearest neighbors. So the effect is local (mainly near Voronoi boundaries) and typically small, especially for moderate/large $k$. Therefore k-NN is generally more stable under small perturbations than single decision trees.
+
+\textbf{(c) Statistical Consistency of Fixed-Depth Trees}
+
+In general, \textbf{no}: a decision tree with fixed depth is not universally statistically consistent.
+
+Reason: fixed depth means a fixed-capacity hypothesis class (at most $2^d$ leaves, axis-aligned piecewise-constant boundaries). As $n\to\infty$, estimation error can vanish inside this class, but approximation error to the Bayes classifier need not vanish. For problems like the diagonal boundary $x_2=x_1$, any fixed-depth axis-aligned tree has a strictly positive approximation gap. Thus its risk converges to the best risk within the restricted class, not necessarily to Bayes risk.
+
+So consistency typically requires model complexity to increase with $n$ (e.g., tree depth/leaves growing appropriately, with regularity conditions).
 
 \newpage\noindent
 \textbf{Question 4: Cost-complexity Pruning for Decision Trees}

@@ -295,7 +295,72 @@ The first plot shows that training error increases monotonically as $\alpha$ gro
 \newpage\noindent
 \textbf{Question 5: Bayesian Linear Regression}
 
-% Your answer to Question 5 goes here
+Consider
+\[
+y = X\theta + \varepsilon, \qquad \varepsilon\sim N(0,\sigma^2 I_n), \qquad
+\theta\sim N(0,\tau^2 I_p),
+\]
+with $X\in\mathbb{R}^{n\times p}$ full column rank and $\sigma^2$ known.
+
+By Gaussian conjugacy, the posterior is
+\[
+\theta\mid y \sim N(m_n,\Sigma_n),
+\]
+where
+\[
+\Sigma_n^{-1} = \frac{1}{\sigma^2}X^\top X + \frac{1}{\tau^2}I_p,
+\qquad
+m_n = \Sigma_n\frac{1}{\sigma^2}X^\top y.
+\]
+Equivalently,
+\[
+\Sigma_n = \left(\frac{1}{\sigma^2}X^\top X + \frac{1}{\tau^2}I_p\right)^{-1},
+\qquad
+m_n = \left(X^\top X + \frac{\sigma^2}{\tau^2}I_p\right)^{-1}X^\top y.
+\]
+
+\textbf{(a) Regime $\tau^2 \to \infty$}
+
+As $\tau^2\to\infty$, we have $1/\tau^2\to 0$, so
+\[
+\Sigma_n \to \left(\frac{1}{\sigma^2}X^\top X\right)^{-1}
+= \sigma^2(X^\top X)^{-1},
+\]
+and
+\[
+m_n \to (X^\top X)^{-1}X^\top y = \hat\theta_{\mathrm{OLS}}.
+\]
+
+Interpretation: the prior becomes very diffuse (essentially non-informative), so the posterior is dominated by the likelihood. The Bayesian estimator (posterior mean) converges to OLS, and posterior uncertainty matches the usual Gaussian linear-model covariance around OLS.
+
+\textbf{(b) Regime $\tau^2 \to 0$}
+
+As $\tau^2\to 0$, we have $1/\tau^2\to\infty$, hence
+\[
+\Sigma_n = \left(\frac{1}{\sigma^2}X^\top X + \frac{1}{\tau^2}I_p\right)^{-1}
+\to 0_{p\times p},
+\]
+and for the mean,
+\[
+m_n
+= \left(X^\top X + \frac{\sigma^2}{\tau^2}I_p\right)^{-1}X^\top y
+\to 0_p,
+\]
+because the term $\frac{\sigma^2}{\tau^2}I_p$ dominates $X^\top X$.
+
+Interpretation: the prior places overwhelming mass near $\theta=0$, so the posterior is strongly shrunk toward zero regardless of data. In the limit, both posterior mean and posterior variance collapse at zero: the model is fully prior-dominated.
+
+\textbf{Connection to ridge form.}
+
+The posterior mean can be written as
+\[
+m_n = \arg\min_\theta \left\{\frac{1}{2\sigma^2}\|y-X\theta\|_2^2 + \frac{1}{2\tau^2}\|\theta\|_2^2\right\},
+\]
+so $\lambda=\sigma^2/\tau^2$ is the ridge penalty strength. Therefore:
+\begin{itemize}
+	\item $\tau^2\to\infty$ corresponds to $\lambda\to 0$ (no shrinkage, OLS);
+	\item $\tau^2\to 0$ corresponds to $\lambda\to\infty$ (complete shrinkage to zero).
+\end{itemize}
 
 \newpage\noindent
 \textbf{Question 6: Logistic Regression and Perfect Separation Paradox}

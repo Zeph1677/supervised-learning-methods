@@ -60,7 +60,7 @@ print(f"  k=200: CV_Error={cv_errors[-1]:.4f}")
 
 # Save data to file for later plotting
 print("\nSaving data...")
-np.savez('e:\\vscode\\STAT3006-A1\\question2_data.npz', 
+np.savez('Code/question2_data.npz', 
          k_values=k_values, 
          test_errors=test_errors, 
          cv_errors=cv_errors)

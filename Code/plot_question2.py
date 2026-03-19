@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # Load saved data
-data = np.load('e:\\vscode\\STAT3006-A1\\question2_data.npz')
+data = np.load('Code/question2_data.npz')
 k_values = data['k_values']
 test_errors = data['test_errors']
 cv_errors = data['cv_errors']
@@ -29,6 +29,6 @@ plt.grid(True, alpha=0.3)
 plt.tight_layout()
 
 # Save figure
-plt.savefig('e:\\vscode\\STAT3006-A1\\question2_plot.png', dpi=300, bbox_inches='tight')
+plt.savefig('Code/question2_plot.png', dpi=300, bbox_inches='tight')
 print("Plot saved as 'question2_plot.png'")
 plt.show()

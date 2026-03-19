@@ -400,32 +400,67 @@ The first plot shows that training error increases monotonically as $\alpha$ gro
 \textbf{Code Snippet Used for Question 4}
 
 \begin{lstlisting}
+def misclassification_error(y_true, y_pred):
+    return np.mean(y_true != y_pred)
 import numpy as np
+import matplotlib.pyplot as plt
 from sklearn.datasets import make_moons
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
 
-X, y = make_moons(n_samples=1000, noise=0.5, random_state=0)
-X_train, X_test, y_train, y_test = train_test_split(
-	X, y, test_size=0.5, random_state=0
-)
+def err(y1, y2):
+    return np.mean(y1 != y2)
 
-full_tree = DecisionTreeClassifier(random_state=0)
-full_tree.fit(X_train, y_train)
-path = full_tree.cost_complexity_pruning_path(X_train, y_train)
+X, y = make_moons(n_samples=1000, noise=0.5, random_state=0)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.5, random_state=0)
+
+tree = DecisionTreeClassifier(random_state=0)
+tree.fit(X_train, y_train)
+path = tree.cost_complexity_pruning_path(X_train, y_train)
 ccp_alphas = path.ccp_alphas
 
-train_errors, test_errors, leaf_counts = [], [], []
-for alpha in ccp_alphas:
-	clf = DecisionTreeClassifier(random_state=0, ccp_alpha=alpha)
-	clf.fit(X_train, y_train)
-	train_errors.append(np.mean(clf.predict(X_train) != y_train))
-	test_errors.append(np.mean(clf.predict(X_test) != y_test))
-	leaf_counts.append(clf.get_n_leaves())
+train_err = []
+test_err = []
+leaves = []
+for a in ccp_alphas:
+    clf = DecisionTreeClassifier(random_state=0, ccp_alpha=a)
+    clf.fit(X_train, y_train)
+    train_err.append(err(y_train, clf.predict(X_train)))
+    test_err.append(err(y_test, clf.predict(X_test)))
+    leaves.append(clf.get_n_leaves())
+train_err = np.array(train_err)
+test_err = np.array(test_err)
+leaves = np.array(leaves)
+best = np.argmin(test_err)
 
-best_idx = np.argmin(test_errors)
-best_alpha = ccp_alphas[best_idx]
-best_test_error = test_errors[best_idx]
+print("alphas:", len(ccp_alphas))
+print("full tree leaves:", leaves[0], "train error:", train_err[0], "test error:", test_err[0])
+print("best alpha:", ccp_alphas[best], "best test error:", test_err[best], "leaves:", leaves[best])
+print("most pruned leaves:", leaves[-1], "train error:", train_err[-1], "test error:", test_err[-1])
+
+np.savez("Code/question4_data.npz", ccp_alphas=ccp_alphas, train_err=train_err, test_err=test_err, leaves=leaves, best=best)
+
+plt.figure()
+plt.plot(ccp_alphas, train_err, label="Train Error")
+plt.plot(ccp_alphas, test_err, label="Test Error")
+plt.scatter(ccp_alphas[best], test_err[best], color="red", label="Best Test Error")
+plt.xscale("log")
+plt.xlabel("ccp_alpha")
+plt.ylabel("Error")
+plt.title("Error vs ccp_alpha")
+plt.legend()
+plt.savefig("Code/question4_error_vs_alpha.png")
+
+plt.figure()
+plt.plot(ccp_alphas, leaves, label="Leaves", color="purple")
+plt.xscale("log")
+plt.xlabel("ccp_alpha")
+plt.ylabel("Leaves")
+plt.title("Leaves vs ccp_alpha")
+plt.savefig("Code/question4_leaves_vs_alpha.png")
+
+print("Saved: question4_data.npz, question4_error_vs_alpha.png, question4_leaves_vs_alpha.png")
+
 \end{lstlisting}
 
 \newpage\noindent

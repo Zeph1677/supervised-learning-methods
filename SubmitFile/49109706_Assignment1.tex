@@ -178,39 +178,98 @@ The figure below displays both the test error and cross-validation error curves:
 
 \textbf{Code Snippet Used for Question 2}
 
+% 第一部分代码
 \begin{lstlisting}
 import numpy as np
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.model_selection import cross_val_score
 
-np.random.seed(0)
-
+# Generate data function from assignment
 def generate_data(n):
-	X = np.random.uniform(-3, 3, (n, 2))
-	r = np.sqrt(X[:, 0]**2 + X[:, 1]**2)
-	y = (r > 1.5).astype(int)
-	noise_idx = np.random.choice(n, int(0.2 * n), replace=False)
-	y[noise_idx] = 1 - y[noise_idx]
-	return X, y
+    X = np.random.uniform(-3, 3, (n, 2))
+    # True nonlinear boundary (circle)
+    r = np.sqrt(X[:, 0]**2 + X[:, 1]**2)
+    y = (r > 1.5).astype(int)
+    # Add strong label noise (20%)
+    noise_idx = np.random.choice(n, int(0.2 * n), replace=False)
+    y[noise_idx] = 1 - y[noise_idx]
+    return X, y
 
+np.random.seed(0)
 X_train, y_train = generate_data(500)
 X_test, y_test = generate_data(10000)
 
+# (a) Numerically estimate TestErr(k) for k = 1,...,200
 k_values = np.arange(1, 201)
-test_errors, cv_errors = [], []
+test_errors = []
 
 for k in k_values:
-	knn = KNeighborsClassifier(n_neighbors=k)
-	knn.fit(X_train, y_train)
-	y_pred = knn.predict(X_test)
-	test_errors.append(np.mean(y_pred != y_test))
+    knn = KNeighborsClassifier(n_neighbors=k)
+    knn.fit(X_train, y_train)
+    y_pred = knn.predict(X_test)
+    test_err = np.mean(y_pred != y_test)
+    test_errors.append(test_err)
 
-	cv_scores = cross_val_score(knn, X_train, y_train,
-								cv=5, scoring='accuracy')
-	cv_errors.append(1 - cv_scores.mean())
+test_errors = np.array(test_errors)
 
-optimal_k_test = np.argmin(test_errors) + 1
-optimal_k_cv = np.argmin(cv_errors) + 1
+# (b) Computing 5-fold CV error
+cv_errors = []
+for k in k_values:
+    knn = KNeighborsClassifier(n_neighbors=k)
+    scores = cross_val_score(knn, X_train, y_train, cv=5)
+    cv_errors.append(1 - scores.mean())
+cv_errors = np.array(cv_errors)
+
+# Save data to file for later plotting
+np.savez('Code/question2_data.npz', k_values=k_values, test_errors=test_errors, cv_errors=cv_errors)
+
+# (d) Analysis - Compare CV to Test Error
+print("\n===== Simple Analysis =====")
+print("Best k (Test Error):", np.argmin(test_errors)+1, "Error:", np.min(test_errors))
+print("Best k (CV Error):", np.argmin(cv_errors)+1, "Error:", np.min(cv_errors))
+
+print("\nk   TestErr   CVErr   Diff")
+for k in [1,5,10,20,50,100,150,200]:
+    print(f"{k:3d}  {test_errors[k-1]:.4f}  {cv_errors[k-1]:.4f}  {cv_errors[k-1]-test_errors[k-1]:.4f}")
+
+cor = np.corrcoef(test_errors, cv_errors)[0,1]
+print("Correlation between Test and CV error:", round(cor,4))
+
+print("\nSome observations:")
+print("- Small k: low bias, high variance. Test error at k=1:", round(test_errors[0],4))
+print("- Large k: high bias, low variance. Test error at k=200:", round(test_errors[199],4))
+print("- CV curve is similar to test error curve, so CV is useful for model selection.")
+print("- Data has 20% label noise, so best k is not too large.")
+
+\end{lstlisting}
+
+% 第二部分代码
+\begin{lstlisting}
+import numpy as np
+import matplotlib.pyplot as plt
+
+data = np.load('Code/question2_data.npz')
+k = data['k_values']
+test_err = data['test_errors']
+cv_err = data['cv_errors']
+
+plt.plot(k, test_err, label='Test Error')
+plt.plot(k, cv_err, label='CV Error')
+
+best_k_test = np.argmin(test_err) + 1
+best_k_cv = np.argmin(cv_err) + 1
+plt.plot(best_k_test, test_err[best_k_test-1], 'bo', label=f'Best k(Test)={best_k_test}')
+plt.plot(best_k_cv, cv_err[best_k_cv-1], 'rs', label=f'Best k(CV)={best_k_cv}')
+
+plt.xlabel('k')
+plt.ylabel('Error')
+plt.title('kNN Test/CV Error')
+plt.legend()
+plt.grid(True)
+plt.savefig('Code/question2_plot.png')
+print('Plot saved as question2_plot.png')
+plt.show()
+
 \end{lstlisting}
 
 \newpage\noindent

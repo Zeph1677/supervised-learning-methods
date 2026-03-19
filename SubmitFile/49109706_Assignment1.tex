@@ -16,11 +16,20 @@
 
 \usepackage{graphicx,amssymb,caption,amsmath}
 %\usepackage{minted} % For including pretty code
+\usepackage{listings}
 \renewcommand{\familydefault}{\sfdefault}
 \usepackage{geometry}
 \geometry{margin=13mm, bottom=20mm}
 \usepackage{titling}
 \setlength{\droptitle}{-2cm}
+\lstset{
+	language=Python,
+	basicstyle=\ttfamily\small,
+	frame=single,
+	breaklines=true,
+	columns=fullflexible,
+	showstringspaces=false
+}
 
 \begin{document}
 \maketitle
@@ -169,7 +178,7 @@ The figure below displays both the test error and cross-validation error curves:
 
 \textbf{Code Snippet Used for Question 2}
 
-\begin{verbatim}
+\begin{lstlisting}
 import numpy as np
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.model_selection import cross_val_score
@@ -202,7 +211,7 @@ for k in k_values:
 
 optimal_k_test = np.argmin(test_errors) + 1
 optimal_k_cv = np.argmin(cv_errors) + 1
-\end{verbatim}
+\end{lstlisting}
 
 \newpage\noindent
 \textbf{Question 3: Approximation and Stability of Decision Trees}
@@ -328,6 +337,37 @@ The first plot shows that training error increases monotonically as $\alpha$ gro
 \begin{center}
 	\includegraphics[width=0.85\textwidth]{../Code/question4_leaves_vs_alpha.png}
 \end{center}
+
+\textbf{Code Snippet Used for Question 4}
+
+\begin{lstlisting}
+import numpy as np
+from sklearn.datasets import make_moons
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = make_moons(n_samples=1000, noise=0.5, random_state=0)
+X_train, X_test, y_train, y_test = train_test_split(
+	X, y, test_size=0.5, random_state=0
+)
+
+full_tree = DecisionTreeClassifier(random_state=0)
+full_tree.fit(X_train, y_train)
+path = full_tree.cost_complexity_pruning_path(X_train, y_train)
+ccp_alphas = path.ccp_alphas
+
+train_errors, test_errors, leaf_counts = [], [], []
+for alpha in ccp_alphas:
+	clf = DecisionTreeClassifier(random_state=0, ccp_alpha=alpha)
+	clf.fit(X_train, y_train)
+	train_errors.append(np.mean(clf.predict(X_train) != y_train))
+	test_errors.append(np.mean(clf.predict(X_test) != y_test))
+	leaf_counts.append(clf.get_n_leaves())
+
+best_idx = np.argmin(test_errors)
+best_alpha = ccp_alphas[best_idx]
+best_test_error = test_errors[best_idx]
+\end{lstlisting}
 
 \newpage\noindent
 \textbf{Question 5: Bayesian Linear Regression}

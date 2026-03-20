@@ -321,11 +321,11 @@ k-NN does not build a global recursive partition of the feature space. If one tr
 
 \textbf{(c) Statistical Consistency of Fixed-Depth Trees}
 
-In general, \textbf{no}: a decision tree with fixed depth is not universally statistically consistent.
+In general, the answer is \textbf{no}: a decision tree with fixed depth is not universally statistically consistent.
 
-Reason: fixed depth means a fixed-capacity hypothesis class (at most $2^d$ leaves, axis-aligned piecewise-constant boundaries). As $n\to\infty$, estimation error can vanish inside this class, but approximation error to the Bayes classifier need not vanish. For problems like the diagonal boundary $x_2=x_1$, any fixed-depth axis-aligned tree has a strictly positive approximation gap. Thus its risk converges to the best risk within the restricted class, not necessarily to Bayes risk.
+The key reason is that fixed depth corresponds to a fixed-capacity hypothesis class (with at most $2^d$ leaves and axis-aligned piecewise-constant decision boundaries). As $n\to\infty$, the estimation error within this class may go to zero, but the approximation error to the Bayes classifier does not necessarily vanish. For example, for a diagonal boundary such as $x_2=x_1$, any fixed-depth axis-aligned tree still has a strictly positive approximation gap. Therefore, its risk converges to the best achievable risk in this restricted class, which is not guaranteed to equal the Bayes risk.
 
-So consistency typically requires model complexity to increase with $n$ (e.g., tree depth/leaves growing appropriately, with regularity conditions).
+So, to obtain consistency, model complexity usually needs to grow with $n$ (for example, increasing tree depth or number of leaves under suitable regularity conditions).
 
 \newpage\noindent
 \textbf{Question 4: Cost-complexity Pruning for Decision Trees}
@@ -480,17 +480,17 @@ m_n = \left(X^\top X + \frac{\sigma^2}{\tau^2}I_p\right)^{-1}X^\top y.
 
 \textbf{(a) Regime $\tau^2 \to \infty$}
 
-As $\tau^2\to\infty$, we have $1/\tau^2\to 0$, so
+When $\tau^2 \to \infty$, we have $1/\tau^2 \to 0$. Hence
 \[
 \Sigma_n \to \left(\frac{1}{\sigma^2}X^\top X\right)^{-1}
 = \sigma^2(X^\top X)^{-1},
 \]
 and
 \[
-	m_n \to (X^\top X)^{-1}X^\top y = \hat\theta_{\mathrm{OLS}}.
+m_n \to (X^\top X)^{-1}X^\top y = \hat\theta_{\mathrm{OLS}}.
 \]
 
-Interpretation: the prior becomes very diffuse (essentially non-informative), so the posterior is dominated by the likelihood. The Bayesian estimator (posterior mean) converges to OLS, and posterior uncertainty matches the usual Gaussian linear-model covariance around OLS.
+Interpretation: as $\tau^2$ becomes very large, the prior is very flat (almost non-informative), so the posterior is mainly determined by the data likelihood. Therefore, the posterior mean approaches the OLS estimator, and the posterior covariance approaches the usual Gaussian linear-model covariance around OLS.
 
 \textbf{(b) Regime $\tau^2 \to 0$}
 
@@ -538,29 +538,29 @@ For data $(x_i,y_i)_{i=1}^n$, the log-likelihood is
 
 \textbf{(a) Why the MLE does not exist under perfect separation}
 
-Perfect separation means there exists $\theta^\star$ such that
+Perfect separation means there exists some $\theta^\star$ such that
 \[
 s_i x_i^\top\theta^\star > 0,\qquad i=1,\dots,n.
 \]
-Consider the ray $\theta_t=t\theta^\star$ with $t>0$. Then for every $i$,
+Now consider the direction $\theta_t=t\theta^\star$ with $t>0$. For each $i$,
 \[
 s_i x_i^\top\theta_t = t\,s_i x_i^\top\theta^\star \to \infty,
 \]
-so each term satisfies
+so each log-likelihood term satisfies
 \[
 -\log\big(1+e^{-s_i x_i^\top\theta_t}\big) \uparrow 0.
 \]
-Hence
+Therefore,
 \[
 \ell(\theta_t) \uparrow 0 \quad \text{as } t\to\infty.
 \]
-But for any finite $\theta$, each term is strictly negative, so $\ell(\theta)<0$. Therefore the supremum is
+However, for any finite $\theta$, every term is strictly negative, so $\ell(\theta)<0$. Hence
 \[
 \sup_\theta \ell(\theta)=0,
 \]
-yet it is not attained at any finite parameter value. So a finite MLE does not exist, and optimization drives $\|\hat\theta\|\to\infty$ along a separating direction.
+but this value is never achieved at any finite parameter. This means a finite MLE does not exist, and the optimizer pushes $\|\hat\theta\|$ to infinity along a separating direction.
 
-Intuition: with perfect separation, the model can always increase likelihood by making predicted probabilities closer to 1 on the positive side and 0 on the negative side, which requires larger and larger coefficient magnitude.
+Intuitively, under perfect separation, the model can always increase the likelihood by pushing predicted probabilities closer to 1 for one class and 0 for the other, which requires coefficients with larger and larger magnitude.
 
 \textbf{(b) Why regularization gives a finite solution}
 

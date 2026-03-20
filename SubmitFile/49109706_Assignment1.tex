@@ -157,23 +157,13 @@ The figure below displays both the test error and cross-validation error curves:
 \textbf{(e) Comments on k-NN Performance}
 
 \begin{enumerate}
-	\item \textbf{Bias-Variance Tradeoff:} The results clearly demonstrate the classic bias-variance tradeoff:
-	\begin{itemize}
-		\item Small $k$ (e.g., $k=1$--10): High variance, low bias. The classifier overfits to noise, with error $\approx 0.30$--0.35.
-		\item Moderate $k$ (e.g., $k=30$--50): Balanced bias-variance. Error drops to $\approx 0.22$, the best performance.
-		\item Large $k$ (e.g., $k > 100$): Low variance, high bias. The classifier under-smooths and generalizes poorly, with error $> 0.25$.
-	\end{itemize}
+	\item \textbf{Predictive performance:} The error curve is U-shaped in $k$. Very small $k$ (e.g., 1--10) overfits noisy labels and gives relatively high error, very large $k$ (e.g., $>100$) underfits and also increases error, and a moderate $k$ (around 30--50 in this experiment) gives the best generalization. This is the usual bias-variance trade-off for $k$-NN.
 	
-	\item \textbf{Dataset Characteristics:} The optimal $k \approx 40$ suggests that the training data has local structure that is best captured by considering roughly 40 nearest neighbors (from $n=500$ total). Given:
-	\begin{itemize}
-		\item A highly nonlinear circular decision boundary, and
-		\item 20\% label noise,
-	\end{itemize}
-	the algorithm needs enough neighbors to smooth out noise while remaining local enough to capture the boundary curvature.
+	\item \textbf{Compute time:} Training time for $k$-NN is minimal because it mainly stores the training set. Prediction is the expensive step: for each test point, distances to many training points must be computed and then the $k$ nearest are selected. As $k$ increases, neighbor selection/voting becomes slightly more expensive, but the dominant cost is still the distance computation over all training samples.
 	
-	\item \textbf{Noise Robustness:} Despite 20\% label noise, the minimum test error of $\approx 0.22$ shows that $k$-NN with appropriate $k$ still learns useful decision boundaries. Smaller $k$ values struggle more with noise (higher variance), while larger $k$ values attempt to average over noise at the cost of under-fitting.
+	\item \textbf{Storage:} $k$-NN is a memory-based method, so storage cost is high compared with parametric models. It must keep essentially all training features (and labels), i.e., storage grows roughly linearly with sample size $n$ and dimension $d$.
 	
-	\item \textbf{Model Selection Tool:} The close agreement between CV and test error validates that cross-validation is a principled approach to choosing $k$ in the absence of a held-out test set, as is typical in real-world applications.
+	\item \textbf{Practical implication:} In this dataset, choosing $k$ by 5-fold CV gives a value close to the test-optimal region, so CV provides a good balance between predictive accuracy and robustness. However, even with a good $k$, $k$-NN can be computationally heavy at prediction time and memory-intensive for large datasets.
 \end{enumerate}
 
 \textbf{Code Snippet Used for Question 2}

@@ -1,6 +1,6 @@
 STAT3006/7305 (S1-2026): Assignment 01
 Due: 20-March-2026 @5:00pm
-1. The Anatomy of Distance in High Dimensions [10 marks each]
+1. The Anatomy of Distance in High Dimensions [5 marks each]
 In high-dimensional spaces (d → ∞), the “contrast” between the farthest and nearest
 points diminishes. However, the ‘ (Manhattan) norm is often considered “better” for
 1
@@ -39,18 +39,23 @@ j=1
 1
 (a) Use the Central Limit Theorem (Appendix A) on S and the Delta Method (Ap-
 d
-pendix B) on the function g(s) = s1/p to derive the standard deviation (contrast)
-of D .
+pendix B) with the function g(s) = s1/p to derive an approximation for the standard
+deviation (contrast) of D .
 d
-(b) Why does the ratio
+(b) Using the Law of Large Numbers, argue that for large d the sum S = Pd z
+d j=1 j
+concentratesarounditsmean. Usingthisaswellastheresultfrompart(a),estimate
+the leading-order growth of the ratio
 std(D )
 d
-,
 E[D ]
 d
-imply that ‘ is more “suitable” for k-NN than ‘ as d → ∞?
+as d → ∞.
+(c) Considering the asymptotic behaviours derived in parts (a) and (b), explain why
+the ‘ norm is considered more “suitable” for k-NN than the ‘ norm in high-
 1 2
-2. k-NN Classification and Cross-Validation [2 marks each]
+dimensional spaces.
+2. k-NN Classification and Cross-Validation [3 marks each]
 In this question, by comparing the true test error to the cross-validation (CV) estimate,
 you explore the test misclassification rate of k-NN as a function of k, illustrating the
 bias-variance trade-off.
@@ -74,10 +79,10 @@ np.random.seed(0)
 # Highly nonlinear + noisy dataset
 def generate_data(n):
 X = np.random.uniform(-3, 3, (n, 2))
+2
 # True nonlinear boundary (circle)
 r = np.sqrt(X[:, 0]**2 + X[:, 1]**2)
 y = (r > 1.5).astype(int)
-2
 # Add strong label noise (20%)
 noise_idx = np.random.choice(n, int(0.2 * n), replace=False)
 y[noise_idx] = 1 - y[noise_idx]
@@ -88,8 +93,9 @@ d
 V(k) for the same range
 of k.
 (c) Plot both curves on the same graph.
-(d) Compare the CV estimate to the true test error.
-(e) Comment on the performance of k-NN with respect to k.
+(d) Compare the CV estimate to the estimated test error.
+(e) Comment on the performance of k-NN with respect to k in terms of predictive
+performance, compute time, and storage.
 Note: For this question, you can use functions from scikit-learn machine learning
 library, namely KNeighborsClassifier and cross_val_score. They are designed to:
 • construct k-NN classifiers easily,
@@ -108,10 +114,10 @@ x ≤ t.
 j
 Throughout, assume that x is distributed uniformly on [0,1]2.
 (a) Approximating a Diagonal Boundary
+3
 Assume the decision boundary of the Bayes optimal classifier is the diagonal line
 x = x ,
 2 1
-3
 so that
 
  1 if x > x ,
@@ -136,27 +142,27 @@ structure and predictions).
 (ii) Contrast this behaviour with that of k-nearest neighbors. Why is k-NN typi-
 cally more stable under small perturbations?
 (c) Statistical Consistency
-Is a decision tree with fixed depth statistically consistent as n → ∞? That is, does
-itsrisk/errornecessarilyconvergetotheBayesrisk(error)asthesamplesizegrows?
-Provide a clear justification for your answer.
+Is a decision tree with fixed depth statistically consistent in the sense that its clas-
+sification risk/error converges to the Bayes risk/error as n → ∞? Provide a clear
+justification for your answer.
 4. Cost-complexity Pruning for Decision Trees [5 marks each]
 Let T denote a decision tree and let |T| denote the number of leaves. For a classification
 problem with training data D, define the empirical misclassification rate
+4
 1 n
 R (T) = X 1{f ˆ (x ) 6= y }.
 n T i i
 n
 i=1
-4
 Cost-complexity pruning considers the penalized objective
-R (T) = R (T)+α|T|,
+L (T) = R (T)+α|T|,
 α n
 where α ≥ 0 is a tuning parameter.
 (a) Show that if a decision tree is grown until each leaf contains a single observation,
 then R (T) = 0.
 n
 (b) Explain why this does not imply small test error.
-(c) Show that as α → ∞, the minimizer of R (T) is the tree with a single leaf.
+(c) Show that as α → ∞, the minimizer of L (T) is the tree with a single leaf.
 α
 (d) Explain why increasing α trades variance for bias.
 (e) Generate a noisy nonlinear dataset in R2 using the following code:
@@ -175,12 +181,12 @@ machine learning library. In particular:
 • DecisionTreeClassifier allows you to build a decision tree with a specified
 maximum depth using a single line of code, and provides convenient methods
 for computing predictions and misclassification errors.
+5
 • cost_complexity_pruning_path can be used to compute the cost–complexity
 pruning sequence (also known as the α-path), which shows how the effective
 complexity of the tree changes as you prune it. This is useful for visualising
 and understanding model complexity and for selecting an appropriate level of
 pruning.
-5
 Using these built-in functions is recommended, as they help you avoid common
 implementation errors and focus on understanding the behaviour of decision trees,
 their complexity, and the effect of pruning.
@@ -214,10 +220,10 @@ it diverges to infinity) in this perfectly separable scenario.
 2
 ridge penalty) allows us to obtain a finite solution even in the presence of perfect
 separation. What is the effect of regularisation on the estimates and the likelihood?
+6
 100 marks in total
 Note:
 • This assignment counts for 15% of the total mark for the course.
-6
 • Although not mandatory, if you could type up your work, e.g., LaTex, it would be
 greatly appreciated.
 • Show all your work and attach your code and all the plots (if there is a programming

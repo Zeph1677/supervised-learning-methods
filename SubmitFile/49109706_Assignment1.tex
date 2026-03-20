@@ -496,20 +496,24 @@ Interpretation: the prior becomes very diffuse (essentially non-informative), so
 
 \textbf{(b) Regime $\tau^2 \to 0$}
 
-As $\tau^2\to 0$, we have $1/\tau^2\to\infty$, hence
+\textbf{Result:} As $\tau^2 \to 0$, we get
 \[
-\Sigma_n = \left(\frac{1}{\sigma^2}X^\top X + \frac{1}{\tau^2}I_p\right)^{-1}
-\to 0_{p\times p},
+m_n \to 0_p, \qquad \Sigma_n \to 0_{p\times p}.
 \]
-and for the mean,
-\[
-m_n
-= \left(X^\top X + \frac{\sigma^2}{\tau^2}I_p\right)^{-1}X^\top y
-\to 0_p,
-\]
-because the term $\frac{\sigma^2}{\tau^2}I_p$ dominates $X^\top X$.
 
-Interpretation: the prior places overwhelming mass near $\theta=0$, so the posterior is strongly shrunk toward zero regardless of data. In the limit, both posterior mean and posterior variance collapse at zero: the model is fully prior-dominated.
+From
+\[
+\Sigma_n^{-1} = \frac{1}{\sigma^2}X^\top X + \frac{1}{\tau^2}I_p,
+\]
+when $\tau^2 \to 0$, the term $\frac{1}{\tau^2}I_p \to \infty$ and dominates, so $\Sigma_n^{-1}$ becomes very large and therefore $\Sigma_n \to 0$.
+
+Also,
+\[
+m_n = \left(X^\top X + \frac{\sigma^2}{\tau^2}I_p\right)^{-1}X^\top y.
+\]
+Since $\frac{\sigma^2}{\tau^2}I_p$ dominates $X^\top X$ as $\tau^2 \to 0$, the inverse term goes to $0$, hence $m_n \to 0$.
+
+So in this regime, the prior is very concentrated at zero, and the posterior is almost completely controlled by the prior rather than the data.
 
 \textbf{Connection to ridge form.}
 

@@ -145,27 +145,25 @@ The figure below displays both the test error and cross-validation error curves:
 \textbf{(d) Comparison of CV Estimate to True Test Error}
 
 \begin{enumerate}
-	\item \textbf{Agreement:} The CV estimate tracks the test error remarkably well. The correlation between CV and test errors is $r = 0.9537$, indicating a strong positive relationship.
-	
-	\item \textbf{Optimal $k$ Selection:} While the CV-selected $k$ (30) differs slightly from the test-optimal $k$ (44), both select similar models in the good range ($k \approx 30$--50), where the error is near minimum.
-	
-	\item \textbf{Bias Pattern:} CV tends to slightly overestimate test error on average (mean CV error $\approx 0.2726$ vs. mean test error $\approx 0.2638$). This is expected since CV is computed on the same training data used for model fitting, yet it still provides a reliable proxy for generalization performance.
-	
-	\item \textbf{Reliability for Model Selection:} The strong correlation and close agreement between CV and test curves validate that 5-fold CV is useful for selecting hyperparameters without access to a separate test set.
-\end{enumerate}
+    \item \textbf{Overall trend:} The CV curve follows the test-error curve quite closely. Their correlation is $r = 0.9537$, which shows a strong positive relationship.
 
+    \item \textbf{Best $k$:} The best $k$ from CV is 30, while the best $k$ from test error is 44. Although they are not exactly the same, both are in the low-error region ($k \approx 30$--50), so the selected model complexity is very similar.
+
+    \item \textbf{Slight overestimation:} On average, CV is a bit higher than the test error (mean CV error $\approx 0.2726$ vs. mean test error $\approx 0.2638$). This is reasonable because each CV model is trained on fewer samples in each fold, so the estimate is often slightly conservative.
+
+    \item \textbf{Practical takeaway:} Since the two curves are close and highly correlated, 5-fold CV works well for choosing $k$ when a true test set is not available.
+\end{enumerate}
 \textbf{(e) Comments on k-NN Performance}
 
 \begin{enumerate}
-	\item \textbf{Predictive performance:} The error curve is U-shaped in $k$. Very small $k$ (e.g., 1--10) overfits noisy labels and gives relatively high error, very large $k$ (e.g., $>100$) underfits and also increases error, and a moderate $k$ (around 30--50 in this experiment) gives the best generalization. This is the usual bias-variance trade-off for $k$-NN.
-	
-	\item \textbf{Compute time:} Training time for $k$-NN is minimal because it mainly stores the training set. Prediction is the expensive step: for each test point, distances to many training points must be computed and then the $k$ nearest are selected. As $k$ increases, neighbor selection/voting becomes slightly more expensive, but the dominant cost is still the distance computation over all training samples.
-	
-	\item \textbf{Storage:} $k$-NN is a memory-based method, so storage cost is high compared with parametric models. It must keep essentially all training features (and labels), i.e., storage grows roughly linearly with sample size $n$ and dimension $d$.
-	
-	\item \textbf{Practical implication:} In this dataset, choosing $k$ by 5-fold CV gives a value close to the test-optimal region, so CV provides a good balance between predictive accuracy and robustness. However, even with a good $k$, $k$-NN can be computationally heavy at prediction time and memory-intensive for large datasets.
+    \item \textbf{Predictive performance:} The error curve is clearly U-shaped as $k$ changes. When $k$ is very small (e.g., 1--10), the model is sensitive to noise and tends to overfit, so the error is relatively high. When $k$ is very large (e.g., $>100$), the model becomes too smooth and underfits, so the error also rises. In this experiment, a moderate $k$ (around 30--50) gives the best generalization performance, which matches the usual bias-variance trade-off in $k$-NN.
+    
+    \item \textbf{Compute time:} The training stage of $k$-NN is fast because it mainly stores the training data. The main computational cost is at prediction time: for each query point, distances to many training samples must be computed, and then the $k$ nearest neighbors are selected. As $k$ increases, neighbor voting is slightly more expensive, although distance computation over all training points remains the dominant cost.
+    
+    \item \textbf{Storage:} $k$-NN is a memory-based method, so its storage requirement is relatively high compared with parametric models. It needs to keep almost all training features and labels, so memory usage grows approximately linearly with both sample size $n$ and feature dimension $d$.
+    
+    \item \textbf{Practical implication:} For this dataset, selecting $k$ by 5-fold CV gives a value close to the test-optimal range, so CV provides a good balance between accuracy and robustness in model selection. However, even with a well-chosen $k$, $k$-NN can still be expensive at prediction time and memory-demanding on large datasets.
 \end{enumerate}
-
 \textbf{Code Snippet Used for Question 2}
 
 % 第一部分代码
@@ -315,11 +313,11 @@ for some constant $C>0$ (e.g. $C=1/\log 2$ up to additive constants), i.e. requi
 
 \textbf{(i) Why a tiny perturbation can drastically change a tree.}
 
-CART is built greedily: each split is chosen by maximizing impurity reduction among many candidate thresholds. A small change in one sample can alter the best split at some node (especially when several candidates are close), and once an early split changes, the downstream subset of data at child nodes changes too. This can cascade through the full recursive procedure, producing a very different tree structure and different predictions on large regions.
+CART is trained in a greedy way: at each node, it chooses the split that gives the largest impurity reduction among many candidate thresholds. Because of this, even a very small change in one observation can change which split is selected at a node (especially when several candidates perform similarly). If an early split changes, the data sent to later child nodes also changes, and this effect can propagate through the rest of the tree-building process. As a result, the final tree structure and predictions over large regions can be quite different.
 
 \textbf{(ii) Why k-NN is usually more stable.}
 
-In k-NN there is no global recursive partition. Changing one observation only affects predictions for query points where that sample enters/leaves the local set of $k$ nearest neighbors. So the effect is local (mainly near Voronoi boundaries) and typically small, especially for moderate/large $k$. Therefore k-NN is generally more stable under small perturbations than single decision trees.
+k-NN does not build a global recursive partition of the feature space. If one training observation is slightly changed, only query points for which that observation enters or leaves the local set of $k$ nearest neighbors are affected. So the influence is usually local (mainly near Voronoi boundaries) and often limited, especially when $k$ is moderate or large. Therefore, under small perturbations, k-NN is generally more stable than a single decision tree.
 
 \textbf{(c) Statistical Consistency of Fixed-Depth Trees}
 

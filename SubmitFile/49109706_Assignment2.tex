@@ -182,6 +182,93 @@ Rotational invariance means the distribution is isotropic: rotating the coordina
 
 \textbf{Question 2: Overparameterisation and Implicit Regularisation}
 
+\medskip
+\noindent\textbf{(a) Show that there exist infinitely many interpolating solutions.}
+
+We consider
+\[
+\min_{\theta\in\mathbb{R}^p}\|X\theta-y\|_2^2,
+\qquad X\in\mathbb{R}^{n\times p},\ p>n,
+\]
+with linearly independent rows of $X$. Hence $\operatorname{rank}(X)=n$.
+
+If $\theta_0$ is one interpolating solution (so $X\theta_0=y$), then for any
+$v\in\operatorname{Null}(X)$,
+\[
+X(\theta_0+v)=X\theta_0+Xv=y+0=y,
+\]
+so $\theta_0+v$ is also interpolating.
+
+By rank-nullity,
+\[
+\dim(\operatorname{Null}(X))=p-\operatorname{rank}(X)=p-n>0,
+\]
+so the null space contains infinitely many vectors. Therefore there are infinitely many interpolating solutions.
+
+\medskip
+\noindent\textbf{(b) Why the minimum-norm solution can generalise well despite interpolation.}
+
+Any interpolating solution can be written as
+\[
+\theta_0=\theta^\dagger+v,
+\qquad
+\theta^\dagger=X^\top(XX^\top)^{-1}y,
+\qquad
+v\in\operatorname{Null}(X).
+\]
+Among all vectors satisfying $X\theta=y$, $\theta^\dagger$ is the unique one in
+$\operatorname{Range}(X^\top)$ and has the smallest Euclidean norm.
+
+Intuitively, the null-space component $v$ does not change training predictions (because $Xv=0$), but it can make the parameter vector unnecessarily large and highly sensitive to noise. Such extra degrees of freedom increase model complexity without improving training fit. Choosing $v=0$ removes these unconstrained directions and yields the most stable interpolator.
+
+So even though $\theta^\dagger$ interpolates training data, it can generalise better because it is the least-complex (minimum-norm) solution among all exact-fit models.
+
+\medskip
+\noindent\textbf{(c) Implicit regularisation of gradient descent}
+
+Gradient descent is
+\[
+\theta_{t+1}=\theta_t-\eta X^\top(X\theta_t-y),
+\qquad \theta_0=0,
+\]
+with step size chosen for convergence.
+
+\medskip
+\noindent\textbf{(i) Show $\lim_{t\to\infty}\theta_t=\theta^\dagger$.}
+
+First, each update adds a vector in $\operatorname{Range}(X^\top)$, and
+$\theta_0=0\in\operatorname{Range}(X^\top)$, so by induction
+\[
+\theta_t\in\operatorname{Range}(X^\top)\quad\text{for all }t.
+\]
+
+Let $z_t=X\theta_t$. Multiplying the update by $X$ gives
+\[
+z_{t+1}=z_t-\eta XX^\top(z_t-y).
+\]
+Since rows of $X$ are linearly independent, $XX^\top$ is positive definite. For suitable
+$\eta$ (e.g. $0<\eta<2/\lambda_{\max}(XX^\top)$), this linear iteration converges to the unique fixed point $z_\infty=y$.
+Hence
+\[
+X\theta_\infty=y,
+\]
+so $\theta_\infty$ is an interpolating solution.
+
+From above, every iterate lies in $\operatorname{Range}(X^\top)$, and thus so does the limit:
+$\theta_\infty\in\operatorname{Range}(X^\top)$. But there is exactly one interpolating solution in this subspace, namely
+\[
+\theta^\dagger=X^\top(XX^\top)^{-1}y.
+\]
+Therefore
+\[
+\lim_{t\to\infty}\theta_t=\theta_\infty=\theta^\dagger.
+\]
+
+\medskip
+\noindent\textbf{(ii) Why this is called implicit regularisation.}
+
+No explicit penalty term such as $\lambda\|\theta\|_2^2$ is added to the objective. However, the optimisation dynamics (gradient descent) together with initialisation ($\theta_0=0$) automatically select the minimum-norm interpolating solution. Thus regularisation is induced by the algorithm itself, not by an explicit regulariser in the loss; this is why it is called \emph{implicit regularisation}.
+
 \newpage\noindent
 \textbf{Question 3: Implicit Bias and Double Descent for Logistic Regression}
 

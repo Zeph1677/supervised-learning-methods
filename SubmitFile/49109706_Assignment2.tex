@@ -272,6 +272,109 @@ No explicit penalty term such as $\lambda\|\theta\|_2^2$ is added to the objecti
 \newpage\noindent
 \textbf{Question 3: Implicit Bias and Double Descent for Logistic Regression}
 
+\medskip
+\noindent\textbf{(a) Margin and Geometry}
+
+\medskip
+\noindent\textbf{(i) Equivalence between maximum-margin form and hard-margin SVM form.}
+
+Define
+\[
+\gamma(\theta)=\min_{1\le i\le n} y_i x_i^\top\theta.
+\]
+The constrained maximum-margin problem is
+\[
+\max_{\|\theta\|_2=1} \gamma(\theta).
+\]
+Now consider the hard-margin SVM form:
+\[
+\min_{\theta}\ \|\theta\|_2
+\quad\text{s.t.}\quad
+y_i x_i^\top\theta\ge 1,\ \forall i.
+\]
+
+To see equivalence, use scaling. For any separator $\theta\neq 0$, let
+$u=\theta/\|\theta\|_2$ with $\|u\|_2=1$. Then
+\[
+\gamma(u)=\min_i y_i x_i^\top u
+= \frac{1}{\|\theta\|_2}\min_i y_i x_i^\top\theta.
+\]
+If we scale a unit vector $u$ by $1/\gamma(u)$, i.e. $\tilde\theta=u/\gamma(u)$, then
+\[
+y_i x_i^\top \tilde\theta = \frac{y_i x_i^\top u}{\gamma(u)}\ge 1,
+\]
+so $\tilde\theta$ is feasible for SVM and
+\[
+\|\tilde\theta\|_2=\frac{1}{\gamma(u)}.
+\]
+Hence maximizing margin over unit vectors is the same as minimizing norm under margin constraints; the optimizers correspond by positive rescaling.
+
+\medskip
+\noindent\textbf{(ii) Why maximizing margin means low complexity.}
+
+A larger geometric margin means the classifier boundary stays farther from training points. This increases tolerance to perturbations and reduces sensitivity to sample noise. In capacity terms (e.g., VC/Rademacher-type intuition), larger margin classifiers are effectively simpler and tend to generalise better than narrow-margin separators.
+
+\medskip
+\noindent\textbf{(iii) Robustness inequality and implication.}
+
+Let $\tilde x_i=y_i x_i$. For any perturbation $z$ with $\|z\|_2\le\varepsilon$,
+\[
+(\tilde x_i+z)^\top\theta
+=\tilde x_i^\top\theta + z^\top\theta
+\ge \tilde x_i^\top\theta - |z^\top\theta|
+\ge \tilde x_i^\top\theta - \|z\|_2\|\theta\|_2
+\ge \tilde x_i^\top\theta - \varepsilon\|\theta\|_2,
+\]
+where Cauchy--Schwarz is used. Taking minimum over $i$ gives
+\[
+(\tilde x_i+z)^\top\theta \ge \gamma(\theta)-\varepsilon\|\theta\|_2.
+\]
+Therefore, if $\gamma(\theta)$ is larger, the perturbed signed score remains positive for larger perturbation levels. So larger margin implies stronger robustness.
+
+\medskip
+\noindent\textbf{(b) Implementation: Double Descent in Logistic Regression}
+
+I implemented full-batch gradient descent in the provided notebook with:
+\[
+\theta_0=0,\quad T=5000,\quad C=10^6,
+\quad
+\eta = \frac{1}{\|X\|_2^2/(4n)+1/C}
+=\frac{4nC}{C\|X\|_2^2+4n}.
+\]
+For each $p\in\{10,15,\dots,395\}$, I repeated the experiment 10 times and averaged train/test log-loss and 0--1 loss.
+
+\medskip
+\noindent\textbf{Observed results (this run, seed fixed at 0):}
+
+\begin{itemize}
+\item Interpolation threshold: approximately $p\approx n_{\text{train}}=100$ (around this region, training 0--1 loss is essentially 0).
+\item Peak test error:
+\begin{itemize}
+\item Test log-loss peak at $p=50$, value $\approx 7.1496$.
+\item Test 0--1 loss peak at $p=310$, value $\approx 0.4735$.
+\end{itemize}
+\item Second descent:
+\begin{itemize}
+\item Clear second descent for test log-loss (e.g., from about $3.89$ near $p=105$ down to about $1.87$ at $p=395$).
+\item Much weaker/no clear second descent for test 0--1 loss (it stays around $0.44$--$0.47$ in high dimensions).
+\end{itemize}
+\end{itemize}
+
+\noindent\textbf{Why log-loss shows clearer double descent than 0--1 loss:}
+
+0--1 loss only checks whether the predicted class is correct, ignoring confidence. Log-loss is sensitive to the predicted probability and heavily penalises confident mistakes. As $p$ increases in the overparameterised regime, the model's confidence structure improves (especially along margin-relevant directions), which is captured by log-loss more clearly than by thresholded 0--1 error.
+
+\medskip
+\noindent\textbf{(c) Implicit Bias and Double Descent}
+
+For linearly separable data under logistic loss, gradient descent satisfies
+\[
+\lim_{t\to\infty}\frac{\theta_t}{\|\theta_t\|_2}=\theta_{\mathrm{MM}},
+\]
+where $\theta_{\mathrm{MM}}$ is the max-margin direction.
+
+This means that although the norm $\|\theta_t\|_2$ may diverge, the \emph{direction} selected by optimisation is not arbitrary: it converges to the minimum-complexity separator in margin geometry. In the overparameterised regime ($p>n$), many interpolating separators exist, but most have poor margins and unstable boundaries. The implicit bias of gradient descent prefers the max-margin direction, improving robustness and reducing effective complexity. Consequently, after the interpolation regime, test performance can improve again, producing the observed second descent.
+
 \newpage\noindent
 \textbf{Question 4: Model Selection, Loss Functions, and Classification Performance}
 

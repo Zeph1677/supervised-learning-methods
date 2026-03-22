@@ -55,6 +55,128 @@ Note: Please enter the name, student ID number and student email to reflect your
 \bigskip\noindent
 \textbf{Question 1: Multivariate Normal Distribution and Related Properties}
 
+\medskip
+\noindent\textbf{(a) Independence vs covariance}
+
+\medskip
+\noindent\textbf{(i) Show that for a bivariate Gaussian vector, zero covariance implies independence.}
+
+Let $x = (x_1, x_2)^\top \sim \mathcal{N}(\mu, \Sigma)$ with
+\[
+\mu = \begin{pmatrix}\mu_1\\\mu_2\end{pmatrix},
+\qquad
+\Sigma = \begin{pmatrix}
+\sigma_1^2 & \sigma_{12}\\
+\sigma_{12} & \sigma_2^2
+\end{pmatrix}.
+\]
+If $\operatorname{Cov}(x_1,x_2)=\sigma_{12}=0$, then
+\[
+\Sigma = \begin{pmatrix}
+\sigma_1^2 & 0\\
+0 & \sigma_2^2
+\end{pmatrix}
+\]
+is diagonal. The joint density of a multivariate normal is
+\[
+f(x_1,x_2) = \frac{1}{2\pi |\Sigma|^{1/2}}
+\exp\!\left(-\frac12 (x-\mu)^\top\Sigma^{-1}(x-\mu)\right).
+\]
+For diagonal $\Sigma$, we have
+\[
+|\Sigma| = \sigma_1^2\sigma_2^2,
+\qquad
+\Sigma^{-1} = \begin{pmatrix}
+1/\sigma_1^2 & 0\\
+0 & 1/\sigma_2^2
+\end{pmatrix},
+\]
+so
+\[
+f(x_1,x_2)
+= \frac{1}{\sqrt{2\pi}\sigma_1}
+\exp\!\left(-\frac{(x_1-\mu_1)^2}{2\sigma_1^2}\right)
+\cdot
+\frac{1}{\sqrt{2\pi}\sigma_2}
+\exp\!\left(-\frac{(x_2-\mu_2)^2}{2\sigma_2^2}\right)
+= f_1(x_1)f_2(x_2).
+\]
+Hence the joint density factorises into the product of marginals, so $x_1$ and $x_2$ are independent.
+
+\medskip
+\noindent\textbf{(ii) Non-Gaussian example where zero covariance does not imply independence.}
+
+Let $X\sim \text{Unif}(-1,1)$ and define $Y=X^2$. Then $Y$ is completely determined by $X$, so $X$ and $Y$ are not independent.
+
+Now compute covariance:
+\[
+\operatorname{Cov}(X,Y)=\mathbb{E}[XY]-\mathbb{E}[X]\,\mathbb{E}[Y].
+\]
+Since $Y=X^2$, we have $XY=X^3$. By symmetry of $X$ on $[-1,1]$,
+\[
+\mathbb{E}[X]=0,
+\qquad
+\mathbb{E}[X^3]=0,
+\]
+and
+\[
+\operatorname{Cov}(X,Y)=0-0\cdot\mathbb{E}[X^2]=0.
+\]
+So covariance is zero but independence fails.
+
+\medskip
+\noindent\textbf{(iii) Why the Gaussian case is special.}
+
+For general distributions, covariance captures only linear dependence, so nonlinear dependence may remain even when covariance is zero. In contrast, for multivariate normal distributions, the entire dependence structure is encoded by the covariance matrix. Therefore, in the Gaussian family, zero off-diagonal covariance means no dependence at all (independence).
+
+\medskip
+\noindent\textbf{(b) Second moment identity}
+
+Assume $x\sim\mathcal{N}(0,\Sigma)$ and let $v\in\mathbb{R}^p$. Consider the scalar $v^\top x$.
+\[
+\mathbb{E}[(v^\top x)^2]
+= \mathbb{E}[v^\top x x^\top v]
+= v^\top \mathbb{E}[x x^\top] v.
+\]
+Because $\mathbb{E}[x]=0$, we have
+\[
+\operatorname{Cov}(x)=\mathbb{E}[xx^\top]=\Sigma.
+\]
+Hence
+\[
+\mathbb{E}[(v^\top x)^2] = v^\top \Sigma v.
+\]
+This is exactly the required identity.
+
+\medskip
+\noindent\textbf{(c) Rotational invariance}
+
+\medskip
+\noindent\textbf{(i) Show that if $Q$ is orthogonal, then $y=Qx$ has the same distribution as $x$.}
+
+Let $x\sim\mathcal{N}(0,I_p)$ and $Q\in\mathbb{R}^{p\times p}$ satisfy $Q^\top Q=QQ^\top=I_p$.
+Any linear transform of a Gaussian vector is Gaussian, so $y=Qx$ is Gaussian with
+\[
+\mathbb{E}[y]=Q\mathbb{E}[x]=0,
+\]
+and
+\[
+\operatorname{Cov}(y)=Q\operatorname{Cov}(x)Q^\top
+=Q I_p Q^\top
+=QQ^\top
+=I_p.
+\]
+Therefore
+\[
+y\sim\mathcal{N}(0,I_p)=\text{law of }x.
+\]
+So $y$ and $x$ have the same distribution.
+
+\medskip
+\noindent\textbf{(ii) Intuition about directions in $\mathbb{R}^p$.}
+
+Rotational invariance means the distribution is isotropic: rotating the coordinate system does not change the law. Therefore no direction is preferred. All unit directions are equally likely in distributional terms, and probability mass depends only on distance from the origin, not on angle/direction.
+
 
 \newpage\noindent
 

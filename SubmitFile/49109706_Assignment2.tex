@@ -334,35 +334,61 @@ Therefore, if $\gamma(\theta)$ is larger, the perturbed signed score remains pos
 \medskip
 \noindent\textbf{(b) Implementation: Double Descent in Logistic Regression}
 
-I implemented full-batch gradient descent in the provided notebook with:
+I implemented full-batch gradient descent on the regularised logistic loss with step-size:
 \[
 \theta_0=0,\quad T=5000,\quad C=10^6,
 \quad
-\eta = \frac{1}{\|X\|_2^2/(4n)+1/C}
-=\frac{4nC}{C\|X\|_2^2+4n}.
+\eta = \frac{4nC}{C\|X\|_2^2+4n}.
 \]
-For each $p\in\{10,15,\dots,395\}$, I repeated the experiment 10 times and averaged train/test log-loss and 0--1 loss.
+For each $p\in\{10,15,\ldots,395\}$ (in steps of 5), I repeated the experiment $n_{\text{trials}}=10$ times and averaged train/test log-loss and 0--1 loss.
 
 \medskip
-\noindent\textbf{Observed results (this run, seed fixed at 0):}
+\noindent\textbf{Experimental findings:}
 
 \begin{itemize}
-\item Interpolation threshold: approximately $p\approx n_{\text{train}}=100$ (around this region, training 0--1 loss is essentially 0).
-\item Peak test error:
+\item \textbf{Interpolation threshold}: $p\approx 100$ corresponds to $n_{\text{train}}$. Beyond this point, training 0--1 loss drops essentially to zero (perfect training fit).
+
+\item \textbf{Test performance metrics}:
 \begin{itemize}
-\item Test log-loss peak at $p=50$, value $\approx 7.1496$.
-\item Test 0--1 loss peak at $p=310$, value $\approx 0.4735$.
+\item Log-loss exhibits a \textbf{peak around $p\approx 50$} (value $\approx 7.15$), well before interpolation.
+\item 0--1 loss peak occurs later, around $p\approx 310$ (value $\approx 0.47$), in the overparameterised regime.
 \end{itemize}
-\item Second descent:
+
+\item \textbf{Second descent clarity}:
 \begin{itemize}
-\item Clear second descent for test log-loss (e.g., from about $3.89$ near $p=105$ down to about $1.87$ at $p=395$).
-\item Much weaker/no clear second descent for test 0--1 loss (it stays around $0.44$--$0.47$ in high dimensions).
+\item \textbf{Log-loss}: Clear and pronounced second descent visible in Figure 1 (log scale). Test log-loss decreases from $\approx 3.89$ at $p=105$ down to $\approx 1.87$ at $p=395$, demonstrating strong improvement in the overparameterised regime.
+\item \textbf{0--1 loss}: Much weaker second descent (Figure 2). Test 0--1 loss fluctuates within $[0.44, 0.47]$ across high dimensions, showing minimal monotonic improvement.
 \end{itemize}
 \end{itemize}
 
-\noindent\textbf{Why log-loss shows clearer double descent than 0--1 loss:}
+\medskip
+\noindent\textbf{Why log-loss reveals double descent more clearly:}
 
-0--1 loss only checks whether the predicted class is correct, ignoring confidence. Log-loss is sensitive to the predicted probability and heavily penalises confident mistakes. As $p$ increases in the overparameterised regime, the model's confidence structure improves (especially along margin-relevant directions), which is captured by log-loss more clearly than by thresholded 0--1 error.
+\begin{itemize}
+\item The 0--1 loss is a binary threshold: it only records whether $\hat{y}=y$, ignoring the model's confidence level (predicted probability).
+\item Log-loss = $-y \log \hat{p} - (1-y) \log(1-\hat{p})$ penalises \textit{confident mistakes} heavily. If the model predicts near-certainty on the wrong class, log-loss increases sharply.
+\item During overparameterisation (as $p$ grows beyond $n$), gradient descent converges toward the max-margin solution (by implicit bias). This means predicted probabilities become more extreme and better-calibrated toward true labels, especially along margin-relevant directions.
+\item This improved calibration directly reduces log-loss but does not always flip binary thresholds needed for 0--1 loss to improve. Hence, log-loss captures the subtler geometry of implicit bias, while 0--1 loss remains insensitive.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Visualisation:}
+
+The two figures below show the empirical double descent curves plotted against dimension $p$. A vertical dashed line at $p=n_{\text{train}}=100$ marks the interpolation threshold.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{../Code/Q3_LR_log_loss.png}
+\caption{Double Descent (Log-loss): Test vs Train (gradient descent). Both axes use log scale. The clear second descent in test log-loss demonstrates improved generalisation as $p$ grows beyond $n$.}
+\label{fig:q3_logloss}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{../Code/Q3_LR_01_loss.png}
+\caption{Double Descent (0-1 Loss): Test vs Train (gradient descent). Unlike log-loss, 0-1 loss does not exhibit a clear second descent in this regime, illustrating why the fitted probabilities (captured by log-loss) improve more dramatically than binary predictions.}
+\label{fig:q3_01loss}
+\end{figure}
 
 \medskip
 \noindent\textbf{(c) Implicit Bias and Double Descent}

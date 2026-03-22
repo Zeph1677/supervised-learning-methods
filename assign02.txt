@@ -1,0 +1,252 @@
+STAT3006/7305 (S1-2026): Assignment 02
+Due: 1-May-2026 @5:00pm
+1. Multivariate Normal Distribution and Related Properties
+This question is primarily designed to give you practice with multivariate statistics, with
+a particular focus on the multivariate normal distribution.
+[5 marks each/30 marks in total]
+(a) Independence vs covariance.
+Let x = (x ,x )(cid:124) ∼ N(µ,Σ) be a two dimensional Gaussian random vector with
+1 2
+mean µ ∈ R2 and covariance matrix Σ ∈ R2×2.
+(i) Show that if Cov(x ,x ) = 0, then x and x are independent.
+1 2 1 2
+(ii) Construct a non-Gaussian example where zero covariance does not imply inde-
+pendence.
+(iii) Explain why the Gaussian case is special.
+(b) Second moment identity.
+Let x ∈ Rp be a random vector. The covariance matrix of x is defined as
+h i
+Cov(x) = E (x−E[x])(x−E[x])> ∈ Rp×p.
+Suppose now that
+x ∼ N(0,Σ),
+and let v ∈ Rp be a given vector. Show that
+E[(x (cid:124) v)2] = v (cid:124) Σv.
+(c) Rotational invariance.
+Let x ∼ N(0,I ).
+p
+1
+(i) Show that for any orthogonal matrix Q ∈ Rp×p (so that Q (cid:124) Q = QQ (cid:124) = I ),
+p
+the transformed vector y = Qx has the same distribution as x.
+(ii) Explain intuitively what this means about the directions of x in Rp. That is,
+according to this distribution, are there directions in Rp that are more likely
+than others?
+2. Overparameterisation and Implicit Regularisation
+[5 marks each/20 marks in total]
+Consider a dataset {(x ,y )}n with x ∈ Rp and y ∈ R, where p > n. Consider the
+i i i=1 i i
+linear least-squares problem
+min kXθ −yk2,
+θ∈Rp
+where X ∈ Rn×p is the design matrix and y ∈ Rn is the response vector.
+Assume that X has linearly independent rows. In particular, there exists θ such that
+y = hθ,x i, ∀i = 1,...,n.
+i i
+Any θ satisfying Xθ = y is called an interpolating solution.
+(a) Show that there exist infinitely many interpolating solutions.
+(b) Since X ∈ Rn×p has linearly independent rows, XX> is invertible. It can be shown
+that any interpolating solution can be written as
+θ = θ† +v,
+0
+where
+θ† = X>(XX>)−1y,
+is the minimum Euclidean norm solution (or Moore-Penrose pseudo-inverse solu-
+tion) and v ∈ Null(X). In particular, among all solutions satisfying Xθ = y, the
+unique solution in Range(X (cid:124)) is θ† (corresponding to v = 0). Furthermore, for any
+interpolating solution θ , we have
+0
+kθ†k ≤ kθ k.
+0
+Explain why θ† can generalise well, even though it perfectly fits the training data.
+2
+(c) Implicit Regularisation of Gradient Descent
+Suppose we run gradient descent on the above least-squares problem with initiali-
+sation θ = 0:
+0
+θ = θ −ηX (cid:124)(Xθ −y),
+t+1 t t
+where the step-size η is chosen appropriately to ensure convergence.
+(i) Let θ denote the limit of gradient descent. Show that θ is the minimum-
+∞ ∞
+norm interpolating solution, that is
+lim θ = θ†.
+t
+t→∞
+(ii) Briefly explain why this phenomenon is called implicit regularisation.
+3. Implicit Bias and Double Descent for Logistic Regression
+[5 marks each/25 marks in total]
+Consider a binary classification problem with dataset
+D = {(x ,y )}n , x ∈ Rp, y ∈ {−1,1}.
+i i i=1 i i
+Assume the data are linearly separable, i.e., there exists θ ∈ Rp such that
+y x (cid:124) θ > 0 for all i = 1,...,n.
+i i
+(a) Margin and Geometry
+The (hard) margin of a classifier θ is defined as
+γ(θ) = min y x (cid:124) θ.
+i i
+1≤i≤n
+(i) Show that the maximum-margin (MM) problem
+max γ(θ) subject to kθk = 1
+2
+θ
+is equivalent to
+minkθk subject to y x (cid:124) θ ≥ 1, ∀i.
+2 i i
+θ
+This latter formulation is often referred to as the hard-margin support vector
+machine (SVM).
+3
+Intuition. Theconstrainty x>θ ≥ 1forceseverypointtobenotjustcorrect,
+i i
+but comfortably on the correct side of the boundary, with margin at least 1.
+Among all such separating hyperplanes, the SVM selects the one with smallest
+norm, which corresponds to the largest geometric margin.
+(ii) Explain why maximizing the margin corresponds to selecting a low-complexity
+classifier.
+(iii) Let x˜ = y x . For any z ∈ Rp with kzk ≤ ε, show that
+i i i 2
+(x˜ +z)>θ ≥ γ(θ)−εkθk .
+i 2
+Deduce that larger margin implies robustness. Hint: You might find Cauchy–
+Schwarz inequality useful, that is for any v,w ∈ Rp
+|v>w| ≤ kvk kwk .
+2 2
+(b) Implementation: Double Descent in Logistic Regression
+Consider logistic regression
+1
+p(y = 1 | x;θ) = σ(x>θ), σ(z) = .
+1+e−z
+The regularised empirical risk is
+1 n 1
+L(θ) = Xlog (cid:16) 1+e −y i x i >θ(cid:17) + kθk2,
+n 2C 2
+i=1
+where C > 0 controls the strength of regularisation.
+You will empirically investigate the double descent phenomenon by varying the
+dimension p.
+Implement gradient descent with:
+• θ = 0,
+0
+• 5,000 iterations,
+• C = 106,
+• step size
+4nC
+η = .
+CkXk2 +4n
+2
+For varying p, evaluate training/test log-loss and 0–1 error, and plot them against
+p.
+4
+Use the accompanying Jupyter notebook to complete the implementation by filling
+in the missing code components. You may make any additional modifications that
+you deem necessary. All remaining experimental parameters, including the range of
+dimensions p, the number of training and test samples, and the number of repeated
+experiments, are specified within the notebook.
+Based on your results:
+• identify the interpolation threshold and peak test error,
+• determine whether a second descent occurs,
+• compare log-loss and 0–1 loss and why one exhibits a clearer double descent
+curve than the other.
+(c) Implicit Bias and Double Descent
+Consider linearly separable data and gradient descent iterates {θ } applied to the
+t
+logistic loss. It can be shown that
+θ
+lim t = θ ,
+MM
+t→∞ kθ k
+t 2
+where θ is the maximum-margin solution.
+MM
+Explain how this implicit bias toward the maximum-margin solution leads to im-
+proved generalisation in the overparameterised regime (p > n) and accounts for the
+second descent phenomenon.
+4. Model Selection, Loss Functions, and Classification Performance
+[25 marks]
+In this assignment, you will analyse a real-world classification dataset and design an ap-
+propriate predictive model. The goal is not only to achieve good predictive performance,
+but also to justify your modelling decisions using concepts from the course.
+We use the dataset from OpenML via
+from sklearn.datasets import fetch_openml,
+which can be loaded with
+fetch_openml(name=’creditcard’, version=1, as_frame=True).
+This dataset contains transactions made by credit cards in September 2013 by European
+cardholders. Features are numerical and anonymised (due to confidentiality), and the
+target variable indicates whether a transaction is fraudulent (1) or not (0). Key points
+to note:
+5
+• The dataset is highly imbalanced: the fraudulent class is much smaller than the
+non-fraudulent class.
+• All features in this dataset are numerical and should be treated as continuous
+variables. In particular, each of the variables V1, ..., V28 is a linear combination
+of original variables (this is done to preserve anonymity), typically approximately
+centered and scaled. The variable Amount is a continuous variable representing the
+transaction amount.
+• The number of samples n is large (284,807), and the number of features p is rela-
+tively small (p = 29).
+You should take these properties into account when pre-processing the data, selecting
+models,andevaluatingperformance,particularlyconsideringclassimbalanceandfeature
+scaling.
+• Data Preprocessing:
+Begin by examining the dataset, in particular the class balance and the proportion
+of fraudulent transactions. Since this is a highly imbalanced problem, this aspect
+should inform your modelling choices throughout the assignment.
+You should also consider appropriate preprocessing steps. In particular, feature
+scaling is important when using distance-based methods such as k-nearest neigh-
+bours, but it is also beneficial more generally, as proper centring and scaling often
+improves optimisation and generalisation performance. For a design matrix X, this
+can be done as follows:
+from sklearn.preprocessing import StandardScaler
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+Finally, split the dataset into training and test sets (and optionally a validation
+set), ensuring that the class distribution is preserved.
+• Model Selection and Justification:
+Select at least one primary model from the following classes: k-nearest neighbours,
+decision trees, logistic regression, linear models with alternative loss functions (such
+as hinge, squared hinge, exponential, or Huberised squared hinge), or regularised
+models using ‘ or ‘ penalties.
+1 2
+Your choice of model should be carefully justified. In particular, explain why the
+model is appropriate for this dataset, what assumptions it makes about the data,
+and how it relates to the underlying geometry or structure of the feature space.
+You should also clearly specify the loss function being used, any form of regulari-
+sation, and all relevant hyperparameters, together with a description of how these
+hyperparameters are selected.
+6
+• Model Comparison:
+Compare your primary model with at least three alternative methods from the list
+above. For each model, train it on the training data and report both training and
+test performance. Discuss the strengths and limitations of each approach in the
+context of this dataset.
+Evaluation should be based on multiple metrics, including classification accuracy
+(0–1 loss), log-loss, ROC-AUC, PR-AUC, confusion matrix, and training time. You
+should then provide a clear justification for why your selected model performs best,
+or explain why it may not.
+Include any clear and informative visualisations that may help with presenting your
+results, properly labelled and accompanied by a concise interpretation of what they
+reveal about the model’s behaviour.
+• Code and Reproducibility:
+Submit clean, well-documented code (e.g. a Python script or Jupyter notebook).
+Your results should be fully reproducible, and any external libraries used must be
+clearly indicated.
+Assessment Criteria
+• Quality of reasoning and justification
+• Correct use of models, loss functions, and regularisation
+• Depth of comparison between models
+• Clarity and interpretability of visualisations
+• Code quality and reproducibility
+100 marks in total
+Note:
+• This assignment counts for 15% of the total mark for the course.
+• Although not mandatory, if you could type up your work, e.g., LaTex, it would be
+greatly appreciated.
+• Show all your work and attach your code and all the numerical outputs and the plots
+(if there is a programming question).
+• Combine your solutions, all the additional files such as your code and numerical
+results, all in one single PDF file. Additionally, submit your code as separate
+file(s) also so that it can be executed by the markers if needed, and include a README
+file with clear instructions on how to run your code.
+• Please submit your single PDF file on Blackboard.
+7

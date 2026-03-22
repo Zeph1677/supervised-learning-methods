@@ -406,13 +406,13 @@ This means that although the norm $\|\theta_t\|_2$ may diverge, the \emph{direct
 
 \begin{lstlisting}
 # =========================================
-# Logistic Double Descent — Student Template
+# Logistic Double Descent - Student Template
 # (Fill the TODO sections)
 # =========================================
 
 import numpy as np
 import matplotlib.pyplot as plt
-from sklearn.metrics import log_loss  # We'll reuse this for evaluation
+from sklearn.metrics import log_loss  # Reuse for evaluation
 
 np.random.seed(0)
 
@@ -455,15 +455,15 @@ def train_logistic_gd(X, y, C=1e6, max_iter=2000):
     TODO: Implement full-batch gradient descent (no intercept).
 
     Objective (average logistic loss with L2):
-        L(w) = - (1/n) * sum_i [ y_i * log p_i + (1 - y_i) * log(1 - p_i) ] + (1/(2C)) * ||w||^2
+        L(w) = -(1/n)*sum[y*log(p)+(1-y)*log(1-p)] + (1/(2C))*||w||^2
       where p_i = sigmoid(x_i^T w) and y_i is {0,1}.
 
     Gradient:
-        ∇L(w) = (1/n) * X^T (p - y) + (1/C) * w
+        grad_L(w) = (1/n)*X^T(p-y) + (1/C)*w
 
     Step size: 
-        eta = 1 / ( ||X||_2^2 / (4n) + 1/C ) where ||X||_2 is the spectral norm of X. 
-        You can do compute spectral norm of X using np.linalg.norm(X, 2)
+        eta = 1 / (||X||_2^2/(4n) + 1/C) where ||X||_2 is spectral norm
+        Compute spectral norm using np.linalg.norm(X, 2)
 
     Stopping: 
         after max_iter iterations.

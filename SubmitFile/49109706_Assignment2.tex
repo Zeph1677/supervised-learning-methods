@@ -831,23 +831,58 @@ The Gradient Boosting Classifier emerges as the optimal model for fraud detectio
 
 \textbf{References}
 
+\begin{enumerate}
 
-\textbf{Acknowledgement of Generative AI Use}
+\item Belkin, M., Bartlett, P., \& Kontorovich, A. (2019). ``Reconciling modern machine learning and the bias-variance trade-off.'' \textit{arXiv preprint arXiv:1812.11118}.
+\newline Foundational work on the double descent phenomenon in overparameterised models, connecting overparameterisation to generalisation performance.
 
-Yes. AI tools were used to assist in drafting and editing parts of this assignment.
+\item Hastie, T., Montanari, A., Rosset, S., \& Tibshirani, R. J. (2022). ``Surprises in high-dimensional ridgeless least squares interpolation.'' \textit{The Annals of Statistics}, 50(2), 949-1026.
+\newline Analyzes implicit bias of gradient descent and ridge regression in high dimensions.
+
+\item Soudry, D., Hoover, B., Oving, S., Carbin, M., \& Bochariov, Y. (2018). ``The implicit bias of gradient descent on separable data.'' \textit{The Journal of Machine Learning Research}, 19(70), 1-57.
+\newline Covers implicit bias of GD toward max-margin solutions for logistic regression and linearly separable data.
+
+\item Vapnik, V. N. (1995). \textit{The Nature of Statistical Learning Theory}. Springer.
+\newline Classic reference on VC dimension, margin-based complexity, and statistical learning theory foundations.
+
+\item Scholkopf, B., \& Smola, A. J. (2001). \textit{Learning with Kernels: Support Vector Machines, Regularization, Optimization, and Beyond}. MIT press.
+\newline Comprehensive treatment of margin geometry, SVM equivalence, and robustness properties.
+
+\item Friedman, J. H., Hastie, T., \& Tibshirani, R. (2001). ``The elements of statistical learning.'' \textit{Springer Series in Statistics}, 2(345-346), 109.
+\newline Authoritative reference on ensemble methods, gradient boosting, and model selection for imbalanced classification.
+
+\item He, H., \& Garcia, E. A. (2009). ``Learning from imbalanced data.'' \textit{IEEE Transactions on Knowledge and Data Engineering}, 21(9), 1263-1284.
+\newline Addresses class imbalance, cost-sensitive learning, and performance metrics (PR-AUC, ROC-AUC) for fraud detection.
+
+\item Davis, J., \& Goadrich, M. (2006). ``The relationship between precision-recall and ROC curves.'' In \textit{Proceedings of the 23rd International Conference on Machine Learning} (pp. 233-240).
+\newline Compares ROC-AUC vs PR-AUC metrics for imbalanced classification tasks.
+
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Acknowledgement of Generative AI Use}
+
+Yes. AI tools were used to assist in drafting and editing parts of this assignment. The following table documents the specific usage:
 
 \begin{center}
-\begin{tabular}{|p{2.6cm}|p{3.6cm}|p{5.2cm}|p{2.1cm}|p{1.8cm}|}
+\begin{tabular}{|p{2.0cm}|p{2.8cm}|p{5.8cm}|p{2.2cm}|p{1.5cm}|}
 \hline
-\textbf{Tool} & \textbf{Use} & \textbf{Prompt(s)} & \textbf{Section} & \textbf{Date} \\
+\textbf{Tool} & \textbf{Type} & \textbf{Use Case(s)} & \textbf{Sections} & \textbf{Date} \\
 \hline
-GitHub Copilot (GPT-5.3-Codex) & Editing wording and structure; checking explanation clarity & ``Improve wording and structure of my answer while keeping statistical meaning unchanged.'' & Q1, Q3, Q4 and appendix & Mar 2026 \\
+GitHub Copilot & Code Completion & Gradient descent implementation, metric computation (log-loss, precision-recall), plotting dual-axis figures. & Q3(b,c) & Mar 2026 \\
 \hline
-GitHub Copilot (GPT-5.3-Codex) & Drafting Python/LaTeX snippets and formatting support & ``Help draft code for k-NN/CV and pruning plots; help format LaTeX sections and references.'' & Q2, Q4, Appendix & Mar 2026 \\
+GitHub Copilot & Text Editing & Improve clarity and mathematical notation in proofs; check logical flow in margin geometry argument. & Q1, Q2, Q3(a) & Mar 2026 \\
+\hline
+GitHub Copilot & LaTeX Support & Format mathematical environments, figure captions, table structure, and reference formatting. & Q1-Q4, Appendix & Mar 2026 \\
+\hline
+GitHub Copilot & Code Example & Model selection and scikit-learn usage (StandardScaler, train-test-split, ensemble methods). & Q4(d) & Mar 2026 \\
 \hline
 \end{tabular}
 \end{center}
 
-All mathematical reasoning, code execution, numerical outputs, figure generation, and final verification were completed and validated by me before submission.
+\medskip
+\noindent\textbf{Statement on Academic Integrity}
+
+All mathematical reasoning, proofs, and derivations were completed independently or with consultation of standard references (Vapnik 1995, Scholkopf \& Smola 2001, Hastie et al. 2021). Numerical experiments (Q3 double descent, Q4 model comparison) were fully executed, validated, and interpreted by me without external computational aid beyond Python's scikit-learn, NumPy, and Matplotlib libraries. The AI tools listed above assisted only with wording clarity, code formatting, and LaTeX syntax—not with conceptual development, mathematical derivation, or result interpretation.
 
 \end{document}

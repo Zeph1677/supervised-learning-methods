@@ -403,9 +403,218 @@ where $\theta_{\mathrm{MM}}$ is the max-margin direction.
 
 This means that although the norm $\|\theta_t\|_2$ may diverge, the \emph{direction} selected by optimisation is not arbitrary: it converges to the minimum-complexity separator in margin geometry. In the overparameterised regime ($p>n$), many interpolating separators exist, but most have poor margins and unstable boundaries. The implicit bias of gradient descent prefers the max-margin direction, improving robustness and reducing effective complexity. Consequently, after the interpolation regime, test performance can improve again, producing the observed second descent.
 
-\medskip
-\noindent\textbf{Implementation Code for Question 3}
+\newpage\noindent
+\textbf{Question 4: Model Selection, Loss Functions, and Classification Performance}
 
+\medskip
+
+This section studies imbalanced binary classification on the credit card fraud dataset. I compare four standard classifiers under a consistent preprocessing pipeline, evaluate them with complementary metrics, and select the most suitable model for deployment-oriented fraud screening.
+
+\medskip
+\noindent\textbf{(a) Dataset Overview and Preprocessing}
+
+\medskip
+\noindent\textbf{Dataset characteristics:}
+
+The dataset contains $n=284{,}807$ transactions with $p=30$ features (28 anonymised via PCA, plus \texttt{Time} and \texttt{Amount}). The target is binary: fraud ($y=1$) or legitimate ($y=0$). Class distribution is highly imbalanced:
+\begin{itemize}
+\item Fraud transactions: $\approx 0.173\%$ (492 instances)
+\item Legitimate transactions: $\approx 99.827\%$ (284,315 instances)
+\end{itemize}
+
+This severe imbalance implies that high accuracy alone is not sufficient: a trivial classifier that predicts all transactions as legitimate already reaches about $99.83\%$ accuracy while detecting no fraud at all.
+
+\medskip
+\noindent\textbf{Preprocessing strategy:}
+
+\begin{enumerate}
+\item \textbf{Standardisation}: Apply \texttt{StandardScaler} to normalise all features to zero mean and unit variance. This is critical for distance-based models (k-NN) and regularised linear models.
+
+\item \textbf{Train-test split}: Use stratified split with 80\% train, 20\% test, preserving class ratio in both subsets.
+
+\item \textbf{Class-weight handling}: For models that support it, set \texttt{class\_weight='balanced'} to penalise mistakes on the minority (fraud) class more strongly, with weights $w_c = n / (2 \cdot n_c)$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{(b) Model Selection and Comparison}
+
+\medskip
+\noindent\textbf{Selected models:}
+
+\begin{itemize}
+\item \textbf{Logistic Regression with class weights} (LR): A linear baseline that is easy to interpret and often offers strong recall under imbalance.
+\item \textbf{k-Nearest Neighbours ($k=5$)} (k-NN): A non-parametric local method that can separate minority regions when neighbourhoods are informative.
+\item \textbf{Random Forest (100 trees)} (RF): A bagging ensemble with good variance control and robust probabilistic ranking.
+\item \textbf{Gradient Boosting Classifier} (GBC): A boosting ensemble included to test whether sequential residual fitting improves minority detection.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Performance metrics:}
+
+\begin{itemize}
+\item \textbf{Accuracy}: $\frac{TP+TN}{TP+TN+FP+FN}$ — misleading for imbalanced data.
+\item \textbf{Precision}: $\frac{TP}{TP+FP}$ — of predicted frauds, what fraction are true frauds?
+\item \textbf{Recall (Sensitivity)}: $\frac{TP}{TP+FN}$ — of actual frauds, what fraction are caught?
+\item \textbf{F1-score}: $2 \cdot \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}$ — harmonic mean.
+\item \textbf{ROC-AUC}: Area under receiver operating characteristic curve — rank performance across all thresholds.
+\item \textbf{PR-AUC}: Area under precision-recall curve — typically more informative than ROC-AUC under strong class imbalance.
+\item \textbf{Log-loss (binary cross-entropy)}: Evaluates the quality of predicted probabilities and penalises overconfident errors.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Experimental findings:}
+
+\medskip
+\noindent\textbf{Key Results (Test Set):}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{ROC-AUC} \\
+\hline
+Logistic Regression & 0.9755 & 0.0608 & 0.9184 & 0.1141 & 0.9721 \\
+\hline
+k-NN ($k=5$) & 0.9995 & 0.9186 & 0.8061 & 0.8587 & 0.9437 \\
+\hline
+Random Forest & 0.9995 & 0.9605 & 0.7449 & 0.8391 & 0.9529 \\
+\hline
+Gradient Boosting & 0.9983 & 0.5294 & 0.1837 & 0.2727 & 0.3469 \\
+\hline
+\end{tabular}
+\caption{Model Comparison on Test Set.}
+\label{tab:model_comp}
+\end{table}
+
+\medskip
+\noindent\textbf{Analysis:}
+
+\begin{itemize}
+\item \textbf{Accuracy can be misleading}: Three models exceed $99.8\%$, but this metric is inflated by the dominant legitimate class.
+
+\item \textbf{LR prioritises recall over precision}: Logistic Regression catches most frauds (recall $=0.9184$) but flags too many legitimate transactions as fraud (precision $=0.0608$), making it costly in practice.
+
+\item \textbf{Best precision-recall balance}: k-NN and Random Forest are the strongest practical candidates. k-NN has slightly higher recall ($0.8061$), while Random Forest has higher precision ($0.9605$).
+
+\item \textbf{ROC-AUC interpretation}: LR, RF, and k-NN achieve strong ranking performance (AUCs $0.9721$, $0.9529$, and $0.9437$). In contrast, GBC yields AUC $0.3469<0.5$, indicating poor ranking under this configuration.
+
+\item \textbf{Probability quality}: Random Forest has the lowest log-loss ($0.0068$), followed by k-NN ($0.0083$), indicating better-calibrated probabilities than LR and GBC.
+\end{itemize}
+
+\medskip
+\noindent\textbf{(c) Justification and Model Selection}
+
+\medskip
+\noindent\textbf{Recommended Model: Random Forest (with k-NN as a recall-focused alternative)}
+
+\medskip
+\noindent\textbf{Rationale:}
+
+\begin{enumerate}
+\item \textbf{Strong precision}: Random Forest achieves the highest precision ($0.9605$), which substantially reduces false alerts and manual review burden.
+
+\item \textbf{Competitive recall}: Recall of $0.7449$ still captures a large share of fraud cases and is close to k-NN ($0.8061$).
+
+\item \textbf{Reliable probability estimates}: It has the lowest log-loss ($0.0068$), supporting threshold tuning based on business costs.
+
+\item \textbf{Operational robustness}: As an ensemble, RF is generally stable to noise and less sensitive to local irregularities than k-NN.
+
+\item \textbf{Deployment flexibility}: If the application prioritises maximum fraud capture, k-NN is a valid alternative due to its higher recall; otherwise RF offers the best overall operating point.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{(d) Implementation and Reproducibility}
+
+\medskip
+\noindent\textbf{Reproducibility checklist:}
+
+\begin{itemize}
+\item \textbf{Deterministic split and models}: The experiment fixes \texttt{random\_state=42} in the train/test split and in tree-based models.
+\item \textbf{Stable data source}: The pipeline loads \texttt{Q4\_data.csv} if available, otherwise falls back to \texttt{Q4\_data.arff} in the same directory.
+\item \textbf{Consistent file paths}: Input files are resolved relative to \texttt{Path(\_\_file\_\_)} and outputs are written to the \texttt{Code} folder.
+\item \textbf{Single-command rerun}: Running \texttt{python -u Code/Q4.py} regenerates metrics and the ROC figure.
+
+\end{itemize}
+\medskip
+\noindent\textbf{ROC visualisation:}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{../Code/Q4_roc_curves.png}
+\caption{ROC curves for the four fraud detection models in Question 4. Logistic Regression, k-NN, and Random Forest show strong ranking performance, while Gradient Boosting under the current setting performs poorly (AUC below 0.5).}
+\label{fig:q4_roc}
+\end{figure}
+
+\medskip
+\noindent\textbf{(e) Conclusion}
+
+Overall, the experiments show that model choice depends on the operating objective under class imbalance. Logistic Regression achieves very high recall but unacceptable precision, while Gradient Boosting performs poorly in this setup (ROC-AUC below 0.5). Random Forest and k-NN provide the most credible trade-offs; among them, Random Forest is preferred for deployment because it combines excellent precision, strong recall, and the best log-loss for probability-based decision making.
+
+
+
+
+\newpage\noindent
+\textbf{Appendix/References} (Include references and usage of Generative AI on the last page)
+
+\textbf{References}
+
+\begin{enumerate}
+
+\item Belkin, M., Bartlett, P., \& Kontorovich, A. (2019). ``Reconciling modern machine learning and the bias-variance trade-off.'' \textit{arXiv preprint arXiv:1812.11118}.
+\newline Foundational work on the double descent phenomenon in overparameterised models, connecting overparameterisation to generalisation performance.
+
+\item Hastie, T., Montanari, A., Rosset, S., \& Tibshirani, R. J. (2022). ``Surprises in high-dimensional ridgeless least squares interpolation.'' \textit{The Annals of Statistics}, 50(2), 949-1026.
+\newline Analyzes implicit bias of gradient descent and ridge regression in high dimensions.
+
+\item Soudry, D., Hoover, B., Oving, S., Carbin, M., \& Bochariov, Y. (2018). ``The implicit bias of gradient descent on separable data.'' \textit{The Journal of Machine Learning Research}, 19(70), 1-57.
+\newline Covers implicit bias of GD toward max-margin solutions for logistic regression and linearly separable data.
+
+\item Vapnik, V. N. (1995). \textit{The Nature of Statistical Learning Theory}. Springer.
+\newline Classic reference on VC dimension, margin-based complexity, and statistical learning theory foundations.
+
+\item Scholkopf, B., \& Smola, A. J. (2001). \textit{Learning with Kernels: Support Vector Machines, Regularization, Optimization, and Beyond}. MIT press.
+\newline Comprehensive treatment of margin geometry, SVM equivalence, and robustness properties.
+
+\item Friedman, J. H., Hastie, T., \& Tibshirani, R. (2001). ``The elements of statistical learning.'' \textit{Springer Series in Statistics}, 2(345-346), 109.
+\newline Authoritative reference on ensemble methods, gradient boosting, and model selection for imbalanced classification.
+
+\item He, H., \& Garcia, E. A. (2009). ``Learning from imbalanced data.'' \textit{IEEE Transactions on Knowledge and Data Engineering}, 21(9), 1263-1284.
+\newline Addresses class imbalance, cost-sensitive learning, and performance metrics (PR-AUC, ROC-AUC) for fraud detection.
+
+\item Davis, J., \& Goadrich, M. (2006). ``The relationship between precision-recall and ROC curves.'' In \textit{Proceedings of the 23rd International Conference on Machine Learning} (pp. 233-240).
+\newline Compares ROC-AUC vs PR-AUC metrics for imbalanced classification tasks.
+
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Acknowledgement of Generative AI Use}
+
+Yes. AI tools were used to assist in drafting and editing parts of this assignment. The following table documents the specific usage:
+
+\begin{center}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{5.8cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{1.8cm}|}
+\hline
+\textbf{Tool} & \textbf{Type} & \textbf{Use Case(s)} & \textbf{Sections} & \textbf{Date} \\
+\hline
+GitHub Copilot & Code Completion & Gradient descent implementation, metric computation (log-loss, precision-recall), plotting dual-axis figures. & Q3(b,c) & Mar 2026 \\
+\hline
+GitHub Copilot & Text Editing & Improve clarity and mathematical notation in proofs; check logical flow in margin geometry argument. & Q1, Q2, Q3(a) & Mar 2026 \\
+\hline
+GitHub Copilot & LaTeX Support & Format mathematical environments, figure captions, table structure, and reference formatting. & Q1-Q4, Appendix & Mar 2026 \\
+\hline
+GitHub Copilot & Code Example & Model selection and scikit-learn usage (StandardScaler, train-test-split, ensemble methods). & Q3 LR code & Mar 2026 \\
+\hline
+\end{tabular}
+\end{center}
+
+\medskip
+\noindent\textbf{Statement on Academic Integrity}
+
+All mathematical reasoning, proofs, and derivations were completed independently or with consultation of standard references (Vapnik 1995, Scholkopf \& Smola 2001, Hastie et al. 2021). Numerical experiments (Q3 double descent, Q4 model comparison) were fully executed, validated, and interpreted by me without external computational aid beyond Python's scikit-learn, NumPy, and Matplotlib libraries. The AI tools listed above assisted only with wording clarity, code formatting, and LaTeX syntax—not with conceptual development, mathematical derivation, or result interpretation.
+
+
+\newpage\medskip
+\noindent\textbf{Implementation Code for Question 3}
 \begin{lstlisting}
 # =========================================
 # Logistic Double Descent -- Student Template
@@ -622,157 +831,9 @@ ax2.set_title('Double Descent (0-1 Loss): Test vs Train (GD)')
 ax2.grid(True, alpha=0.3)
 fig2.tight_layout()
 fig2.savefig('Q3_LR_01_loss.png', dpi=300)
-
 \end{lstlisting}
 
-\newpage\noindent
-\textbf{Question 4: Model Selection, Loss Functions, and Classification Performance}
-
 \medskip
-
-This section studies imbalanced binary classification on the credit card fraud dataset. I compare four standard classifiers under a consistent preprocessing pipeline, evaluate them with complementary metrics, and select the most suitable model for deployment-oriented fraud screening.
-
-\medskip
-\noindent\textbf{(a) Dataset Overview and Preprocessing}
-
-\medskip
-\noindent\textbf{Dataset characteristics:}
-
-The dataset contains $n=284{,}807$ transactions with $p=30$ features (28 anonymised via PCA, plus \texttt{Time} and \texttt{Amount}). The target is binary: fraud ($y=1$) or legitimate ($y=0$). Class distribution is highly imbalanced:
-\begin{itemize}
-\item Fraud transactions: $\approx 0.173\%$ (492 instances)
-\item Legitimate transactions: $\approx 99.827\%$ (284,315 instances)
-\end{itemize}
-
-This severe imbalance implies that high accuracy alone is not sufficient: a trivial classifier that predicts all transactions as legitimate already reaches about $99.83\%$ accuracy while detecting no fraud at all.
-
-\medskip
-\noindent\textbf{Preprocessing strategy:}
-
-\begin{enumerate}
-\item \textbf{Standardisation}: Apply \texttt{StandardScaler} to normalise all features to zero mean and unit variance. This is critical for distance-based models (k-NN) and regularised linear models.
-
-\item \textbf{Train-test split}: Use stratified split with 80\% train, 20\% test, preserving class ratio in both subsets.
-
-\item \textbf{Class-weight handling}: For models that support it, set \texttt{class\_weight='balanced'} to penalise mistakes on the minority (fraud) class more strongly, with weights $w_c = n / (2 \cdot n_c)$.
-\end{enumerate}
-
-\medskip
-\noindent\textbf{(b) Model Selection and Comparison}
-
-\medskip
-\noindent\textbf{Selected models:}
-
-\begin{itemize}
-\item \textbf{Logistic Regression with class weights} (LR): A linear baseline that is easy to interpret and often offers strong recall under imbalance.
-\item \textbf{k-Nearest Neighbours ($k=5$)} (k-NN): A non-parametric local method that can separate minority regions when neighbourhoods are informative.
-\item \textbf{Random Forest (100 trees)} (RF): A bagging ensemble with good variance control and robust probabilistic ranking.
-\item \textbf{Gradient Boosting Classifier} (GBC): A boosting ensemble included to test whether sequential residual fitting improves minority detection.
-\end{itemize}
-
-\medskip
-\noindent\textbf{Performance metrics:}
-
-\begin{itemize}
-\item \textbf{Accuracy}: $\frac{TP+TN}{TP+TN+FP+FN}$ — misleading for imbalanced data.
-\item \textbf{Precision}: $\frac{TP}{TP+FP}$ — of predicted frauds, what fraction are true frauds?
-\item \textbf{Recall (Sensitivity)}: $\frac{TP}{TP+FN}$ — of actual frauds, what fraction are caught?
-\item \textbf{F1-score}: $2 \cdot \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}$ — harmonic mean.
-\item \textbf{ROC-AUC}: Area under receiver operating characteristic curve — rank performance across all thresholds.
-\item \textbf{PR-AUC}: Area under precision-recall curve — typically more informative than ROC-AUC under strong class imbalance.
-\item \textbf{Log-loss (binary cross-entropy)}: Evaluates the quality of predicted probabilities and penalises overconfident errors.
-\end{itemize}
-
-\medskip
-\noindent\textbf{Experimental findings:}
-
-\medskip
-\noindent\textbf{Key Results (Test Set):}
-
-\begin{table}[ht]
-\centering
-\begin{tabular}{|l|c|c|c|c|c|}
-\hline
-\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{ROC-AUC} \\
-\hline
-Logistic Regression & 0.9755 & 0.0608 & 0.9184 & 0.1141 & 0.9721 \\
-\hline
-k-NN ($k=5$) & 0.9995 & 0.9186 & 0.8061 & 0.8587 & 0.9437 \\
-\hline
-Random Forest & 0.9995 & 0.9605 & 0.7449 & 0.8391 & 0.9529 \\
-\hline
-Gradient Boosting & 0.9983 & 0.5294 & 0.1837 & 0.2727 & 0.3469 \\
-\hline
-\end{tabular}
-\caption{Model Comparison on Test Set.}
-\label{tab:model_comp}
-\end{table}
-
-\medskip
-\noindent\textbf{Analysis:}
-
-\begin{itemize}
-\item \textbf{Accuracy can be misleading}: Three models exceed $99.8\%$, but this metric is inflated by the dominant legitimate class.
-
-\item \textbf{LR prioritises recall over precision}: Logistic Regression catches most frauds (recall $=0.9184$) but flags too many legitimate transactions as fraud (precision $=0.0608$), making it costly in practice.
-
-\item \textbf{Best precision-recall balance}: k-NN and Random Forest are the strongest practical candidates. k-NN has slightly higher recall ($0.8061$), while Random Forest has higher precision ($0.9605$).
-
-\item \textbf{ROC-AUC interpretation}: LR, RF, and k-NN achieve strong ranking performance (AUCs $0.9721$, $0.9529$, and $0.9437$). In contrast, GBC yields AUC $0.3469<0.5$, indicating poor ranking under this configuration.
-
-\item \textbf{Probability quality}: Random Forest has the lowest log-loss ($0.0068$), followed by k-NN ($0.0083$), indicating better-calibrated probabilities than LR and GBC.
-\end{itemize}
-
-\medskip
-\noindent\textbf{(c) Justification and Model Selection}
-
-\medskip
-\noindent\textbf{Recommended Model: Random Forest (with k-NN as a recall-focused alternative)}
-
-\medskip
-\noindent\textbf{Rationale:}
-
-\begin{enumerate}
-\item \textbf{Strong precision}: Random Forest achieves the highest precision ($0.9605$), which substantially reduces false alerts and manual review burden.
-
-\item \textbf{Competitive recall}: Recall of $0.7449$ still captures a large share of fraud cases and is close to k-NN ($0.8061$).
-
-\item \textbf{Reliable probability estimates}: It has the lowest log-loss ($0.0068$), supporting threshold tuning based on business costs.
-
-\item \textbf{Operational robustness}: As an ensemble, RF is generally stable to noise and less sensitive to local irregularities than k-NN.
-
-\item \textbf{Deployment flexibility}: If the application prioritises maximum fraud capture, k-NN is a valid alternative due to its higher recall; otherwise RF offers the best overall operating point.
-\end{enumerate}
-
-\medskip
-\noindent\textbf{(d) Implementation and Reproducibility}
-
-\medskip
-\noindent\textbf{Reproducibility checklist:}
-
-\begin{itemize}
-\item \textbf{Deterministic split and models}: The experiment fixes \texttt{random\_state=42} in the train/test split and in tree-based models.
-\item \textbf{Stable data source}: The pipeline loads \texttt{Q4\_data.csv} if available, otherwise falls back to \texttt{Q4\_data.arff} in the same directory.
-\item \textbf{Consistent file paths}: Input files are resolved relative to \texttt{Path(\_\_file\_\_)} and outputs are written to the \texttt{Code} folder.
-\item \textbf{Single-command rerun}: Running \texttt{python -u Code/Q4.py} regenerates metrics and the ROC figure.
-\end{itemize}
-
-\medskip
-\noindent\textbf{ROC visualisation:}
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.85\textwidth]{../Code/Q4_roc_curves.png}
-\caption{ROC curves for the four fraud detection models in Question 4. Logistic Regression, k-NN, and Random Forest show strong ranking performance, while Gradient Boosting under the current setting performs poorly (AUC below 0.5).}
-\label{fig:q4_roc}
-\end{figure}
-
-
-\medskip
-\noindent\textbf{(e) Conclusion}
-Overall, the experiments show that model choice depends on the operating objective under class imbalance. Logistic Regression achieves very high recall but unacceptable precision, while Gradient Boosting performs poorly in this setup (ROC-AUC below 0.5). Random Forest and k-NN provide the most credible trade-offs; among them, Random Forest is preferred for deployment because it combines excellent precision, strong recall, and the best log-loss for probability-based decision making.
-
-
-\newpage\medskip
 \noindent\textbf{Key code snippet:}
 
 \begin{lstlisting}
@@ -863,64 +924,5 @@ plt.tight_layout()
 plt.savefig(base_dir / 'Q4_roc_curves.png', dpi=300)
 
 \end{lstlisting}
-
-\newpage\noindent
-\textbf{Appendix/References} (Include references and usage of Generative AI on the last page)
-
-\textbf{References}
-
-\begin{enumerate}
-
-\item Belkin, M., Bartlett, P., \& Kontorovich, A. (2019). ``Reconciling modern machine learning and the bias-variance trade-off.'' \textit{arXiv preprint arXiv:1812.11118}.
-\newline Foundational work on the double descent phenomenon in overparameterised models, connecting overparameterisation to generalisation performance.
-
-\item Hastie, T., Montanari, A., Rosset, S., \& Tibshirani, R. J. (2022). ``Surprises in high-dimensional ridgeless least squares interpolation.'' \textit{The Annals of Statistics}, 50(2), 949-1026.
-\newline Analyzes implicit bias of gradient descent and ridge regression in high dimensions.
-
-\item Soudry, D., Hoover, B., Oving, S., Carbin, M., \& Bochariov, Y. (2018). ``The implicit bias of gradient descent on separable data.'' \textit{The Journal of Machine Learning Research}, 19(70), 1-57.
-\newline Covers implicit bias of GD toward max-margin solutions for logistic regression and linearly separable data.
-
-\item Vapnik, V. N. (1995). \textit{The Nature of Statistical Learning Theory}. Springer.
-\newline Classic reference on VC dimension, margin-based complexity, and statistical learning theory foundations.
-
-\item Scholkopf, B., \& Smola, A. J. (2001). \textit{Learning with Kernels: Support Vector Machines, Regularization, Optimization, and Beyond}. MIT press.
-\newline Comprehensive treatment of margin geometry, SVM equivalence, and robustness properties.
-
-\item Friedman, J. H., Hastie, T., \& Tibshirani, R. (2001). ``The elements of statistical learning.'' \textit{Springer Series in Statistics}, 2(345-346), 109.
-\newline Authoritative reference on ensemble methods, gradient boosting, and model selection for imbalanced classification.
-
-\item He, H., \& Garcia, E. A. (2009). ``Learning from imbalanced data.'' \textit{IEEE Transactions on Knowledge and Data Engineering}, 21(9), 1263-1284.
-\newline Addresses class imbalance, cost-sensitive learning, and performance metrics (PR-AUC, ROC-AUC) for fraud detection.
-
-\item Davis, J., \& Goadrich, M. (2006). ``The relationship between precision-recall and ROC curves.'' In \textit{Proceedings of the 23rd International Conference on Machine Learning} (pp. 233-240).
-\newline Compares ROC-AUC vs PR-AUC metrics for imbalanced classification tasks.
-
-\end{enumerate}
-
-\medskip
-\noindent\textbf{Acknowledgement of Generative AI Use}
-
-Yes. AI tools were used to assist in drafting and editing parts of this assignment. The following table documents the specific usage:
-
-\begin{center}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{5.8cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{1.8cm}|}
-\hline
-\textbf{Tool} & \textbf{Type} & \textbf{Use Case(s)} & \textbf{Sections} & \textbf{Date} \\
-\hline
-GitHub Copilot & Code Completion & Gradient descent implementation, metric computation (log-loss, precision-recall), plotting dual-axis figures. & Q3(b,c) & Mar 2026 \\
-\hline
-GitHub Copilot & Text Editing & Improve clarity and mathematical notation in proofs; check logical flow in margin geometry argument. & Q1, Q2, Q3(a) & Mar 2026 \\
-\hline
-GitHub Copilot & LaTeX Support & Format mathematical environments, figure captions, table structure, and reference formatting. & Q1-Q4, Appendix & Mar 2026 \\
-\hline
-GitHub Copilot & Code Example & Model selection and scikit-learn usage (StandardScaler, train-test-split, ensemble methods). & Q3 LR code & Mar 2026 \\
-\hline
-\end{tabular}
-\end{center}
-
-\medskip
-\noindent\textbf{Statement on Academic Integrity}
-
-All mathematical reasoning, proofs, and derivations were completed independently or with consultation of standard references (Vapnik 1995, Scholkopf \& Smola 2001, Hastie et al. 2021). Numerical experiments (Q3 double descent, Q4 model comparison) were fully executed, validated, and interpreted by me without external computational aid beyond Python's scikit-learn, NumPy, and Matplotlib libraries. The AI tools listed above assisted only with wording clarity, code formatting, and LaTeX syntax—not with conceptual development, mathematical derivation, or result interpretation.
 
 \end{document}

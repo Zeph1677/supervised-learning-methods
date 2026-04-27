@@ -17,6 +17,7 @@
 \usepackage{graphicx,amssymb,caption,amsmath}
 %\usepackage{minted} % For including pretty code
 \usepackage{listings}
+\usepackage{array}
 \renewcommand{\familydefault}{\sfdefault}
 \usepackage{geometry}
 \geometry{margin=13mm, bottom=20mm}
@@ -148,6 +149,7 @@ Hence
 \]
 This is exactly the required identity.
 
+\newpage
 \medskip
 \noindent\textbf{(c) Rotational invariance}
 
@@ -406,13 +408,13 @@ This means that although the norm $\|\theta_t\|_2$ may diverge, the \emph{direct
 
 \begin{lstlisting}
 # =========================================
-# Logistic Double Descent - Student Template
+# Logistic Double Descent -- Student Template
 # (Fill the TODO sections)
 # =========================================
 
 import numpy as np
 import matplotlib.pyplot as plt
-from sklearn.metrics import log_loss  # Reuse for evaluation
+from sklearn.metrics import log_loss  # We'll reuse this for evaluation
 
 np.random.seed(0)
 
@@ -455,15 +457,15 @@ def train_logistic_gd(X, y, C=1e6, max_iter=2000):
     TODO: Implement full-batch gradient descent (no intercept).
 
     Objective (average logistic loss with L2):
-        L(w) = -(1/n)*sum[y*log(p)+(1-y)*log(1-p)] + (1/(2C))*||w||^2
+        L(w) = - (1/n) * sum_i [ y_i * log p_i + (1 - y_i) * log(1 - p_i) ] + (1/(2C)) * ||w||^2
       where p_i = sigmoid(x_i^T w) and y_i is {0,1}.
 
     Gradient:
-        grad_L(w) = (1/n)*X^T(p-y) + (1/C)*w
+        grad L(w) = (1/n) * X^T (p - y) + (1/C) * w
 
     Step size: 
-        eta = 1 / (||X||_2^2/(4n) + 1/C) where ||X||_2 is spectral norm
-        Compute spectral norm using np.linalg.norm(X, 2)
+        eta = 1 / ( ||X||_2^2 / (4n) + 1/C ) where ||X||_2 is the spectral norm of X. 
+        You can do compute spectral norm of X using np.linalg.norm(X, 2)
 
     Stopping: 
         after max_iter iterations.
@@ -489,12 +491,13 @@ def train_logistic_gd(X, y, C=1e6, max_iter=2000):
 
     return w
     # ---------- END OF STUDENT CODE ----------
+\end{lstlisting}
 
+\begin{lstlisting} 
 # ======================
 # Fixed test design
 # ======================
 X_test_full = np.random.randn(n_test, max(p_values))
-
 
 # ======================
 # Main experiment
@@ -530,13 +533,11 @@ for p in p_values:
         #
         # For now, this placeholder will raise if not replaced:
         w_hat = train_logistic_gd(X_train, y_train, C=C, max_iter=max_iter_gd)
+        # raise NotImplementedError("Students: implement GD training and set w_hat")
 
         # ======================
         # TODO: Compute metrics (Test) for this trial
         # ======================
-        #
-        #
-        #
         test_probs = sigmoid(X_test_full[:, :p] @ w_hat)
         test_preds = (test_probs >= 0.5).astype(int)
         test_logloss_trials.append(log_loss(y_test, np.clip(test_probs, 1e-12, 1.0 - 1e-12)))
@@ -545,10 +546,6 @@ for p in p_values:
         # ======================
         # TODO: Compute metrics (Train)  for this trial
         # ======================
-        #
-        #
-        #
-        #
         train_probs = sigmoid(X_train @ w_hat)
         train_preds = (train_probs >= 0.5).astype(int)
         train_logloss_trials.append(log_loss(y_train, np.clip(train_probs, 1e-12, 1.0 - 1e-12)))
@@ -557,15 +554,14 @@ for p in p_values:
     # ======================
     # TODO: Compute the averaged metrics over trials for this p
     # ======================
-    # 
-    #
-    #
     avg_test_logloss.append(np.mean(test_logloss_trials))
     avg_train_logloss.append(np.mean(train_logloss_trials))
     avg_test_01.append(np.mean(test_01_trials))
     avg_train_01.append(np.mean(train_01_trials))
 
-        
+\end{lstlisting}
+
+\begin{lstlisting} 
 # ======================
 # TODO: Plotting averaged metrics
 # ======================
@@ -581,8 +577,6 @@ for p in p_values:
 #    - Right y-axis: Train 0-1 Loss
 #    - Vertical dashed line at p = n_train
 #    - Title: "Double Descent (0-1 Loss): Test vs Train (GD)"
-#
-
 # Figure 1: Log-loss vs p (dual y-axis, both log scale)
 fig1, ax1 = plt.subplots(figsize=(8, 5))
 line1 = ax1.plot(p_values, avg_test_logloss, color='tab:blue', linewidth=2, label='Test Log-loss')
@@ -604,8 +598,10 @@ ax1.legend(all_lines, all_labels, loc='upper right')
 ax1.set_title('Double Descent (Log-loss): Test vs Train (GD)')
 ax1.grid(True, alpha=0.3)
 fig1.tight_layout()
-fig1.savefig('Code/Q3_LR_log_loss.png', dpi=300)
+fig1.savefig('Q3_LR_log_loss.png', dpi=300)
+\end{lstlisting}
 
+\begin{lstlisting} 
 # Figure 2: 0-1 loss vs p (dual y-axis)
 fig2, ax2 = plt.subplots(figsize=(8, 5))
 line3 = ax2.plot(p_values, avg_test_01, color='tab:blue', linewidth=2, label='Test 0-1 Loss')
@@ -625,9 +621,7 @@ ax2.legend(all_lines, all_labels, loc='upper right')
 ax2.set_title('Double Descent (0-1 Loss): Test vs Train (GD)')
 ax2.grid(True, alpha=0.3)
 fig2.tight_layout()
-fig2.savefig('Code/Q3_LR_01_loss.png', dpi=300)
-
-plt.show()
+fig2.savefig('Q3_LR_01_loss.png', dpi=300)
 
 \end{lstlisting}
 
@@ -865,7 +859,7 @@ The Gradient Boosting Classifier emerges as the optimal model for fraud detectio
 Yes. AI tools were used to assist in drafting and editing parts of this assignment. The following table documents the specific usage:
 
 \begin{center}
-\begin{tabular}{|p{2.0cm}|p{2.8cm}|p{5.8cm}|p{2.2cm}|p{1.5cm}|}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{5.8cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{1.8cm}|}
 \hline
 \textbf{Tool} & \textbf{Type} & \textbf{Use Case(s)} & \textbf{Sections} & \textbf{Date} \\
 \hline
@@ -875,7 +869,7 @@ GitHub Copilot & Text Editing & Improve clarity and mathematical notation in pro
 \hline
 GitHub Copilot & LaTeX Support & Format mathematical environments, figure captions, table structure, and reference formatting. & Q1-Q4, Appendix & Mar 2026 \\
 \hline
-GitHub Copilot & Code Example & Model selection and scikit-learn usage (StandardScaler, train-test-split, ensemble methods). & Q4(d) & Mar 2026 \\
+GitHub Copilot & Code Example & Model selection and scikit-learn usage (StandardScaler, train-test-split, ensemble methods). & Q3 LR code & Mar 2026 \\
 \hline
 \end{tabular}
 \end{center}

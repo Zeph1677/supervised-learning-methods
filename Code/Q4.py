@@ -56,16 +56,27 @@ X_train, X_test, y_train, y_test = train_test_split(
     X_scaled, y, test_size=0.2, random_state=42, stratify=y)
 
 # Model training
+# Calculate class weights for GBC (doesn't have class_weight parameter)
+from sklearn.utils.class_weight import compute_sample_weight
 models = {
     'LR': LogisticRegression(max_iter=1000, class_weight='balanced'),
     'kNN': KNeighborsClassifier(n_neighbors=5),
     'RF': RandomForestClassifier(n_estimators=100, class_weight='balanced', random_state=42),
-    'GBC': GradientBoostingClassifier(n_estimators=100, random_state=42)
+    'GBC': GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, 
+                                      init='zero', random_state=42)
 }
 
 results = {}
+# Compute sample weights for handling class imbalance
+sample_weights = compute_sample_weight('balanced', y_train)
+
 for name, model in models.items():
-    model.fit(X_train, y_train)
+    if name == 'GBC':
+        # GBC accepts sample_weight parameter
+        model.fit(X_train, y_train, sample_weight=sample_weights)
+    else:
+        model.fit(X_train, y_train)
+    
     y_pred = model.predict(X_test)
     y_proba = model.predict_proba(X_test)[:, 1]
     
@@ -77,6 +88,14 @@ for name, model in models.items():
         'ROC_AUC': roc_auc_score(y_test, y_proba),
         'Log_Loss': log_loss(y_test, y_proba)
     }
+
+# Print results
+print("=" * 60)
+print("Model Performance Comparison (Test Set)")
+print("=" * 60)
+results_df = pd.DataFrame(results).T
+print(results_df.to_string())
+print("=" * 60)
 
 # Visualisation: ROC curves
 from sklearn.metrics import roc_curve
@@ -90,8 +109,10 @@ for name, model in models.items():
 ax.plot([0, 1], [0, 1], 'k--', label='Random', linewidth=1)
 ax.set_xlabel('False Positive Rate')
 ax.set_ylabel('True Positive Rate')
-ax.set_title('ROC Curves: Fraud Detection Models')
+ax.set_title('ROC Curves: Fraud Detection Models (with Class Imbalance Handling)')
 ax.legend(loc='lower right')
 ax.grid(alpha=0.3)
 plt.tight_layout()
 plt.savefig(base_dir / 'Q4_roc_curves.png', dpi=300)
+plt.show()
+print(f"ROC curves saved to {base_dir / 'Q4_roc_curves.png'}")

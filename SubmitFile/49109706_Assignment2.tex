@@ -700,9 +700,8 @@ def train_logistic_gd(X, y, C=1e6, max_iter=2000):
 
     return w
     # ---------- END OF STUDENT CODE ----------
-\end{lstlisting}
 
-\begin{lstlisting} 
+% \begin{lstlisting} 
 # ======================
 # Fixed test design
 # ======================
@@ -768,9 +767,8 @@ for p in p_values:
     avg_test_01.append(np.mean(test_01_trials))
     avg_train_01.append(np.mean(train_01_trials))
 
-\end{lstlisting}
 
-\begin{lstlisting} 
+% \begin{lstlisting} 
 # ======================
 # TODO: Plotting averaged metrics
 # ======================
@@ -808,9 +806,9 @@ ax1.set_title('Double Descent (Log-loss): Test vs Train (GD)')
 ax1.grid(True, alpha=0.3)
 fig1.tight_layout()
 fig1.savefig('Q3_LR_log_loss.png', dpi=300)
-\end{lstlisting}
 
-\begin{lstlisting} 
+
+% \begin{lstlisting} 
 # Figure 2: 0-1 loss vs p (dual y-axis)
 fig2, ax2 = plt.subplots(figsize=(8, 5))
 line3 = ax2.plot(p_values, avg_test_01, color='tab:blue', linewidth=2, label='Test 0-1 Loss')
@@ -834,7 +832,7 @@ fig2.savefig('Q3_LR_01_loss.png', dpi=300)
 \end{lstlisting}
 
 \medskip
-\noindent\textbf{Key code snippet:}
+\noindent\textbf{Implementation Code for Question 4}
 
 \begin{lstlisting}
 from io import StringIO

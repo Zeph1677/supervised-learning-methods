@@ -21,11 +21,8 @@ This submission includes two parts:
 ### Q4: Fraud Detection Model Comparison
 
 1. Change into the Q4_code directory.
-2. Install dependencies:
-   pip install -r requirements.txt
-3. Run the script:
-   python Q4.py
-4. The script will print the evaluation results and save the ROC curve figure in the Q4_code directory.
+2. Run the script: python Q4.py
+3. The script will print the evaluation results and save the ROC curve figure in the Q4_code directory.
 
 ## Notes
 

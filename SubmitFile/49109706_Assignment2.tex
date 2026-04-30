@@ -380,14 +380,14 @@ The two figures below show the empirical double descent curves plotted against d
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.85\textwidth]{../Code/Q3_LR_log_loss.png}
+\includegraphics[width=0.85\textwidth]{../Code/Q3_code/Q3_LR_log_loss.png}
 \caption{Double Descent (Log-loss): Test vs Train (gradient descent). Both axes use log scale. The clear second descent in test log-loss demonstrates improved generalisation as $p$ grows beyond $n$.}
 \label{fig:q3_logloss}
 \end{figure}
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.85\textwidth]{../Code/Q3_LR_01_loss.png}
+\includegraphics[width=0.85\textwidth]{../Code/Q3_code/Q3_LR_01_loss.png}
 \caption{Double Descent (0-1 Loss): Test vs Train (gradient descent). Unlike log-loss, 0-1 loss does not exhibit a clear second descent in this regime, illustrating why the fitted probabilities (captured by log-loss) improve more dramatically than binary predictions.}
 \label{fig:q3_01loss}
 \end{figure}
@@ -408,7 +408,7 @@ This means that although the norm $\|\theta_t\|_2$ may diverge, the \emph{direct
 
 \medskip
 
-This section studies imbalanced binary classification on the credit card fraud dataset. I compare four standard classifiers under a consistent preprocessing pipeline, evaluate them with complementary metrics, and select the most suitable model for deployment-oriented fraud screening.
+This section studies imbalanced binary classification on the credit card fraud dataset. I compare four standard classifiers under a consistent preprocessing pipeline, evaluate them with complementary metrics, and select the most suitable model for deployment-oriented fraud screening. Because fraud is extremely rare, the discussion emphasises test-set recall, precision, PR-AUC, ROC-AUC, and log-loss rather than accuracy alone.
 
 \medskip
 \noindent\textbf{(a) Dataset Overview and Preprocessing}
@@ -428,11 +428,11 @@ This severe imbalance implies that high accuracy alone is not sufficient: a triv
 \noindent\textbf{Preprocessing strategy:}
 
 \begin{enumerate}
-\item \textbf{Standardisation}: Apply \texttt{StandardScaler} to normalise all features to zero mean and unit variance. This is critical for distance-based models (k-NN) and regularised linear models.
+\item \textbf{Standardisation}: Apply \texttt{StandardScaler} to normalise all features to zero mean and unit variance. The scaler is fit on the training split only, which avoids information leakage.
 
 \item \textbf{Train-test split}: Use stratified split with 80\% train, 20\% test, preserving class ratio in both subsets.
 
-\item \textbf{Class-weight handling}: For models that support it, set \texttt{class\_weight='balanced'} to penalise mistakes on the minority (fraud) class more strongly, with weights $w_c = n / (2 \cdot n_c)$.
+\item \textbf{Class-weight handling}: For models that support it, set \texttt{class\_weight='balanced'} to penalise mistakes on the minority (fraud) class more strongly, with weights $w_c = n / (2 \cdot n_c)$. The final pipeline also saves the fitted scaler, confusion matrices, and metric table for reproducibility.
 \end{enumerate}
 
 \medskip
@@ -445,7 +445,7 @@ This severe imbalance implies that high accuracy alone is not sufficient: a triv
 \item \textbf{Logistic Regression with class weights} (LR): A linear baseline that is easy to interpret and often offers strong recall under imbalance.
 \item \textbf{k-Nearest Neighbours ($k=5$)} (k-NN): A non-parametric local method that can separate minority regions when neighbourhoods are informative.
 \item \textbf{Random Forest (100 trees)} (RF): A bagging ensemble with good variance control and robust probabilistic ranking.
-\item \textbf{Gradient Boosting Classifier} (GBC): A boosting ensemble included to test whether sequential residual fitting improves minority detection.
+\item \textbf{Gradient Boosting Classifier} (GBC): A boosting ensemble included to test whether sequential residual fitting improves minority detection; in the final run this was implemented through the GPU-enabled XGBoost backend.
 \end{itemize}
 
 \medskip
@@ -469,22 +469,27 @@ This severe imbalance implies that high accuracy alone is not sufficient: a triv
 
 \begin{table}[ht]
 \centering
+\small
 \begin{tabular}{|l|c|c|c|c|c|}
 \hline
 \textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{ROC-AUC} \\
 \hline
-Logistic Regression & 0.9755 & 0.0608 & 0.9184 & 0.1141 & 0.9721 \\
+Logistic Regression & 0.9704 & 0.0505 & 0.9082 & 0.0956 & 0.9685 \\
 \hline
-k-NN ($k=5$) & 0.9995 & 0.9186 & 0.8061 & 0.8587 & 0.9437 \\
+k-NN ($k=5$) & 0.9996 & 0.9294 & 0.8061 & 0.8634 & 0.9437 \\
 \hline
-Random Forest & 0.9995 & 0.9605 & 0.7449 & 0.8391 & 0.9529 \\
+Random Forest & 0.9995 & 0.9595 & 0.7245 & 0.8256 & 0.9476 \\
 \hline
-Gradient Boosting & 0.9983 & 0.5294 & 0.1837 & 0.2727 & 0.3469 \\
+Gradient Boosting & 0.9992 & 0.7265 & 0.8673 & 0.7907 & 0.9723 \\
 \hline
 \end{tabular}
-\caption{Model Comparison on Test Set.}
+\caption{Model comparison on the test set.}
 \label{tab:model_comp}
 \end{table}
+
+The complementary probability metrics from \texttt{q4\_metrics.csv} are also consistent with this ranking: LR has PR-AUC $0.6793$ and log-loss $0.1213$, k-NN has PR-AUC $0.8401$ and log-loss $0.0083$, RF has PR-AUC $0.8568$ and log-loss $0.0074$, and GBC has PR-AUC $0.8580$ and log-loss $0.0048$.
+
+The saved confusion matrices tell the same story. On the test set, LR produces many false positives (1,675) but almost no false negatives (9), while RF is the most conservative classifier (3 false positives) but misses more frauds (27 false negatives). k-NN and GBC provide better balance, with GBC missing only 13 frauds and flagging 32 legitimate transactions.
 
 \medskip
 \noindent\textbf{Analysis:}
@@ -492,34 +497,34 @@ Gradient Boosting & 0.9983 & 0.5294 & 0.1837 & 0.2727 & 0.3469 \\
 \begin{itemize}
 \item \textbf{Accuracy can be misleading}: Three models exceed $99.8\%$, but this metric is inflated by the dominant legitimate class.
 
-\item \textbf{LR prioritises recall over precision}: Logistic Regression catches most frauds (recall $=0.9184$) but flags too many legitimate transactions as fraud (precision $=0.0608$), making it costly in practice.
+\item \textbf{LR is a recall-heavy baseline}: Logistic Regression catches most frauds (recall $=0.9082$) but flags too many legitimate transactions as fraud (precision $=0.0505$), making it costly in practice.
 
-\item \textbf{Best precision-recall balance}: k-NN and Random Forest are the strongest practical candidates. k-NN has slightly higher recall ($0.8061$), while Random Forest has higher precision ($0.9605$).
+\item \textbf{GBC is the strongest overall model}: It achieves the best ROC-AUC ($0.9723$), the best PR-AUC ($0.8580$), and the lowest log-loss ($0.0048$). It also provides a strong balance between precision ($0.7265$) and recall ($0.8673$), which is preferable for fraud screening.
 
-\item \textbf{ROC-AUC interpretation}: LR, RF, and k-NN achieve strong ranking performance (AUCs $0.9721$, $0.9529$, and $0.9437$). In contrast, GBC yields AUC $0.3469<0.5$, indicating poor ranking under this configuration.
+\item \textbf{k-NN and RF remain strong baselines}: k-NN has slightly higher recall ($0.8061$) than RF ($0.7245$), while RF has the highest precision ($0.9595$) and the fewest false positives. These two models are useful alternatives when the business objective prioritises either recall or precision more heavily.
 
-\item \textbf{Probability quality}: Random Forest has the lowest log-loss ($0.0068$), followed by k-NN ($0.0083$), indicating better-calibrated probabilities than LR and GBC.
+\item \textbf{ROC and PR curves agree with the table}: The ROC curve shows GBC and LR near the top-left corner, but under imbalance the PR curve and log-loss are more informative. Those metrics favour GBC, with k-NN and RF close behind.
 \end{itemize}
 
 \medskip
 \noindent\textbf{(c) Justification and Model Selection}
 
 \medskip
-\noindent\textbf{Recommended Model: Random Forest (with k-NN as a recall-focused alternative)}
+\noindent\textbf{Recommended Model: Gradient Boosting Classifier (with RF and k-NN as strong alternatives)}
 
 \medskip
 \noindent\textbf{Rationale:}
 
 \begin{enumerate}
-\item \textbf{Strong precision}: Random Forest achieves the highest precision ($0.9605$), which substantially reduces false alerts and manual review burden.
+\item \textbf{Best ranking performance}: GBC has the highest ROC-AUC and PR-AUC, which means it separates fraud from legitimate transactions best across thresholds.
 
-\item \textbf{Competitive recall}: Recall of $0.7449$ still captures a large share of fraud cases and is close to k-NN ($0.8061$).
+\item \textbf{Best probability quality}: It also has the lowest log-loss, so its predicted probabilities are the most useful for threshold tuning and cost-sensitive decisions.
 
-\item \textbf{Reliable probability estimates}: It has the lowest log-loss ($0.0068$), supporting threshold tuning based on business costs.
+\item \textbf{Balanced fraud detection}: Compared with RF, GBC detects more frauds (recall $0.8673$ versus $0.7245$) while still keeping precision at a reasonable level ($0.7265$).
 
-\item \textbf{Operational robustness}: As an ensemble, RF is generally stable to noise and less sensitive to local irregularities than k-NN.
+\item \textbf{Controlled false alarms}: Compared with LR, GBC reduces false positives dramatically while preserving strong recall, which is a better operating point for manual-review workflows.
 
-\item \textbf{Deployment flexibility}: If the application prioritises maximum fraud capture, k-NN is a valid alternative due to its higher recall; otherwise RF offers the best overall operating point.
+\item \textbf{Reasonable fallback choices}: If the application is more conservative and wants fewer alerts, RF is the best fallback because it achieves the highest precision. If a simple non-parametric baseline is preferred, k-NN is also competitive.
 \end{enumerate}
 
 \medskip
@@ -531,8 +536,9 @@ Gradient Boosting & 0.9983 & 0.5294 & 0.1837 & 0.2727 & 0.3469 \\
 \begin{itemize}
 \item \textbf{Deterministic split and models}: The experiment fixes \texttt{random\_state=42} in the train/test split and in tree-based models.
 \item \textbf{Stable data source}: The pipeline loads \texttt{Q4\_data.csv} if available, otherwise falls back to \texttt{Q4\_data.arff} in the same directory.
-\item \textbf{Consistent file paths}: Input files are resolved relative to \texttt{Path(\_\_file\_\_)} and outputs are written to the \texttt{Code} folder.
-\item \textbf{Single-command rerun}: Running \texttt{python -u Code/Q4.py} regenerates metrics and the ROC figure.
+\item \textbf{Consistent file paths}: Input files are resolved relative to \texttt{Path(\_\_file\_\_)} and outputs are written to the \texttt{q4\_outputs} folder.
+\item \textbf{Saved outputs}: The final run writes \texttt{q4\_metrics.csv}, the four confusion matrices, and the ROC curve to the output directory.
+\item \textbf{Single-command rerun}: Running \texttt{python Code/Q4\_full.py --device gpu} regenerates the outputs, with automatic CPU fallback when GPU libraries are unavailable.
 
 \end{itemize}
 \medskip
@@ -540,15 +546,15 @@ Gradient Boosting & 0.9983 & 0.5294 & 0.1837 & 0.2727 & 0.3469 \\
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.85\textwidth]{../Code/Q4_roc_curves.png}
-\caption{ROC curves for the four fraud detection models in Question 4. Logistic Regression, k-NN, and Random Forest show strong ranking performance, while Gradient Boosting under the current setting performs poorly (AUC below 0.5).}
+\includegraphics[width=0.85\textwidth]{../Code/Q4_code/Q4_roc_curves.png}
+\caption{ROC curves for the four fraud detection models in Question 4. GBC achieves the strongest ranking performance overall, while LR remains highly recall-oriented but less precise.}
 \label{fig:q4_roc}
 \end{figure}
 
 \medskip
 \noindent\textbf{(e) Conclusion}
 
-Overall, the experiments show that model choice depends on the operating objective under class imbalance. Logistic Regression achieves very high recall but unacceptable precision, while Gradient Boosting performs poorly in this setup (ROC-AUC below 0.5). Random Forest and k-NN provide the most credible trade-offs; among them, Random Forest is preferred for deployment because it combines excellent precision, strong recall, and the best log-loss for probability-based decision making.
+Overall, the experiments show that model choice depends on the operating objective under class imbalance. Logistic Regression achieves very high recall but too many false positives for practical deployment. Random Forest is the most conservative option, with the highest precision but lower recall. k-NN is a competitive baseline, but Gradient Boosting is the best overall model in this run because it combines the strongest ROC-AUC and PR-AUC with the lowest log-loss and a better balance between catching fraud and limiting false alarms.
 
 
 

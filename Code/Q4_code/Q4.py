@@ -1,5 +1,6 @@
 from io import StringIO
 from pathlib import Path
+from urllib.request import urlopen
 
 import pandas as pd
 from scipy.io import arff
@@ -13,37 +14,39 @@ from sklearn.metrics import roc_auc_score, log_loss, confusion_matrix
 import numpy as np
 import matplotlib.pyplot as plt
 
-# # Load dataset
-# dataset_url = 'https://www.openml.org/data/download/1673544/phpKo8OWT'
-# response = urlopen(dataset_url)
-# raw_chunks = []
-# while True:
-#     chunk = response.read(1024 * 1024)
-#     if not chunk:
-#         break
-#     raw_chunks.append(chunk)
-# raw_data = b''.join(raw_chunks)
-# dataset, _ = arff.loadarff(StringIO(raw_data.decode('utf-8')))
-# data = pd.DataFrame(dataset)
-
-# Load dataset (local CSV first, ARFF as fallback)
 base_dir = Path(__file__).resolve().parent
-csv_file = base_dir / 'Q4_data.csv'
-arff_file = base_dir / 'Q4_data.arff'
 
-if csv_file.exists():
-    data = pd.read_csv(csv_file)
-else:
-    with open(arff_file, 'rb') as response:
-        raw_chunks = []
-        while True:
-            chunk = response.read(1024 * 1024)
-            if not chunk:
-                break
-            raw_chunks.append(chunk)
-    raw_data = b''.join(raw_chunks)
-    dataset, _ = arff.loadarff(StringIO(raw_data.decode('utf-8')))
-    data = pd.DataFrame(dataset)
+# Load dataset
+dataset_url = 'https://www.openml.org/data/download/1673544/phpKo8OWT'
+response = urlopen(dataset_url)
+raw_chunks = []
+while True:
+    chunk = response.read(1024 * 1024)
+    if not chunk:
+        break
+    raw_chunks.append(chunk)
+raw_data = b''.join(raw_chunks)
+dataset, _ = arff.loadarff(StringIO(raw_data.decode('utf-8')))
+data = pd.DataFrame(dataset)
+
+# # Load dataset (local CSV first, ARFF as fallback)
+# base_dir = Path(__file__).resolve().parent
+# csv_file = base_dir / 'Q4_data.csv'
+# arff_file = base_dir / 'Q4_data.arff'
+
+# if csv_file.exists():
+#     data = pd.read_csv(csv_file)
+# else:
+#     with open(arff_file, 'rb') as response:
+#         raw_chunks = []
+#         while True:
+#             chunk = response.read(1024 * 1024)
+#             if not chunk:
+#                 break
+#             raw_chunks.append(chunk)
+#     raw_data = b''.join(raw_chunks)
+#     dataset, _ = arff.loadarff(StringIO(raw_data.decode('utf-8')))
+#     data = pd.DataFrame(dataset)
 
 data['Class'] = data['Class'].apply(lambda value: int(value.decode('utf-8')) if isinstance(value, bytes) else int(value))
 X = data.drop(columns=['Class'])
@@ -62,8 +65,7 @@ models = {
     'LR': LogisticRegression(max_iter=1000, class_weight='balanced'),
     'kNN': KNeighborsClassifier(n_neighbors=5),
     'RF': RandomForestClassifier(n_estimators=100, class_weight='balanced', random_state=42),
-    'GBC': GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, 
-                                      init='zero', random_state=42)
+    'GBC': GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, random_state=42)
 }
 
 results = {}

@@ -543,10 +543,9 @@ The table and saved metric files show complementary strengths and weaknesses; su
 
 \begin{itemize}
 \item \textbf{Deterministic split and models}: The experiment fixes \texttt{random\_state=42} in the train/test split and in tree-based models.
-\item \textbf{Stable data source}: The pipeline loads \texttt{Q4\_data.csv} if available, otherwise falls back to \texttt{Q4\_data.arff} in the same directory.
+\item \textbf{Stable data source}: The dataset was downloaded from OpenML at \texttt{https://www.openml.org/data/download/1673544/phpKo8OWT}. The pipeline also supports local fallbacks: it will load \texttt{Q4\_data.csv} if available, otherwise it falls back to \texttt{Q4\_data.arff} in the same directory.
 \item \textbf{Consistent file paths}: Input files are resolved relative to \texttt{Path(\_\_file\_\_)} and outputs are written to the \texttt{q4\_outputs} folder.
 \item \textbf{Saved outputs}: The final run writes \texttt{q4\_metrics.csv}, the four confusion matrices, and the ROC curve to the output directory.
-\item \textbf{Single-command rerun}: Running \texttt{python Code/Q4\_full.py --device gpu} regenerates the outputs, with automatic CPU fallback when GPU libraries are unavailable.
 
 \end{itemize}
 \medskip

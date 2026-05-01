@@ -487,23 +487,31 @@ Gradient Boosting & 0.9992 & 0.7265 & 0.8673 & 0.7907 & 0.9723 \\
 \label{tab:model_comp}
 \end{table}
 
-The complementary probability metrics from \texttt{q4\_metrics.csv} are also consistent with this ranking: LR has PR-AUC $0.6793$ and log-loss $0.1213$, k-NN has PR-AUC $0.8401$ and log-loss $0.0083$, RF has PR-AUC $0.8568$ and log-loss $0.0074$, and GBC has PR-AUC $0.8580$ and log-loss $0.0048$.
-
-The saved confusion matrices tell the same story. On the test set, LR produces many false positives (1,675) but almost no false negatives (9), while RF is the most conservative classifier (3 false positives) but misses more frauds (27 false negatives). k-NN and GBC provide better balance, with GBC missing only 13 frauds and flagging 32 legitimate transactions.
+The complementary probability metrics from \texttt{q4\_metrics.csv} are consistent with the table above: LR has PR-AUC $0.6793$ and log-loss $0.1213$, k-NN has PR-AUC $0.8401$ and log-loss $0.0083$, RF has PR-AUC $0.8568$ and log-loss $0.0074$, and GBC has PR-AUC $0.8580$ and log-loss $0.0048$.
 
 \medskip
-\noindent\textbf{Analysis:}
+\noindent\textbf{Model comparison (detailed):}
+
+The table and saved metric files show complementary strengths and weaknesses; summarised interpretations follow:
 
 \begin{itemize}
-\item \textbf{Accuracy can be misleading}: Three models exceed $99.8\%$, but this metric is inflated by the dominant legitimate class.
+\item \textbf{Logistic Regression (LR)}: very high \emph{recall} (0.9082) but extremely low \emph{precision} (0.0505). LR flags most frauds but generates a large number of false alarms (1,675 on the test set). Use when the business prioritises detecting as many frauds as possible and can tolerate many manual reviews.
 
-\item \textbf{LR is a recall-heavy baseline}: Logistic Regression catches most frauds (recall $=0.9082$) but flags too many legitimate transactions as fraud (precision $=0.0505$), making it costly in practice.
+\item \textbf{k-Nearest Neighbours (k-NN, $k=5$)}: strong balance with high precision (0.9294) and good recall (0.8061). PR-AUC (0.8401) and low log-loss indicate good probability ranking and confident predictions. However, k-NN has higher prediction latency and memory cost at inference time, which may be a concern in high-throughput production.
 
-\item \textbf{GBC is the strongest overall model}: It achieves the best ROC-AUC ($0.9723$), the best PR-AUC ($0.8580$), and the lowest log-loss ($0.0048$). It also provides a strong balance between precision ($0.7265$) and recall ($0.8673$), which is preferable for fraud screening.
+\item \textbf{Random Forest (RF)}: the most conservative classifier with the highest precision (0.9595) and very few false positives (3), but lower recall (0.7245) meaning it misses more frauds (27 false negatives). RF is suitable when minimising false alarms is critical and some missed frauds are acceptable.
 
-\item \textbf{k-NN and RF remain strong baselines}: k-NN has slightly higher recall ($0.8061$) than RF ($0.7245$), while RF has the highest precision ($0.9595$) and the fewest false positives. These two models are useful alternatives when the business objective prioritises either recall or precision more heavily.
+\item \textbf{Gradient Boosting (GBC)}: overall best ranking and probability quality (ROC-AUC $0.9723$, PR-AUC $0.8580$, log-loss $0.0048$). GBC balances precision (0.7265) and recall (0.8673) well and keeps false alarms moderate (32 false positives, 13 false negatives). It also offers better-calibrated probabilities for threshold tuning.
+\end{itemize}
 
-\item \textbf{ROC and PR curves agree with the table}: The ROC curve shows GBC and LR near the top-left corner, but under imbalance the PR curve and log-loss are more informative. Those metrics favour GBC, with k-NN and RF close behind.
+\medskip
+\noindent\textbf{Operational trade-offs and notes:}
+
+\begin{itemize}
+\item If the operational cost of missed frauds is highest (maximize recall), LR or a tuned GBC threshold are plausible choices; LR attains the highest raw recall but at very high false-positive cost.
+\item If false alarms are very costly (minimise FP), RF is preferable due to its extremely high precision and low FP rate.
+\item For a balanced deployment (good detection while controlling review load), GBC is the best compromise: strong ranking, well-calibrated probabilities, and good PR-AUC make it ideal for threshold tuning to match business constraints.
+\item k-NN can be a competitive baseline in offline analysis, but its inference cost and lack of model interpretability limit its production use for large-scale, low-latency systems.
 \end{itemize}
 
 \medskip

@@ -1,0 +1,480 @@
+STAT3006/7305 (S1-2026): Assignment 03
+Due: 29-May-2026 @5:00pm
+1. Support Vector Regression (SVR) [4 marks each/32 marks in total]
+Consider the primal SVR problem:
+1 n
+min Xmax{0,|y −θ (cid:124) φ(x )|−ε}+λkθk2.
+θ n i i 2
+i=1
+(a) What happens in the limit ε → 0? In particular, identify the optimisation problem
+that SVR converges to and explain how the loss function changes in this limit.
+(b) Show that only points with
+|y −θ (cid:124) φ(x )| ≥ ε
+i i
+contribute to the gradient (or more generally the subgradient). Note that the ε-
+insensitive loss is not differentiable everywhere; in particular, it is non-differentiable
+at the boundary points where |y −θ (cid:124) φ(x )| = ε.
+i i
+At such points of non-differentiability, a classical gradient does not exist. However,
+since the loss is convex, we can instead use the notion of a subgradient. See
+Appendix A for a brief introduction to subgradients of convex functions at points
+of non-differentiability.
+Carefully justify this result using the definition of the ε-insensitive loss, and explain
+what this implies about which training points affect the solution.
+(c) Consider kernel regression involving a loss function:
+1 n
+min X ‘ (cid:16) y −θ (cid:124) φ(x ) (cid:17) +λkθk2.
+θ n i i 2
+i=1
+In this setting, the influence of a training point on the optimisation is determined
+by the derivative (or subgradient) of the loss with respect to its residual
+r = y −θ (cid:124) φ(x ).
+i i i
+More precisely, this influence is captured by
+ψ(r ) ∈ ∂‘(r ),
+i i
+1
+where ∂‘(r ) is the subdifferential of the convex loss ‘ at r ; see Appendix A. This
+i i
+quantitygovernshowstronglythepointcontributestothegradient(orsubgradient)
+update. We measure sensitivity to outliers by examining how the magnitude of this
+influence,
+|ψ(r )|,
+i
+behaves as |r | becomes large.
+i
+Note: In the lecture, sensitivity to outliers was instead discussed in terms of how
+theloss‘(r)growsasafunctionoftheresidualr. Thesetwoperspectivesareclosely
+related. SeeAppendixBforadetailedexplanationoftherelationshipbetweenthese
+two notions of sensitivity.
+Compare how different choices of loss functions affect sensitivity to outliers and
+robustness of the estimator.
+(i) Compute ψ(r) for the following models:
+• Kernel Ridge Regression (KRR), where ‘(r) = r2,
+• Kernelised Least Absolute Deviations (KLAD), where ‘(r) = |r|, and
+• Support Vector Regression (SVR), where ‘ (r) = max{0,|r|−ε}.
+ε
+(ii) Using these expressions, explain how data points with large residuals affect the
+optimisation in each method. Interpret your answer in terms of the magnitude
+of ψ(r).
+(iii) Based on this analysis, determine which methods are robust to outliers, and
+justify your conclusion in terms of the growth rate of the loss and the bound-
+edness of ψ(r).
+(d) In this exercise, you will empirically compare the robustness of the following re-
+gression methods: KRR, KLAD and SVR.
+(i) Using the clean and corrupted datasets provided in the attached Jupyter note-
+book, fit each of the above models on both datasets. Use an RBF kernel with
+parameter γ = 0.1 and regularisation parameter λ = 5×10−4.
+Note: If you are using scikit-learn, note that the regularisation parameter
+is parameterised differently in SVR; see Appendix C for an explanation of how
+λ relates to the library’s parameterisation.
+(ii) Plot the fitted functions for each method on both datasets, and compare and
+comment on:
+• sensitivity to outliers,
+• smoothness of the fitted functions,
+• performance in terms of mean squared error (MSE) on both training and
+test datasets.
+2
+(iii) On the corrupted dataset, vary ε in SVR and comment on:
+• robustness to outliers,
+• number of support vectors,
+• mean squared error (MSE) on the test dataset.
+2. Multi-Output Gaussian Processes (MOGP)
+[3 marks each/42 marks in total]
+In many applications, we wish to model multiple correlated outputs simultaneously. For
+example, in environmental modelling we may want to jointly predict temperature, hu-
+midity, and wind speed; in robotics, multiple joint angles evolve together.
+To model such problems, we consider a vector-valued function
+
+f
+(x)
+1
+.
+f(x) =   . .   ∈ Rm, (1)
+ 
+f (x)
+m
+and place a Gaussian process prior:
+f(x) ∼ GP(0,K(x,x0)),
+where K(x,x0) ∈ Rm×m is a matrix-valued kernel. The (p,q) entry of K(x,x0) represents
+the covariance between outputs f (x) and f (x0).
+p q
+Given inputs {x ,...,x }, define the stacked vector
+1 n
+ f(x )
+1
+˜ f =   . . .   ∈ Rnm. (2)
+ 
+f(x )
+n
+Then ˜ f is multivariate normal with a covariance matrix, K ˜ ∈ Rnm×nm involving n×n
+blocks where the (i,j) block is K(x ,x ) ∈ Rm×m.
+i j
+In practice, we do not observe f(x) directly. Instead, we observe noisy outputs:
+y = f(x )+ε , i = 1,...,n,
+i i i
+where the noise satisfies
+ε ∼ N(0,σ2I ), independently.
+i m
+3
+Define the stacked observation vector
+ 
+y
+1
+.
+y˜ =   . .   ∈ Rnm.
+ 
+y
+n
+(a) A commonly used class of multi-output kernels is the separable kernel, defined as
+K(x,x0) = k(x,x0)B,
+where:
+• k(x,x0) is a standard scalar kernel (e.g. RBF),
+• B ∈ Rm×m is a positive semidefinite matrix.
+Intuitively, k models similarity in the input space, while B models correlations
+between outputs.
+The Kronecker product of matrices A ∈ Rn×n and B ∈ Rm×m is defined as
+ 
+A B ··· A B
+11 1n
+A⊗B =   . . . ... . . .  .
+ 
+A B ··· A B
+n1 nn
+(i) Show that the covariance matrix of f(.) in (1) can be written as
+K = K ⊗B,
+x
+where K ∈ Rn×n with [K ] = k(x ,x ).
+x x ij i j
+(ii) Explain carefully what this structure means in terms of how input similarity
+and output correlation interact.
+(iii) InterpretthematrixB: whatdoitsdiagonalandoff-diagonalentriesrepresent?
+(b) In practice, we observe y rather than f(x ). This introduces an additional source
+i i
+of uncertainty.
+(i) Show that the stacked observation vector y˜ is also Gaussian, and derive its
+covariance matrix.
+(ii) Explain how the noise level σ2 affects the model in terms of smoothness and
+robustness to noise.
+4
+(c) A more flexible construction is the Linear Model of Coregionalisation (LMC),
+where each output in (1) is expressed as:
+R
+f (x) = X w u (x), q = 1,...,m,
+q qr r
+r=1
+and:
+• u (x) are independent Gaussian processes, u ∼ GP(0,k (x,x0)),
+r r r
+• W = [w ] ∈ Rm×R is a weight matrix.
+qr
+(i) Derive the covariance function
+[K(x,x0)] = Cov(f (x),f (x0))
+pq p q
+for this model.
+(ii) Show that the separable kernel is a special case when R = 1.
+(iii) Explain why using multiple latent processes (R > 1) allows more flexible mod-
+elling of correlations between outputs.
+(d) In practice, not all outputs are observed at every input location. For example, at a
+given x we may only observe a subset of the outputs.
+i
+(i) Explain how the MOGP framework naturally handles missing outputs without
+explicitly imputing them.
+(ii) Let f denote the vector of observed outputs and f the unobserved ones.
+obs miss
+Write down their joint Gaussian distribution.
+(iii) Derive the conditional distribution of f given f .
+miss obs
+(e) Suppose we instead model each output independently using separate Gaussian pro-
+cesses.
+(i) Explain what modelling assumption is being made when outputs are treated
+independently.
+(ii) Describe a scenario where a multi-output GP would significantly outperform
+independent GPs.
+(iii) Explain the idea of borrowing strength across outputs, that is, how a multi-
+output GP can use information from one output to improve predictions and
+reduce uncertainty in another output. Discuss when this effect is most useful.
+3. Kernel Methods for Regression [26 marks in total]
+In this assignment, you will investigate a real-world regression problem using several
+kernel-based learning methods. The goal is not only to achieve strong predictive per-
+formance but to carefully compare modelling assumptions, loss functions, kernels, and
+5
+hyperparameter choices across different methods.
+We will use the California Housing dataset from OpenML via:
+from sklearn.datasets import fetch_openml
+which can be loaded using:
+fetch_openml(name=’california_housing’, version=1, as_frame=True)
+This dataset contains demographic and geographical data for California districts. The
+task is to predict the continuous target variable: median house value.
+Dataset Properties
+• Features: 9 features in total (8 continuous/numerical, 1 categorical).
+• Scale: The dataset is moderately large (n ≈ 20,000).
+Note: To ensure computational efficiency, you must sample 2,000 data points from
+the full dataset before training and testing your models. This is necessary because
+kernel methods require constructing an n×n kernel matrix, which becomes compu-
+tationally expensive for large n (e.g., n ≈ 20,000). You may still experiment on the
+full dataset if desired, but all reported results must use the 2,000-sample subset.
+• Complexity: Relationships between features and the target are non-linear, fea-
+turing both spatial (latitude/longitude) and feature interaction effects.
+Data Preprocessing
+Begin by exploring the dataset and summarising key statistical properties of the features
+and the target variable. Examine distributions, feature scales, and correlations between
+each feature and the target.
+• Imputation: You must handle missing values (NaNs) values before scaling, if they
+exist.
+• Scaling: Kernel methods rely on distance calculations (like Euclidean distance)
+between data points. Therefore, they are highly sensitive to feature scales. You
+should thus standardise the numerical inputs so all features contribute equally.
+• Encoding: For the categorical feature, apply one-hot encoding to convert it into
+dummy variables.
+• Splitting: Combine the processed features and split the dataset involving 2,000
+samples into training and test sets (80/20 split).
+6
+Models to Implement and Kernel Design Implement and compare the KRR,
+KLAD, and SVR regression models. For each of these models, select three different
+kernels from the list in Appendix D. For each chosen kernel, you must:
+• Briefly explain why it might be appropriate for this specific dataset.
+• Use Cross-Validation to tune key hyperparameters (e.g., lengthscale/gamma for
+RBF, degree for Polynomial, regularisation strength λ or C).
+• Discuss how sensitive the model is to these hyperparameter choices.
+Model Comparison and Evaluation
+Compare all methods systematically. Provide clear visualisations (e.g., scatter plots of
+predicted vs. true values, residual distribution plots, hyperparameter sensitivity curves,
+or any other plots you find informative) ensuring all figures are clearly labelled.
+Evaluate the performance the models based on:
+• Training and Test Mean Squared Error (MSE) and Mean Absolute Error (MAE).
+• Computational cost (training time).
+• Stability under hyperparameter changes.
+Discussion Questions
+Conclude your report by answering the following questions based on your empirical
+results:
+• Which model and kernel combination performs best overall, and why?
+• How do the different loss functions (squared loss for KRR, ε-insensitive for SVR,
+absolute loss for KLAD) affect the model’s robustness to outliers?
+• What trade-offs did you observe between predictive accuracy and computational
+cost?
+Submission and Reproducibility
+Submitaclean, well-documentedJupyternotebookorPythonscript. Allresultsmustbe
+reproducible, and the way you select your hyperparameters should be clearly recorded.
+Assessment Criteria
+• Depth of understanding of kernel methods and loss functions
+• Correct implementation and tuning of SVR, KRR, and KLAD
+• Quality and justification of kernel selection
+• Strength of empirical comparison and analysis
+• Clarity of visualisations and explanations
+• Code quality and reproducibility
+7
+100 marks in total
+Note:
+• This assignment counts for 15% of the total mark for the course.
+• Although not mandatory, if you could type up your work, e.g., LaTex, it would be
+greatly appreciated.
+• Show all your work and attach your code and all the numerical outputs and the plots
+(if there is a programming question).
+• Combine your solutions, all the additional files such as your code and numerical
+results, all in one single PDF file. Additionally, submit your code as separate
+file(s) also so that it can be executed by the markers if needed, and include a README
+file with clear instructions on how to run your code.
+• Please submit your single PDF file on Blackboard.
+A Convexity and Subgradients
+A function f : Rd → R is convex if for all µ,θ ∈ Rd and t ∈ [0,1],
+f(tµ+(1−t)θ) ≤ tf(µ)+(1−t)f(θ).
+Geometrically, this means that the line segment between any two points on the graph of f
+lies above the graph.
+First-order characterisation (differentiable case). If f is convex and differentiable,
+then it admits a global supporting hyperplane at every point. In particular, for all
+µ,θ ∈ Rd,
+f(µ) ≥ f(θ)+∇f(θ)(cid:124)(µ−θ).
+This inequality shows that the tangent hyperplane at θ lies below the graph everywhere,
+and fully characterises convexity in the differentiable case.
+Nondifferentiable case and subgradients. Convex functions may fail to be
+differentiable at some points. In such cases, the gradient does not exist, but we can still
+define a generalised notion of slope. For a convex function f : Rd → R, a vector g ∈ Rd is
+called a subgradient of f at θ if
+f(µ) ≥ f(θ)+g (cid:124)(µ−θ) ∀µ ∈ Rd.
+The set of all subgradients is called the subdifferential, denoted ∂f(θ). At points where
+f is differentiable, the subdifferential reduces to the gradient:
+∂f(θ) = {∇f(θ)}.
+8
+In other words, if f is differentiable at θ, there is a unique tangent hyperplane. Otherwise,
+there are multiple supporting hyperplanes, all captured by the subdifferential.
+Key fact. Every convex function has a nonempty subdifferential at every point. This
+makes subgradients the correct generalisation of gradients for nonsmooth convex
+optimisation.
+Example: absolute value f(θ) = |θ|.
+• Case θ > 0: f is differentiable and
+∂|θ| = {1}.
+• Case θ < 0: f is differentiable and
+∂|θ| = {−1}.
+• Case θ = 0: This is a nondifferentiable point. We find all g such that
+|µ| ≥ gµ ∀µ ∈ R.
+– If µ > 0:
+µ ≥ gµ =⇒ g ≤ 1.
+– If µ < 0: write µ = −|µ|, so
+|µ| ≥ g(−|µ|) =⇒ 1 ≥ −g =⇒ g ≥ −1.
+Thus −1 ≤ g ≤ 1, and
+∂|0| = [−1,1].
+Geometric meaning. At r = 0 there is no unique tangent line; instead, there is a family
+of supporting lines whose slopes lie between −1 and 1.
+Chain rule for subgradients.
+If
+f(θ) = h(a(θ)),
+where h : R → R is convex and a : Rd → R is differentiable, then
+∂f(θ) = {g∇a(θ) : g ∈ ∂h(a(θ))}.
+This rule is used, for example, when computing subgradients of the ε-insensitive loss in
+support vector regression.
+9
+B Sensitivity: Loss vs. derivative growth
+In the lecture, sensitivity to outliers was discussed in terms of how the loss ‘(r) grows as a
+function of the residual r. This is a global view: losses that grow rapidly (e.g.
+quadratically) assign very large penalties to large residuals, making the estimator sensitive
+to outliers, whereas losses that grow more slowly (e.g. linearly) are more robust. In other
+words, this perspective asks: how much does the model penalise large errors, independently
+of the optimisation procedure?
+In this assignment, sensitivity is characterised instead through the derivative (or
+subgradient)
+ψ(r) ∈ ∂‘(r).
+This provides a local view: ψ(r) determines how strongly a data point with residual r
+influences the optimisation through gradient (or subgradient) updates.
+These two perspectives are closely related. For convex losses, the growth behaviour of ‘(r)
+is reflected in the behaviour of its derivative or subdifferential:
+• If ‘(r) grows quadratically (e.g. squared loss), then |ψ(r)| grows linearly and is
+unbounded, meaning a single point can exert arbitrarily large influence.
+• If ‘(r) grows linearly (e.g. absolute value loss), then |ψ(r)| is bounded, limiting the
+influence of any single point.
+• If ‘(r) has a flat region (e.g. ε-insensitive loss), then 0 ∈ ∂‘(r) in that region, so such
+points exert no influence on the update.
+Thus, analysing sensitivity via ψ(r) refines the lecture discussion by making explicit how
+loss growth translates into optimisation behaviour. Large values of |ψ(r)| mean that a
+single outlier can dominate the update, while bounded subgradients ensure that no
+individual data point can exert unbounded influence.
+Summary: The loss ‘(r) controls how much large errors are penalised (global view), while
+ψ(r) describes how strongly each data point influences the learning dynamics (local view).
+The two notions are consistent, with the derivative/subgradient providing an operational
+optimisation-level interpretation of loss-based robustness.
+C SVR in scikit-learn
+In our lecture, we defined the objective function for Support Vector Regression (SVR) using
+a regularization parameter λ, which directly penalizes the complexity of the weight vector:
+1 n
+min Xmax{0,|y −θ>φ(x )|−ε}+λkθk2
+θ n i i 2
+i=1
+10
+However, scikit-learn and most standard SVM libraries (like LIBSVM) use a parameter
+C to balance the trade-off between the margin violations and model complexity. The
+objective function in sklearn.svm.SVR is effectively written as:
+n 1
+minC Xmax{0,|y −θ>φ(x )|−ε}+ kθk2.
+i i 2 2
+θ
+i=1
+Note that the sklearn implementation typically omits the 1/n factor inside the sum when
+using C, meaning the optimal value of C may depend on your training set size. In this
+light, the parameter C is mathematically related to λ via the relationship
+1
+C = .
+2nλ
+D Kernel Definitions
+Below we list several commonly used kernels along with intuition and guidance on when
+they are appropriate.
+• Linear Kernel
+k(x,x0) = x (cid:124) x0.
+Interpretation: Corresponds to standard linear regression in the original feature space
+(no implicit feature expansion).
+When to use: Appropriate when the relationship between inputs and outputs is
+approximately linear, or when the number of features is large relative to the number
+of samples (high-dimensional settings). It is computationally efficient and less prone
+to overfitting than more flexible kernels.
+• Radial Basis Function (RBF) Kernel
+kx−x0k2!
+k(x,x0) = exp − 2 ,
+2‘2
+where ‘ > 0 is the lengthscale parameter.
+Interpretation: Measures similarity based on Euclidean distance; induces very smooth
+functions. Points that are close in input space have strong influence on each other.
+When to use: A strong default choice for nonlinear problems. Suitable when the
+target function is smooth and varies locally. Works well when there is no strong prior
+knowledge about the structure of the data.
+Remark: In many implementations (e.g., scikit-learn), the kernel is written as
+1
+k(x,x0) = exp(−γkx−x0k2), with γ = .
+2 2‘2
+11
+• Polynomial Kernel
+k(x,x0) = (x (cid:124) x0 +c)d,
+where c ≥ 0 and d ∈ N.
+Interpretation: Corresponds to a feature map containing all monomials up to degree
+d, thus capturing interactions between features.
+When to use: Useful when feature interactions are important and the degree of
+nonlinearity is moderate and known. Lower degrees give smoother models; higher
+degrees increase flexibility but may lead to overfitting and numerical instability.
+• Sigmoid Kernel
+k(x,x0) = tanh(γx (cid:124) x0 +c),
+where γ > 0 controls the scaling of the inner product and c ∈ R is an offset parameter.
+Interpretation: This kernel is closely related to the activation function of a two-layer
+neural network with tanh nonlinearity. It can be viewed as measuring similarity after
+applying a saturating nonlinear transformation to the inner product between inputs.
+When to use: Historically motivated by neural networks, it may be used when one
+expects threshold-like or saturating interactions between features. However, it is less
+commonly used in practice than RBF or polynomial kernels.
+Remark: Unlike most standard kernels, the sigmoid kernel is not guaranteed to be
+positive semidefinite for all choices of γ and c. In practice, it can still work well for
+certain parameter ranges but is less theoretically robust than RBF or polynomial
+kernels.
+• Matérn Kernel
+√ √
+21−ν 2νr !ν 2νr !
+k (r) = K , r = kx−x0k ,
+ν Γ(ν) ‘ ν ‘ 2
+where ν > 0 controls smoothness and K is a modified Bessel function.
+ν
+Interpretation: A generalisation of the RBF kernel with explicit control over
+smoothness. Sample paths are bνc times differentiable.
+When to use: Appropriate when smoothness assumptions matter. Smaller ν produces
+rougher functions, while ν → ∞ recovers the RBF kernel. Common choices are
+ν = 1/2,3/2,5/2.
+• Laplacian Kernel
+kx−x0k !
+k(x,x0) = exp − 1 .
+‘
+Interpretation: Similar to the RBF kernel but based on ‘ distance, leading to less
+1
+smooth functions.
+12
+When to use: More robust to outliers and sharp changes than the RBF kernel.
+Suitable when the underlying function may have abrupt variations or when features
+are sparse.
+• Rational Quadratic Kernel
+kx−x0k2!−α
+k(x,x0) = 1+ 2 ,
+2α‘2
+where α > 0.
+Interpretation: Equivalent to a scale mixture of RBF kernels with different
+lengthscales.
+When to use: Useful when the data exhibits variability at multiple scales (both
+smooth global trends and fine local structure). Provides more flexibility than a single
+RBF kernel.
+• Inverse Multiquadratic Kernel
+(cid:16) (cid:17)−β
+k(x,x0) = kx−x0k2 +c2 ,
+2
+where c > 0 and β > 0.
+Interpretation: Produces heavy-tailed similarity; decays more slowly with distance
+than the RBF kernel.
+When to use: Suitable when long-range interactions are important and distant points
+should still have non-negligible influence. Often used in interpolation and scattered
+data approximation.
+• Additive Kernel
+M
+k(x,x0) = X k (x,x0).
+m
+m=1
+Interpretation: Combines multiple kernels, allowing the model to capture different
+structural components simultaneously.
+When to use: Appropriate when the data exhibits multiple patterns (e.g., global
+trends and local variations). For example:
+k(x,x0) = k (x,x0)+k (x,x0).
+linear RBF
+Key advantage: Enables modelling of multi-scale behaviour and incorporation of prior
+knowledge through kernel design.
+13

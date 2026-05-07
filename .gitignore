@@ -1,23 +1,23 @@
-### AL ###
-#Template for AL projects for Dynamics 365 Business Central
-#launch.json folder
+*.iml
+.idea/
+out/
+build/
+dist/
+template/
+.gradle/
+*.class
+.DS_Store
+__MACOSX/
+
 .vscode/
-#Cache folder
-.alcache/
-#Symbols folder
-.alpackages/
-#Snapshots folder
-.snapshots/
-#Testing Output folder
-.output/
-#Extension App-file
-*.app
-#Rapid Application Development File
-rad.json
-#Translation Base-file
-*.g.xlf
-#License-files
-*.bclicense
-*.flf
-#Test results file
-TestResults.xml
+.venvs/
+
+SubmitFile/49109706_Assignment3.aux
+SubmitFile/49109706_Assignment3.fdb_latexmk
+SubmitFile/49109706_Assignment3.fls
+SubmitFile/49109706_Assignment3.log
+SubmitFile/49109706_Assignment3.synctex.gz
+SubmitFile/49109706_Assignment3.pdf
+
+Code/original
+Code/assignment3_regression.py

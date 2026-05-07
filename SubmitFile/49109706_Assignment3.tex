@@ -1,0 +1,311 @@
+\documentclass[10pt,a4paper]{article}
+
+% Your detail and answers are entered after the preamble
+
+%% PREAMBLE: Do not remove any commands %%
+%=========================================
+\newcommand*\CourseCode{STAT3006} 
+\newcommand*\CourseName{Statistical Learning} 
+\newcommand*\Session{Semester 1, 2026} 
+\newcommand*\Title{Assignment 03}
+
+\title{\CourseCode\ \CourseName\ (\Session)\\
+\Title }%-- \textbf{Report Template}}
+\author{}
+\date{} % keep this blank
+
+\usepackage{graphicx,amssymb,caption,amsmath}
+%\usepackage{minted} % For including pretty code
+\usepackage{listings}
+\usepackage{array}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{geometry}
+\geometry{margin=13mm, bottom=20mm}
+\usepackage{titling}
+\setlength{\droptitle}{-2cm}
+\lstset{
+	language=Python,
+	basicstyle=\ttfamily\small,
+	frame=single,
+	breaklines=true,
+	columns=fullflexible,
+	showstringspaces=false
+}
+
+\begin{document}
+\maketitle
+\vspace{-30mm}
+
+
+%% ENTER YOUR DETAILS HERE %%
+%=============================
+\section*{Name: Haoyun Jiang% Your name here
+}
+\section*{Student ID: 49109706% Your SID number here
+}
+\section*{Student email: haoyun.jiang@student.uq.edu.au % Your email address
+}
+
+\noindent
+Note: Please enter the name, student ID number and student email to reflect your identity. When submitting to Gradescope, ensure you mark the start of each question. 
+
+\medskip\hrule
+
+%% ENTER YOUR ANSWERS BELOW %%
+%=============================
+\bigskip\noindent
+\textbf{Question 1: Support Vector Regression}
+
+\subsection*{(a) Limit $\epsilon \to 0$}
+The $\epsilon$-insensitive loss is
+\[
+\ell_\epsilon(r)=\max\{0,|r|-\epsilon\}, \qquad r_i=y_i-\theta^{\top}\phi(x_i).
+\]
+As $\epsilon \to 0$, the loss becomes
+\[
+\ell_0(r)=\max\{0,|r|\}=|r|.
+\]
+Therefore SVR converges to kernelised least absolute deviations: the objective becomes
+\[
+\min_{\theta}\; \frac{1}{n}\sum_{i=1}^n |y_i-\theta^{\top}\phi(x_i)| + \lambda \|\theta\|_2^2.
+\]
+The loss changes from a tube-shaped loss with a flat region around zero residuals to a purely absolute loss. In particular, small residuals no longer incur zero penalty, but the loss remains linear rather than quadratic, so large residuals are penalised less aggressively than in least squares.
+
+\subsection*{(b) Which points contribute to the gradient or subgradient}
+Let $r_i=y_i-\theta^{\top}\phi(x_i)$. For the loss $\ell_\epsilon(r)=\max\{0,|r|-\epsilon\}$:
+\[
+\partial \ell_\epsilon(r)=
+\begin{cases}
+\{0\}, & |r|<\epsilon,\\
+\{1\}, & r>\epsilon,\\
+\{-1\}, & r<-\epsilon,\\
+[0,1], & r=\epsilon,\\
+[-1,0], & r=-\epsilon.
+\end{cases}
+\]
+By the chain rule for subgradients, a subgradient with respect to $\theta$ is
+\[
+\partial_\theta \ell_\epsilon(r_i)= -\,\partial \ell_\epsilon(r_i)\,\phi(x_i).
+\]
+Hence points with $|r_i|<\epsilon$ contribute nothing to the update because the subgradient is zero. Only points with $|r_i|\ge \epsilon$ can contribute, and the boundary points $|r_i|=\epsilon$ are nondifferentiable but still admit a valid subgradient interval. In SVR these are the points that determine the solution, so they are the support vectors.
+
+\subsection*{(c) Sensitivity to outliers}
+For each loss $\ell(r)$, define $\psi(r)\in \partial \ell(r)$.
+
+\begin{itemize}
+	\item \textbf{Kernel Ridge Regression (KRR):} $\ell(r)=r^2$, so $\psi(r)=2r$. The influence grows without bound as $|r|$ increases.
+	\item \textbf{Kernelised Least Absolute Deviations (KLAD):} $\ell(r)=|r|$, so
+	\[
+	\psi(r)=\begin{cases}
+	1, & r>0,\\
+	[-1,1], & r=0,\\
+	-1, & r<0.
+	\end{cases}
+	\]
+	The influence is bounded by $1$.
+	\item \textbf{Support Vector Regression (SVR):} $\ell(r)=\max\{0,|r|-\epsilon\}$, so
+	\[
+	\psi(r)=\begin{cases}
+	0, & |r|<\epsilon,\\
+	\operatorname{sign}(r), & |r|>\epsilon,
+	\end{cases}
+	\]
+	with subgradient intervals at $|r|=\epsilon$. The influence is bounded and is exactly zero inside the $\epsilon$-tube.
+\end{itemize}
+
+Large residuals therefore have the strongest effect in KRR, a bounded effect in KLAD, and a bounded but thresholded effect in SVR. In terms of robustness, KRR is least robust to outliers, KLAD is more robust, and SVR is typically the most robust of the three because it ignores small residuals entirely.
+
+\subsection*{(d) Empirical comparison on clean and corrupted data}
+The empirical comparison should be carried out with an RBF kernel and $\gamma=0.1$, using the provided clean and corrupted datasets. The relevant implementation details are:
+\begin{itemize}
+	\item standardise numeric features after imputation;
+	\item one-hot encode the categorical feature;
+	\item train on the clean and corrupted versions separately;
+	\item fit KRR, KLAD, and SVR with the same kernel;
+	\item compare fitted curves, training MSE, and test MSE;
+	\item vary $\epsilon$ for SVR on the corrupted data and record the number of support vectors and test MSE.
+\end{itemize}
+
+The expected qualitative outcome is that KRR is most sensitive to corruption because the squared loss strongly amplifies large residuals. KLAD is more stable because the absolute loss has bounded influence. SVR is usually the most resistant to outliers when $\epsilon$ is chosen sensibly, because points inside the margin do not affect the solution at all.
+
+\newpage
+\bigskip\noindent
+\textbf{Question 2: Multi-Output Gaussian Processes}
+
+\subsection*{(a) Separable kernel}
+For a separable kernel $K(x,x')=k(x,x')B$ and outputs indexed by $p,q\in\{1,\dots,m\}$,
+\[
+\operatorname{Cov}(f_p(x_i),f_q(x_j))=k(x_i,x_j)B_{pq}.
+\]
+If we stack the outputs by input location, then the full covariance matrix is
+\[
+K_x\otimes B,
+\]
+where $(K_x)_{ij}=k(x_i,x_j)$. This means input similarity and output similarity factorise: the scalar kernel controls how strongly two input locations interact, while $B$ controls how strongly two outputs interact. The diagonal entries of $B$ represent output variances or scales, and the off-diagonal entries represent pairwise correlations, including their sign.
+
+\subsection*{(b) Noisy observations}
+Since
+\[
+\tilde y=\tilde f+\tilde\varepsilon, \qquad \tilde\varepsilon\sim\mathcal N(0,\sigma^2 I_{nm}),
+\]
+the stacked observation vector is Gaussian with mean zero and covariance
+\[
+\operatorname{Cov}(\tilde y)=K_x\otimes B+\sigma^2 I_{nm}.
+\]
+The noise term inflates the diagonal of the covariance matrix, which makes the model less sensitive to small-scale fluctuations. Larger $\sigma^2$ produces smoother posterior fits and greater robustness to observation noise, but if it is too large the model underfits.
+
+\subsection*{(c) Linear Model of Coregionalisation}
+With
+\[
+f_q(x)=\sum_{r=1}^R w_{qr}u_r(x), \qquad u_r\sim \mathrm{GP}(0,k_r),
+\]
+and independent latent processes $u_r$, we obtain
+\[
+K_{pq}(x,x')=\operatorname{Cov}(f_p(x),f_q(x'))=\sum_{r=1}^R w_{pr}w_{qr}k_r(x,x').
+\]
+If $R=1$, then
+\[
+K_{pq}(x,x')=w_p w_q k_1(x,x')=k_1(x,x')B_{pq},
+\]
+with $B=ww^{\top}$, so the separable kernel is a special case. Multiple latent processes allow different shared patterns to be combined, which makes the output covariance richer than a single rank-one coregionalisation structure.
+
+\subsection*{(d) Missing outputs}
+Missing outputs are handled naturally because the joint model over all outputs is Gaussian. One simply conditions on the observed coordinates rather than imputing the missing values first. If we partition the stacked latent vector as
+\[
+\begin{bmatrix} f_{\text{obs}}\\ f_{\text{miss}}\end{bmatrix}
+\sim\mathcal N\!
+\left(
+\begin{bmatrix}\mu_{\text{obs}}\\ \mu_{\text{miss}}\end{bmatrix},
+\begin{bmatrix}
+\Sigma_{oo} & \Sigma_{om}\\
+\Sigma_{mo} & \Sigma_{mm}
+\end{bmatrix}
+\right),
+\]
+then
+\[
+f_{\text{miss}}\mid f_{\text{obs}} \sim \mathcal N\!
+\left(
+\mu_{\text{miss}}+\Sigma_{mo}\Sigma_{oo}^{-1}(f_{\text{obs}}-\mu_{\text{obs}}),
+\Sigma_{mm}-\Sigma_{mo}\Sigma_{oo}^{-1}\Sigma_{om}
+\right).
+\]
+Thus no explicit imputation step is needed.
+
+\subsection*{(e) Independent GPs versus multi-output GPs}
+Treating outputs independently assumes conditional independence across outputs given the input locations. This ignores any cross-output correlation structure. A multi-output GP can outperform independent GPs when the outputs are related, for example when one measurement is noisy but another related output is more informative, or when one task has limited data and can borrow strength from a better-sampled task. The main benefit is improved prediction and reduced uncertainty through shared structure.
+
+\bigskip\noindent
+\textbf{Question 3: Kernel Methods for Regression}
+
+\subsection*{Data preparation}
+The California Housing dataset should be processed as follows:
+\begin{itemize}
+	\item sample 2,000 observations from the full dataset;
+	\item impute missing numerical values with the median;
+	\item one-hot encode the categorical feature;
+	\item standardise numerical features;
+	\item split the processed data into an 80/20 train-test split.
+\end{itemize}
+
+\subsection*{Models and kernels}
+For each of KRR, KLAD, and SVR, three kernels should be compared. A sensible choice is:
+\begin{itemize}
+	\item linear kernel for a low-complexity baseline,
+	\item RBF kernel for smooth nonlinear structure,
+	\item polynomial kernel for feature interactions.
+\end{itemize}
+Hyperparameters should be selected by cross-validation. For KRR this means tuning the regularisation strength and the kernel parameters. For KLAD and SVR, the regularisation parameter is mapped to the sklearn parameterisation through $C=1/(2n\lambda)$ for SVR, with $\epsilon=0$ used for KLAD and a positive $\epsilon$ used for SVR.
+
+\subsection*{Evaluation}
+The empirical comparison should report training and test MSE, MAE, training time, residual plots, and predicted-versus-true scatter plots. The expected pattern is:
+\begin{itemize}
+	\item KRR usually fits smoothly but is more sensitive to outliers;
+	\item KLAD is more robust because absolute loss bounds the influence of large residuals;
+	\item SVR balances robustness and sparsity through the $\epsilon$-insensitive tube, often reducing the number of effective support vectors.
+\end{itemize}
+
+\subsection*{Code appendix}
+The accompanying Python script contains the full preprocessing and model-fitting pipeline. A compact version is shown below.
+
+\begin{lstlisting}[language=Python]
+import time
+import numpy as np
+import pandas as pd
+
+from sklearn.compose import ColumnTransformer
+from sklearn.datasets import fetch_openml
+from sklearn.impute import SimpleImputer
+from sklearn.kernel_ridge import KernelRidge
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.svm import SVR
+
+
+def load_data(sample_size=2000, random_state=42):
+	data = fetch_openml(name="california_housing", version=1, as_frame=True)
+	frame = data.frame.sample(n=sample_size, random_state=random_state)
+	X = frame.drop(columns=[data.target_names[0]])
+	y = frame[data.target_names[0]].astype(float)
+	return X, y
+
+
+def build_preprocessor(X):
+	numeric_features = X.select_dtypes(include=[np.number]).columns.tolist()
+	categorical_features = [c for c in X.columns if c not in numeric_features]
+
+	numeric_pipe = Pipeline([
+		("imputer", SimpleImputer(strategy="median")),
+		("scaler", StandardScaler()),
+	])
+	categorical_pipe = Pipeline([
+		("imputer", SimpleImputer(strategy="most_frequent")),
+		("onehot", OneHotEncoder(handle_unknown="ignore")),
+	])
+
+	return ColumnTransformer([
+		("num", numeric_pipe, numeric_features),
+		("cat", categorical_pipe, categorical_features),
+	])
+
+
+def fit_and_score(model, X_train, y_train, X_test, y_test):
+	start = time.perf_counter()
+	model.fit(X_train, y_train)
+	train_time = time.perf_counter() - start
+
+	y_train_pred = model.predict(X_train)
+	y_test_pred = model.predict(X_test)
+	return {
+		"train_time": train_time,
+		"train_mse": mean_squared_error(y_train, y_train_pred),
+		"test_mse": mean_squared_error(y_test, y_test_pred),
+		"train_mae": mean_absolute_error(y_train, y_train_pred),
+		"test_mae": mean_absolute_error(y_test, y_test_pred),
+	}
+
+
+def make_krr(kernel="rbf", alpha=1e-3, gamma=0.1, degree=3):
+	if kernel == "linear":
+		return KernelRidge(kernel="linear", alpha=alpha)
+	if kernel == "rbf":
+		return KernelRidge(kernel="rbf", alpha=alpha, gamma=gamma)
+	if kernel == "poly":
+		return KernelRidge(kernel="poly", alpha=alpha, degree=degree, gamma=gamma, coef0=1.0)
+	raise ValueError("Unknown kernel")
+
+
+def make_klad(kernel="rbf", C=1.0, gamma=0.1, degree=3):
+	return SVR(kernel=kernel, C=C, epsilon=0.0, gamma=gamma, degree=degree)
+
+
+def make_svr(kernel="rbf", C=1.0, epsilon=0.1, gamma=0.1, degree=3):
+	return SVR(kernel=kernel, C=C, epsilon=epsilon, gamma=gamma, degree=degree)
+\end{lstlisting}
+
+\subsection*{What to report after running the script}
+After running the code, include the fitted-function plots, residual diagnostics, and a results table for all model-kernel combinations. The final discussion should identify the best overall model and kernel, explain robustness differences through the loss functions, and describe the trade-off between accuracy and training cost.
+
+\end{document}

@@ -161,15 +161,11 @@ For large residuals, $|\psi(r)| \to \infty$ \emph{without bound}. Thus a single 
 \medskip
 \noindent\textbf{(iv) Empirical validation: Clean and corrupted data}
 
-The robustness theory developed above is validated empirically using synthetic 1D sinusoidal regression data under two scenarios: (1) \textbf{clean data}: no contamination, and (2) \textbf{corrupted data}: $\approx 10\%$ of points perturbed by large random shifts ($\pm 2$ units). All models use identical RBF kernel ($\gamma=0.1$) and regularisation ($\lambda=5\times 10^{-4}$) to isolate loss function effects.
+Figure~\ref{fig:q1-model-fits} compares the fitted curves under clean and corrupted data. All models use the same RBF kernel ($\gamma=0.1$) and regularisation ($\lambda=5\times 10^{-4}$), so the differences come from the loss function rather than the kernel.
 
-\noindent \emph{On clean data (Figure~\ref{fig:q1-model-fits}, top row):}
+\noindent\emph{Clean data:} the top row shows that KRR, KLAD, and SVR all recover the sinusoidal trend almost identically. With no contamination, their fitted curves overlap closely because the residuals are small and the three losses behave similarly.
 
-All three methods recover the underlying sinusoidal signal nearly identically. Fitted curves overlap closely because the data contain no outliers and residuals are small and uniformly distributed. The three loss functions behave similarly.
-
-\noindent \emph{On corrupted data (Figure~\ref{fig:q1-model-fits}, bottom row):}
-
-Robustness differences emerge dramatically:
+\noindent\emph{Corrupted data:} the bottom row shows the robustness gap clearly.
 \begin{itemize}
 	\item \textbf{KRR (left):} Fitted curve is visibly distorted, pulled toward large positive and negative anomalies, creating oscillations even though anomalies represent only $\sim 10\%$ of data. The quadratic loss's unbounded gradient ensures outliers dominate the fit.
 	
@@ -178,9 +174,7 @@ Robustness differences emerge dramatically:
 	\item \textbf{SVR (right):} Fitted curve closely reproduces the true sinusoid. The margin mechanism ($\epsilon=0.1$) ignores small residuals while bounding large ones. No large-scale oscillations from outliers appear. This clearly demonstrates margin selectivity's power.
 \end{itemize}
 
-\noindent \emph{$\epsilon$-sensitivity analysis (Figure~\ref{fig:q1-epsilon}):}
-
-On corrupted data, varying $\epsilon$ reveals the sparsity-robustness trade-off. The blue curve (test MSE) shows a U-shape: decreases as $\epsilon$ increases (margin selectivity reduces outlier impact), reaches minimum around $\epsilon\approx 0.3$ (optimal bias-variance balance), then increases as $\epsilon$ grows too large (underfitting). The orange curve (support vector count) decreases monotonically as points enter the insensitive tube. This directly visualizes the fundamental trade-off: optimal $\epsilon$ balances robustness against signal preservation.
+\noindent The second figure zooms in on SVR only. As $\epsilon$ increases, the blue test-MSE curve first drops because the insensitive tube suppresses outliers, then rises again once too many data points are ignored. The orange support-vector curve decreases monotonically because more observations fall inside the tube. Together, the two curves show the sparsity-robustness trade-off directly: small $\epsilon$ is more data-sensitive, while large $\epsilon$ is more selective but can underfit.
 
 \begin{figure}[htbp]
 \centering
@@ -194,7 +188,7 @@ On corrupted data, varying $\epsilon$ reveals the sparsity-robustness trade-off.
 \caption{\label{fig:q1-epsilon}\textbf{SVR epsilon-sensitivity on corrupted data.} The blue curve (left axis) shows test MSE: initially low at small epsilon (favouring robustness), reaching a minimum around epsilon $\approx 0.3$ where the trade-off is optimal, then rising as epsilon increases (underfitting due to ignoring too many points). The orange curve (right axis) shows the number of support vectors, which decreases monotonically with epsilon as more points fall within the insensitive tube. This illustrates the sparsity-robustness trade-off: smaller epsilon uses more data but is more sensitive to noise, while larger epsilon prunes outliers but risks losing expressiveness.}
 \end{figure}
 
-\newpage
+\clearpage
 \bigskip\noindent
 \textbf{Question 2: Multi-Output Gaussian Processes}
 

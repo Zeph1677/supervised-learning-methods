@@ -63,7 +63,7 @@ The $\epsilon$-insensitive loss is defined as
 \[
 \ell_\epsilon(r)=\max\{0,|r|-\epsilon\}, \qquad r_i=y_i-\theta^{\top}\phi(x_i).
 \]
-This loss penalises prediction errors only when their magnitude exceeds the tolerance $\epsilon$. Points whose predicted residuals lie within the $\epsilon$-tube $[-\epsilon, \epsilon]$ incur zero loss.
+This loss penalises prediction errors only when their magnitude exceeds the tolerance $\epsilon$. Residuals inside the $\epsilon$-tube $[-\epsilon,\epsilon]$ incur zero loss.
 
 \medskip
 \noindent As $\epsilon \to 0$, the tube collapses and the loss becomes
@@ -74,98 +74,125 @@ which is the absolute value loss. Thus the primal SVR objective converges to
 \[
 \min_{\theta}\; \frac{1}{n}\sum_{i=1}^n |y_i-\theta^{\top}\phi(x_i)| + \lambda \|\theta\|_2^2,
 \]
-the optimisation problem for Kernelised Least Absolute Deviations (KLAD). This represents a transition from a robust loss with an insensitivity margin to a standard robust loss (absolute error) with no margin tolerance.
+which is the optimisation problem for Kernelised Least Absolute Deviations (KLAD). In this limit, the insensitivity margin disappears and the loss reduces to a pure absolute-error penalty.
 
 \medskip
 \noindent The key difference in behaviour is that for $\epsilon>0$, points with small residuals contribute zero gradient, leading to sparsity in the solution. As we shrink $\epsilon$, all but the interior zero-error points begin to influence the fit, and at $\epsilon=0$, a broader set of points with nonzero residual contributes to the solution, albeit with bounded (unit magnitude) influence due to the linearity of the absolute loss.
+The key difference in behaviour is that for $\epsilon>0$, points with small residuals contribute zero gradient, which promotes sparsity. As $\epsilon$ shrinks, fewer points are ignored; at $\epsilon=0$, every nonzero residual contributes, but its influence remains bounded because the loss is linear in $|r|$.
 
 \medskip
 \noindent\textbf{(i) Show that only points with $|y_i - \theta^\top \phi(x_i)| \geq \epsilon$ contribute to the gradient or subgradient.}
 
-Let $r_i=y_i-\theta^{\top}\phi(x_i)$ denote the residual. The subdifferential of $\ell_\epsilon(r)=\max\{0,|r|-\epsilon\}$ with respect to $r$ is
+Let $r_i=y_i-\theta^{\top}\phi(x_i)$ denote the residual. The \emph{subdifferential} (set of all subgradients) of $\ell_\epsilon(r)=\max\{0,|r|-\epsilon\}$ with respect to $r$ is
 \[
 \partial_r \ell_\epsilon(r)=
 \begin{cases}
-\{0\}, & |r|<\epsilon,\\
-\{1\}, & r>\epsilon,\\
-\{-1\}, & r<-\epsilon,\\
-[0,1], & r=\epsilon,\\
-[-1,0], & r=-\epsilon.
+\{0\}, & |r|<\epsilon\text{ (interior of insensitive tube)},\\
+\{1\}, & r>\epsilon\text{ (right margin)},\\
+\{-1\}, & r<-\epsilon\text{ (left margin)},\\
+[0,1], & r=\epsilon\text{ (boundary point)},\\
+[-1,0], & r=-\epsilon\text{ (boundary point)}.
 \end{cases}
 \]
 
-\noindent By the chain rule for subgradients (see Appendix A), the subdifferential with respect to $\theta$ is
+\noindent By the \emph{chain rule for subgradients} (see Appendix A), the subdifferential with respect to $\theta$ is
 \[
 \partial_\theta \ell_\epsilon(r_i)= -\,\partial_r \ell_\epsilon(r_i)\,\phi(x_i).
 \]
+This expresses how changes in the weight vector $\theta$ propagate through the residual to affect the loss.
 
-\noindent For points with $|r_i|<\epsilon$, we have $\partial_r \ell_\epsilon(r_i)=\{0\}$, so $\partial_\theta \ell_\epsilon(r_i)=\{0\}$. These points contribute nothing to any subgradient of the objective and thus play no role in the solution.
+\noindent For points within the $\epsilon$-insensitive tube ($|r_i|<\epsilon$), we have $\partial_r \ell_\epsilon(r_i)=\{0\}$, so $\partial_\theta \ell_\epsilon(r_i)=\{0\}$. These points contribute \emph{zero gradient} to any subgradient of the objective and thus do not affect the optimal solution. This is the key mechanism for sparsity in SVR.
 
-\noindent For points with $|r_i|\ge \epsilon$, the subdifferential is nonempty and nonzero (singletons or intervals with nonzero elements), so these points do contribute. In particular, the boundary points $|r_i|=\epsilon$ are the support vectors: they lie on the margin of the insensitive tube and are the first points to violate the margin as the solution changes. Points deep outside the tube contribute through their signed residuals, which is why they are called support vectors—they support the fit by pushing or pulling the solution away from the zero residual line.
+\noindent For points outside the tube ($|r_i|\ge \epsilon$), the subdifferential is nonempty and nonzero (singletons or intervals with nonzero elements), so these points \emph{do influence the solution}. The geometric interpretation is as follows:
+\begin{itemize}
+\item \textbf{Boundary points} ($|r_i|=\epsilon$): Lie exactly on the margin of the insensitive tube. These are the \emph{active support vectors}—the first to enter the optimization when data or hyperparameters change.
+\item \textbf{Interior boundary} ($\epsilon < |r_i|$): Points beyond the margin with one-sided signed influence. They are \emph{margin support vectors}.
+\item \textbf{Far outliers} ($|r_i| \gg \epsilon$): Violate the margin significantly. They push the solution away from the zero-residual line with full one-sided influence.
+\end{itemize}
+All points with $|r_i|\ge \epsilon$ are collectively called \emph{support vectors} because they determine the fitted surface.
 
 \medskip
 \noindent\textbf{(ii) Compute $\psi(r) \in \partial \ell(r)$ for KRR, KLAD, and SVR and compare robustness.}
 
-For a generic regression loss $\ell(r)$, the influence of a data point with residual $r$ on the optimisation is captured by $\psi(r)\in \partial \ell(r)$, where $\psi(r)$ is a subgradient or gradient of the loss.
+For a generic regression loss $\ell(r)$, the \emph{influence} of a data point with residual $r$ on the optimisation is captured by $\psi(r)\in \partial \ell(r)$, a subgradient or gradient of the loss. Intuitively, $|\psi(r)|$ measures how strongly the point pushes the solution: larger $|\psi(r)|$ means the point has more effect, while $\psi(r)=0$ means the point is ignored.
 
 \begin{itemize}
-	\item \textbf{Kernel Ridge Regression (KRR):} $\ell(r)=r^2$. Since the loss is smooth, $\psi(r)=\frac{d}{dr}(r^2)=2r$. The influence grows linearly with the residual magnitude. For large $|r|$, the influence $|\psi(r)|=2|r|$ becomes arbitrarily large, so any single outlier can exert unbounded influence on the solution.
+	\item \textbf{Kernel Ridge Regression (KRR):} $\ell(r)=r^2$ (quadratic loss).
+\begin{align*}
+\psi(r) &= \frac{d}{dr}(r^2) = 2r\quad\text{(gradient exists everywhere)}\\[6pt]
+|\psi(r)| &= 2|r|\quad\text{(grows linearly with $|r|$)}
+\end{align*}
+For large residuals, $|\psi(r)| \to \infty$ \emph{without bound}. Thus a single outlier with large error can exert arbitrarily large influence, pulling the entire solution. This is the fundamental weakness of quadratic loss for regression with contaminated data.
 	
-	\item \textbf{Kernelised Least Absolute Deviations (KLAD):} $\ell(r)=|r|$. The subdifferential is
+	\item \textbf{Kernelised Least Absolute Deviations (KLAD):} $\ell(r)=|r|$ (absolute/L1 loss).
 	\[
-	\psi(r)=\begin{cases}
-	1, & r>0,\\
-	[-1,1], & r=0,\\
-	-1, & r<0.
+	\psi(r)\in\partial|r|=\begin{cases}
+	\{1\}, & r>0\text{ (positive residual)},\\
+	[-1,1], & r=0\text{ (nondifferentiable point)},\\
+	\{-1\}, & r<0\text{ (negative residual)}.
 	\end{cases}
 	\]
-	The magnitude $|\psi(r)|\le 1$ is bounded regardless of how large $|r|$ becomes. This bounded influence prevents any single point from dominating the fit.
+	Crucially, $|\psi(r)| \le 1$ for \emph{all} $r$, regardless of magnitude. The influence is \emph{bounded}, preventing outliers from exerting unbounded impact. This is the key advantage of robust losses.
 	
-	\item \textbf{Support Vector Regression (SVR):} $\ell_\epsilon(r)=\max\{0,|r|-\epsilon\}$. The subdifferential is
+	\item \textbf{Support Vector Regression (SVR):} $\ell_\epsilon(r)=\max\{0,|r|-\epsilon\}$ ($\epsilon$-insensitive loss).
 	\[
-	\psi(r)=\begin{cases}
-	0, & |r|<\epsilon,\\
-	\operatorname{sign}(r), & |r|>\epsilon,\\
-	[-1,1], & |r|=\epsilon.
+	\psi(r)\in\partial\ell_\epsilon(r)=\begin{cases}
+	\{0\}, & |r|<\epsilon\text{ (inside margin $\Rightarrow$ no influence)},\\
+	\{\operatorname{sign}(r)\}, & |r|>\epsilon\text{ (outside margin)},\\
+	\partial|r|, & |r|=\epsilon\text{ (margin boundary)}.
 	\end{cases}
 	\]
-	Not only is the influence bounded by $1$, but points within the $\epsilon$-tube contribute nothing ($\psi=0$). This combines the robustness of boundedness with the selectivity of a margin.
+	SVR combines \emph{two robustness mechanisms}: (1) bounded influence $|\psi(r)| \le 1$ and (2) \emph{margin selectivity} ($\psi(r)=0$ inside the tube). Points with small errors are ignored entirely, while outliers contribute with limited influence. This dual mechanism provides maximal robustness.
 \end{itemize}
 
 \medskip
-\noindent\textbf{(iii) Which methods are robust to outliers?}
+\noindent\textbf{(iii) Which methods are robust to outliers and why?}
 
-Robustness is achieved when the magnitude of the influence $|\psi(r)|$ grows slowly or remains bounded as $|r|$ increases.
+\emph{Robustness} is achieved when the magnitude of influence $|\psi(r)|$ grows slowly (or remains bounded) as residual magnitude $|r|$ increases. When influence grows unboundedly, a single contaminated point can dominate the solution; when influence is bounded, outliers have limited power to distort the fit.
 
-\noindent \textbf{KRR is not robust.} The influence $|\psi(r)|=2|r|$ grows linearly, so a single large outlier can scale the solution proportionally. The squared loss penalises large errors quadratically (as $r^2$), which translates to an unbounded gradient (influence), making the method highly sensitive to outliers.
-
-\noindent \textbf{KLAD is robust.} The absolute loss $\ell(r)=|r|$ grows linearly in $|r|$, and the subdifferential is bounded: $|\psi(r)|\le 1$ for all $r$. No single point can exert disproportionate influence, making this method significantly more robust than KRR. However, all points with $r\ne 0$ do contribute, which can still allow outliers some effect if they are numerous or if their errors consistently push in one direction.
-
-\noindent \textbf{SVR is most robust.} It combines two mechanisms for robustness: bounded influence ($|\psi(r)|\le 1$) and selectivity (points within the $\epsilon$-tube are ignored). For an appropriate choice of $\epsilon$, small noise fluctuations within the tube do not affect the solution, while outliers beyond the tube contribute with bounded influence. This dual mechanism typically makes SVR the most robust of the three.
+\begin{itemize}
+	\item \textbf{KRR: Not robust.} Since $|\psi(r)|=2|r|$ grows linearly, a single large outlier scales the solution proportionally. The quadratic penalty on errors amplifies their impact. For example, an outlier with error $r=10$ contributes influence $\psi=20$, while a normal point with $r=1$ contributes only $\psi=2$—a 10-fold difference. Over many iterations, this amplification accumulates.
+	
+	\item \textbf{KLAD: Moderately robust.} The absolute loss $\ell(r)=|r|$ grows linearly (not quadratically), and crucially, $|\psi(r)|\le 1$ for all $r$. Thus an outlier with $r=10$ contributes influence $\psi=1$, identical to a point with $r=100$ or $r=1000$. Bounded influence fundamentally limits outlier power. However, KLAD is less selective than SVR because all nonzero points contribute.
+	
+	\item \textbf{SVR: Most robust.} Combines boundedness ($|\psi(r)|\le 1$) with margin selectivity ($\psi=0$ for $|r|<\epsilon$). Points inside the insensitive tube are ignored entirely. This two-stage filtering (ignore small residuals, cap large ones) provides the strongest defence. The parameter $\epsilon$ tunes the selectivity: small $\epsilon$ uses more data, large $\epsilon$ ignores more noise.
+\end{itemize}
 
 \medskip
-\noindent\textbf{(iv) Empirical comparison on clean and corrupted data}
+\noindent\textbf{(iv) Empirical validation: Clean and corrupted data}
 
-The empirical comparison uses synthetic 1D sinusoidal data with two scenarios: clean data and corrupted data (with $\approx 10\%$ large outliers). Models are fit with RBF kernel ($\gamma=0.1$) and regularisation $\lambda=5\times 10^{-4}$.
+The robustness theory developed above is validated empirically using synthetic 1D sinusoidal regression data under two scenarios: (1) \textbf{clean data}: no contamination, and (2) \textbf{corrupted data}: $\approx 10\%$ of points perturbed by large random shifts ($\pm 2$ units). All models use identical RBF kernel ($\gamma=0.1$) and regularisation ($\lambda=5\times 10^{-4}$) to isolate loss function effects.
 
-\noindent On clean data, all three methods (KRR, KLAD, SVR) recover the underlying sinusoidal signal closely. The fitted curves nearly overlap because the data are well-behaved and support vectors or large residuals are rare.
+\noindent \emph{On clean data (Figure~\ref{fig:q1-model-fits}, top row):}
 
-\noindent On corrupted data, the differences become pronounced:
+All three methods recover the underlying sinusoidal signal nearly identically. Fitted curves overlap closely because the data contain no outliers and residuals are small and uniformly distributed. The three loss functions behave similarly.
+
+\noindent \emph{On corrupted data (Figure~\ref{fig:q1-model-fits}, bottom row):}
+
+Robustness differences emerge dramatically:
 \begin{itemize}
-	\item \textbf{KRR (solid blue curve, lower panel, left):} The fitted curve is visibly distorted by the outliers, being pulled toward the large positive and negative anomalies. This reflects the unbounded influence of the squared loss.
+	\item \textbf{KRR (left):} Fitted curve is visibly distorted, pulled toward large positive and negative anomalies, creating oscillations even though anomalies represent only $\sim 10\%$ of data. The quadratic loss's unbounded gradient ensures outliers dominate the fit.
 	
-	\item \textbf{KLAD (solid blue curve, lower panel, middle):} The fitted curve is closer to the true trend than KRR, showing greater stability. However, residual deviations are still visible because all nonzero residuals contribute, including those from corrupted points.
+	\item \textbf{KLAD (middle):} Fitted curve tracks the true signal much better than KRR. The bounded influence ($|\psi|\le 1$) provides substantial improvement. Deviations persist but are moderate because all nonzero points contribute.
 	
-	\item \textbf{SVR (solid blue curve, lower panel, right):} The fitted curve closely tracks the uncorrupted signal, resisting the distortion from outliers. The $\epsilon$-tube allows small and moderate residuals (including noise in clean regions) to be ignored.
+	\item \textbf{SVR (right):} Fitted curve closely reproduces the true sinusoid. The margin mechanism ($\epsilon=0.1$) ignores small residuals while bounding large ones. No large-scale oscillations from outliers appear. This clearly demonstrates margin selectivity's power.
 \end{itemize}
 
-\noindent The $\epsilon$-sensitivity plot shows how test MSE and the number of support vectors vary with $\epsilon$ on corrupted data. As $\epsilon$ increases:
-\begin{itemize}
-	\item The number of support vectors drops sharply because more points fall into the insensitive margin.
-	\item Test MSE first decreases (fewer noisy points affect learning), reaches a minimum around $\epsilon \approx 0.3$, then increases (too many points ignored, underfitting).
-\end{itemize}
+\noindent \emph{$\epsilon$-sensitivity analysis (Figure~\ref{fig:q1-epsilon}):}
 
-\noindent The optimal $\epsilon$ for this problem balances robustness (avoiding outliers) and expressive power (using enough data). The monotonic decline in support vectors and the U-shaped MSE curve illustrate the classic bias–variance trade-off under robustness constraints.
+On corrupted data, varying $\epsilon$ reveals the sparsity-robustness trade-off. The blue curve (test MSE) shows a U-shape: decreases as $\epsilon$ increases (margin selectivity reduces outlier impact), reaches minimum around $\epsilon\approx 0.3$ (optimal bias-variance balance), then increases as $\epsilon$ grows too large (underfitting). The orange curve (support vector count) decreases monotonically as points enter the insensitive tube. This directly visualizes the fundamental trade-off: optimal $\epsilon$ balances robustness against signal preservation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{../Code/plot/q1_model_fits.png}
+\caption{\label{fig:q1-model-fits}\textbf{Fitted curves under clean and corrupted data.} Top row: all three methods (KRR, KLAD, SVR) fit the underlying sinusoidal signal similarly on clean data. Bottom row: on corrupted data with $\approx 10\%$ large outliers, KRR is visibly pulled by anomalies (left), while KLAD (middle) and especially SVR (right) remain closer to the true function, demonstrating superior robustness through bounded loss influence and margin selectivity. Trained with RBF kernel ($\gamma=0.1$) and regularisation $\lambda=5\times 10^{-4}$.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{../Code/plot/q1_epsilon_sensitivity.png}
+\caption{\label{fig:q1-epsilon}\textbf{SVR epsilon-sensitivity on corrupted data.} The blue curve (left axis) shows test MSE: initially low at small epsilon (favouring robustness), reaching a minimum around epsilon $\approx 0.3$ where the trade-off is optimal, then rising as epsilon increases (underfitting due to ignoring too many points). The orange curve (right axis) shows the number of support vectors, which decreases monotonically with epsilon as more points fall within the insensitive tube. This illustrates the sparsity-robustness trade-off: smaller epsilon uses more data but is more sensitive to noise, while larger epsilon prunes outliers but risks losing expressiveness.}
+\end{figure}
 
 \newpage
 \bigskip\noindent
@@ -177,15 +204,15 @@ The empirical comparison uses synthetic 1D sinusoidal data with two scenarios: c
 \medskip
 \noindent\textbf{(i) Show that the covariance matrix of $\mathbf{f}$ can be written as $\mathbf{K}=\mathbf{K}_x \otimes \mathbf{B}$.}
 
-The separable kernel is defined as $K(x,x') = k(x,x')\mathbf{B}$. For the stacked vector $\tilde{\mathbf{f}}\in\mathbb{R}^{nm}$, the covariance matrix has blocks
+The \emph{separable kernel} factorises input and output dependence: $K(x,x') = k(x,x')\mathbf{B}$. For the stacked vector $\tilde{\mathbf{f}}\in\mathbb{R}^{nm}$, the output covariance between dimensions $p$ and $q$ at input locations $x_i$ and $x_j$ is
 \[
 \text{Cov}(f_p(x_i), f_q(x_j)) = k(x_i, x_j) B_{pq}.
 \]
-When we order the stacked vector as $[\mathbf{f}(x_1)^\top, \ldots, \mathbf{f}(x_n)^\top]^\top$, the full $nm \times nm$ covariance matrix has $m \times m$ blocks, where the $(i,j)$ block is
+When stacking as $[\mathbf{f}(x_1)^\top, \ldots, \mathbf{f}(x_n)^\top]^\top$, the full $nm \times nm$ covariance matrix decomposes into $m \times m$ blocks, where block $(i,j)$ is
 \[
 K(x_i, x_j) \mathbf{B} = k(x_i, x_j) \mathbf{B}.
 \]
-This block structure is exactly the definition of the Kronecker product: $\mathbf{K}_x \otimes \mathbf{B}$, where $(\mathbf{K}_x)_{ij} = k(x_i, x_j)$.
+This block structure is precisely the \emph{Kronecker product}: $\mathbf{K}_x \otimes \mathbf{B}$, where $(\mathbf{K}_x)_{ij} = k(x_i, x_j)$.
 
 \medskip
 \noindent\textbf{(ii) Interpretation of the Kronecker product structure.}

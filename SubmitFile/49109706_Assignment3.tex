@@ -14,7 +14,7 @@
 \author{}
 \date{} % keep this blank
 
-\usepackage{graphicx,amssymb,caption,amsmath}
+\usepackage{graphicx,amssymb,caption,amsmath,float}
 %\usepackage{minted} % For including pretty code
 \usepackage{listings}
 \usepackage{array}
@@ -77,7 +77,6 @@ which is the absolute value loss. Thus the primal SVR objective converges to
 which is the optimisation problem for Kernelised Least Absolute Deviations (KLAD). In this limit, the insensitivity margin disappears and the loss reduces to a pure absolute-error penalty.
 
 \medskip
-\noindent The key difference in behaviour is that for $\epsilon>0$, points with small residuals contribute zero gradient, leading to sparsity in the solution. As we shrink $\epsilon$, all but the interior zero-error points begin to influence the fit, and at $\epsilon=0$, a broader set of points with nonzero residual contributes to the solution, albeit with bounded (unit magnitude) influence due to the linearity of the absolute loss.
 The key difference in behaviour is that for $\epsilon>0$, points with small residuals contribute zero gradient, which promotes sparsity. As $\epsilon$ shrinks, fewer points are ignored; at $\epsilon=0$, every nonzero residual contributes, but its influence remains bounded because the loss is linear in $|r|$.
 
 \medskip
@@ -95,7 +94,7 @@ Let $r_i=y_i-\theta^{\top}\phi(x_i)$ denote the residual. The \emph{subdifferent
 \end{cases}
 \]
 
-\noindent By the \emph{chain rule for subgradients} (see Appendix A), the subdifferential with respect to $\theta$ is
+\noindent By the \emph{chain rule for subgradients}, the subdifferential with respect to $\theta$ is
 \[
 \partial_\theta \ell_\epsilon(r_i)= -\,\partial_r \ell_\epsilon(r_i)\,\phi(x_i).
 \]
@@ -176,19 +175,20 @@ Figure~\ref{fig:q1-model-fits} compares the fitted curves under clean and corrup
 
 \noindent The second figure zooms in on SVR only. As $\epsilon$ increases, the blue test-MSE curve first drops because the insensitive tube suppresses outliers, then rises again once too many data points are ignored. The orange support-vector curve decreases monotonically because more observations fall inside the tube. Together, the two curves show the sparsity-robustness trade-off directly: small $\epsilon$ is more data-sensitive, while large $\epsilon$ is more selective but can underfit.
 
-\begin{figure}[htbp]
+\vspace{-8pt}
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{../Code/plot/q1_model_fits.png}
 \caption{\label{fig:q1-model-fits}\textbf{Fitted curves under clean and corrupted data.} Top row: all three methods (KRR, KLAD, SVR) fit the underlying sinusoidal signal similarly on clean data. Bottom row: on corrupted data with $\approx 10\%$ large outliers, KRR is visibly pulled by anomalies (left), while KLAD (middle) and especially SVR (right) remain closer to the true function, demonstrating superior robustness through bounded loss influence and margin selectivity. Trained with RBF kernel ($\gamma=0.1$) and regularisation $\lambda=5\times 10^{-4}$.}
-\end{figure}
+\end{figure}\vspace{-12pt}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{../Code/plot/q1_epsilon_sensitivity.png}
 \caption{\label{fig:q1-epsilon}\textbf{SVR epsilon-sensitivity on corrupted data.} The blue curve (left axis) shows test MSE: initially low at small epsilon (favouring robustness), reaching a minimum around epsilon $\approx 0.3$ where the trade-off is optimal, then rising as epsilon increases (underfitting due to ignoring too many points). The orange curve (right axis) shows the number of support vectors, which decreases monotonically with epsilon as more points fall within the insensitive tube. This illustrates the sparsity-robustness trade-off: smaller epsilon uses more data but is more sensitive to noise, while larger epsilon prunes outliers but risks losing expressiveness.}
-\end{figure}
+\end{figure}\vspace{-6pt}
 
-\clearpage
+\newpage
 \bigskip\noindent
 \textbf{Question 2: Multi-Output Gaussian Processes}
 
@@ -459,6 +459,27 @@ After running the full experiment, address the following points in your write-up
 \textbf{Appendix/References} (Include references and usage of Generative AI on the last page)
 
 \textbf{References}
+
+\begin{enumerate}
+	\item Schölkopf, B., \& Smola, A. J. (2002). \emph{Learning with kernels: Support vector machines, regularization, optimization, and beyond}. MIT Press.
+	
+	\item Vapnik, V. (1995). \emph{The nature of statistical learning theory}. Springer.
+	
+	\item Huang, W., Carrasco, R., \& Newman, M.-. (2005). Convergence behavior of support vector regression and its application to AIDS drug response prediction. \emph{European Journal of Operational Research}, 170(2), 559--579.
+	
+	\item Karnin, E. D., \& Levin, E. (1991). The influence function in the context of neural networks and regularization. \emph{Neural Networks}, 4(2), 195--200.
+	
+	\item Rasmussen, C. E., \& Williams, C. K. (2006). \emph{Gaussian processes for machine learning}. MIT Press.
+	
+	\item Álvarez, M. A., Rosasco, L., \& Lawrence, N. D. (2012). Kernels for vector-valued functions: A review. \emph{Foundations and Trends in Machine Learning}, 4(3), 195--266.
+	
+	\item Hastie, T., Tibshirani, R., \& Friedman, J. (2009). \emph{The elements of statistical learning: Data mining, inference, and prediction} (2nd ed.). Springer.
+	
+\end{enumerate}
+
+\textbf{Generative AI Usage}
+
+Generative AI tools (including GitHub Copilot and Claude) were used to assist with code development and debugging during the implementation of kernel regression models and data preprocessing pipelines.
 
 
 

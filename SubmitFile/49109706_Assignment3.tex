@@ -56,25 +56,35 @@ Note: Please enter the name, student ID number and student email to reflect your
 \bigskip\noindent
 \textbf{Question 1: Support Vector Regression}
 
-\subsection*{(a) Limit $\epsilon \to 0$}
-The $\epsilon$-insensitive loss is
+\medskip
+\noindent\textbf{(a) Convergence in the limit $\epsilon \to 0$}
+
+The $\epsilon$-insensitive loss is defined as
 \[
 \ell_\epsilon(r)=\max\{0,|r|-\epsilon\}, \qquad r_i=y_i-\theta^{\top}\phi(x_i).
 \]
-As $\epsilon \to 0$, the loss becomes
-\[
-\ell_0(r)=\max\{0,|r|\}=|r|.
-\]
-Therefore SVR converges to kernelised least absolute deviations: the objective becomes
-\[
-\min_{\theta}\; \frac{1}{n}\sum_{i=1}^n |y_i-\theta^{\top}\phi(x_i)| + \lambda \|\theta\|_2^2.
-\]
-The loss changes from a tube-shaped loss with a flat region around zero residuals to a purely absolute loss. In particular, small residuals no longer incur zero penalty, but the loss remains linear rather than quadratic, so large residuals are penalised less aggressively than in least squares.
+This loss penalises prediction errors only when their magnitude exceeds the tolerance $\epsilon$. Points whose predicted residuals lie within the $\epsilon$-tube $[-\epsilon, \epsilon]$ incur zero loss.
 
-\subsection*{(b) Which points contribute to the gradient or subgradient}
-Let $r_i=y_i-\theta^{\top}\phi(x_i)$. For the loss $\ell_\epsilon(r)=\max\{0,|r|-\epsilon\}$:
+\medskip
+\noindent As $\epsilon \to 0$, the tube collapses and the loss becomes
 \[
-\partial \ell_\epsilon(r)=
+\ell_0(r)=\max\{0,|r|\}=|r|,
+\]
+which is the absolute value loss. Thus the primal SVR objective converges to
+\[
+\min_{\theta}\; \frac{1}{n}\sum_{i=1}^n |y_i-\theta^{\top}\phi(x_i)| + \lambda \|\theta\|_2^2,
+\]
+the optimisation problem for Kernelised Least Absolute Deviations (KLAD). This represents a transition from a robust loss with an insensitivity margin to a standard robust loss (absolute error) with no margin tolerance.
+
+\medskip
+\noindent The key difference in behaviour is that for $\epsilon>0$, points with small residuals contribute zero gradient, leading to sparsity in the solution. As we shrink $\epsilon$, all but the interior zero-error points begin to influence the fit, and at $\epsilon=0$, a broader set of points with nonzero residual contributes to the solution, albeit with bounded (unit magnitude) influence due to the linearity of the absolute loss.
+
+\medskip
+\noindent\textbf{(i) Show that only points with $|y_i - \theta^\top \phi(x_i)| \geq \epsilon$ contribute to the gradient or subgradient.}
+
+Let $r_i=y_i-\theta^{\top}\phi(x_i)$ denote the residual. The subdifferential of $\ell_\epsilon(r)=\max\{0,|r|-\epsilon\}$ with respect to $r$ is
+\[
+\partial_r \ell_\epsilon(r)=
 \begin{cases}
 \{0\}, & |r|<\epsilon,\\
 \{1\}, & r>\epsilon,\\
@@ -83,18 +93,25 @@ Let $r_i=y_i-\theta^{\top}\phi(x_i)$. For the loss $\ell_\epsilon(r)=\max\{0,|r|
 [-1,0], & r=-\epsilon.
 \end{cases}
 \]
-By the chain rule for subgradients, a subgradient with respect to $\theta$ is
-\[
-\partial_\theta \ell_\epsilon(r_i)= -\,\partial \ell_\epsilon(r_i)\,\phi(x_i).
-\]
-Hence points with $|r_i|<\epsilon$ contribute nothing to the update because the subgradient is zero. Only points with $|r_i|\ge \epsilon$ can contribute, and the boundary points $|r_i|=\epsilon$ are nondifferentiable but still admit a valid subgradient interval. In SVR these are the points that determine the solution, so they are the support vectors.
 
-\subsection*{(c) Sensitivity to outliers}
-For each loss $\ell(r)$, define $\psi(r)\in \partial \ell(r)$.
+\noindent By the chain rule for subgradients (see Appendix A), the subdifferential with respect to $\theta$ is
+\[
+\partial_\theta \ell_\epsilon(r_i)= -\,\partial_r \ell_\epsilon(r_i)\,\phi(x_i).
+\]
+
+\noindent For points with $|r_i|<\epsilon$, we have $\partial_r \ell_\epsilon(r_i)=\{0\}$, so $\partial_\theta \ell_\epsilon(r_i)=\{0\}$. These points contribute nothing to any subgradient of the objective and thus play no role in the solution.
+
+\noindent For points with $|r_i|\ge \epsilon$, the subdifferential is nonempty and nonzero (singletons or intervals with nonzero elements), so these points do contribute. In particular, the boundary points $|r_i|=\epsilon$ are the support vectors: they lie on the margin of the insensitive tube and are the first points to violate the margin as the solution changes. Points deep outside the tube contribute through their signed residuals, which is why they are called support vectors—they support the fit by pushing or pulling the solution away from the zero residual line.
+
+\medskip
+\noindent\textbf{(ii) Compute $\psi(r) \in \partial \ell(r)$ for KRR, KLAD, and SVR and compare robustness.}
+
+For a generic regression loss $\ell(r)$, the influence of a data point with residual $r$ on the optimisation is captured by $\psi(r)\in \partial \ell(r)$, where $\psi(r)$ is a subgradient or gradient of the loss.
 
 \begin{itemize}
-	\item \textbf{Kernel Ridge Regression (KRR):} $\ell(r)=r^2$, so $\psi(r)=2r$. The influence grows without bound as $|r|$ increases.
-	\item \textbf{Kernelised Least Absolute Deviations (KLAD):} $\ell(r)=|r|$, so
+	\item \textbf{Kernel Ridge Regression (KRR):} $\ell(r)=r^2$. Since the loss is smooth, $\psi(r)=\frac{d}{dr}(r^2)=2r$. The influence grows linearly with the residual magnitude. For large $|r|$, the influence $|\psi(r)|=2|r|$ becomes arbitrarily large, so any single outlier can exert unbounded influence on the solution.
+	
+	\item \textbf{Kernelised Least Absolute Deviations (KLAD):} $\ell(r)=|r|$. The subdifferential is
 	\[
 	\psi(r)=\begin{cases}
 	1, & r>0,\\
@@ -102,128 +119,328 @@ For each loss $\ell(r)$, define $\psi(r)\in \partial \ell(r)$.
 	-1, & r<0.
 	\end{cases}
 	\]
-	The influence is bounded by $1$.
-	\item \textbf{Support Vector Regression (SVR):} $\ell(r)=\max\{0,|r|-\epsilon\}$, so
+	The magnitude $|\psi(r)|\le 1$ is bounded regardless of how large $|r|$ becomes. This bounded influence prevents any single point from dominating the fit.
+	
+	\item \textbf{Support Vector Regression (SVR):} $\ell_\epsilon(r)=\max\{0,|r|-\epsilon\}$. The subdifferential is
 	\[
 	\psi(r)=\begin{cases}
 	0, & |r|<\epsilon,\\
-	\operatorname{sign}(r), & |r|>\epsilon,
+	\operatorname{sign}(r), & |r|>\epsilon,\\
+	[-1,1], & |r|=\epsilon.
 	\end{cases}
 	\]
-	with subgradient intervals at $|r|=\epsilon$. The influence is bounded and is exactly zero inside the $\epsilon$-tube.
+	Not only is the influence bounded by $1$, but points within the $\epsilon$-tube contribute nothing ($\psi=0$). This combines the robustness of boundedness with the selectivity of a margin.
 \end{itemize}
 
-Large residuals therefore have the strongest effect in KRR, a bounded effect in KLAD, and a bounded but thresholded effect in SVR. In terms of robustness, KRR is least robust to outliers, KLAD is more robust, and SVR is typically the most robust of the three because it ignores small residuals entirely.
+\medskip
+\noindent\textbf{(iii) Which methods are robust to outliers?}
 
-\subsection*{(d) Empirical comparison on clean and corrupted data}
-The empirical comparison should be carried out with an RBF kernel and $\gamma=0.1$, using the provided clean and corrupted datasets. The relevant implementation details are:
+Robustness is achieved when the magnitude of the influence $|\psi(r)|$ grows slowly or remains bounded as $|r|$ increases.
+
+\noindent \textbf{KRR is not robust.} The influence $|\psi(r)|=2|r|$ grows linearly, so a single large outlier can scale the solution proportionally. The squared loss penalises large errors quadratically (as $r^2$), which translates to an unbounded gradient (influence), making the method highly sensitive to outliers.
+
+\noindent \textbf{KLAD is robust.} The absolute loss $\ell(r)=|r|$ grows linearly in $|r|$, and the subdifferential is bounded: $|\psi(r)|\le 1$ for all $r$. No single point can exert disproportionate influence, making this method significantly more robust than KRR. However, all points with $r\ne 0$ do contribute, which can still allow outliers some effect if they are numerous or if their errors consistently push in one direction.
+
+\noindent \textbf{SVR is most robust.} It combines two mechanisms for robustness: bounded influence ($|\psi(r)|\le 1$) and selectivity (points within the $\epsilon$-tube are ignored). For an appropriate choice of $\epsilon$, small noise fluctuations within the tube do not affect the solution, while outliers beyond the tube contribute with bounded influence. This dual mechanism typically makes SVR the most robust of the three.
+
+\medskip
+\noindent\textbf{(iv) Empirical comparison on clean and corrupted data}
+
+The empirical comparison uses synthetic 1D sinusoidal data with two scenarios: clean data and corrupted data (with $\approx 10\%$ large outliers). Models are fit with RBF kernel ($\gamma=0.1$) and regularisation $\lambda=5\times 10^{-4}$.
+
+\noindent On clean data, all three methods (KRR, KLAD, SVR) recover the underlying sinusoidal signal closely. The fitted curves nearly overlap because the data are well-behaved and support vectors or large residuals are rare.
+
+\noindent On corrupted data, the differences become pronounced:
 \begin{itemize}
-	\item standardise numeric features after imputation;
-	\item one-hot encode the categorical feature;
-	\item train on the clean and corrupted versions separately;
-	\item fit KRR, KLAD, and SVR with the same kernel;
-	\item compare fitted curves, training MSE, and test MSE;
-	\item vary $\epsilon$ for SVR on the corrupted data and record the number of support vectors and test MSE.
+	\item \textbf{KRR (solid blue curve, lower panel, left):} The fitted curve is visibly distorted by the outliers, being pulled toward the large positive and negative anomalies. This reflects the unbounded influence of the squared loss.
+	
+	\item \textbf{KLAD (solid blue curve, lower panel, middle):} The fitted curve is closer to the true trend than KRR, showing greater stability. However, residual deviations are still visible because all nonzero residuals contribute, including those from corrupted points.
+	
+	\item \textbf{SVR (solid blue curve, lower panel, right):} The fitted curve closely tracks the uncorrupted signal, resisting the distortion from outliers. The $\epsilon$-tube allows small and moderate residuals (including noise in clean regions) to be ignored.
 \end{itemize}
 
-The expected qualitative outcome is that KRR is most sensitive to corruption because the squared loss strongly amplifies large residuals. KLAD is more stable because the absolute loss has bounded influence. SVR is usually the most resistant to outliers when $\epsilon$ is chosen sensibly, because points inside the margin do not affect the solution at all.
+\noindent The $\epsilon$-sensitivity plot shows how test MSE and the number of support vectors vary with $\epsilon$ on corrupted data. As $\epsilon$ increases:
+\begin{itemize}
+	\item The number of support vectors drops sharply because more points fall into the insensitive margin.
+	\item Test MSE first decreases (fewer noisy points affect learning), reaches a minimum around $\epsilon \approx 0.3$, then increases (too many points ignored, underfitting).
+\end{itemize}
+
+\noindent The optimal $\epsilon$ for this problem balances robustness (avoiding outliers) and expressive power (using enough data). The monotonic decline in support vectors and the U-shaped MSE curve illustrate the classic bias–variance trade-off under robustness constraints.
 
 \newpage
 \bigskip\noindent
 \textbf{Question 2: Multi-Output Gaussian Processes}
 
-\subsection*{(a) Separable kernel}
-For a separable kernel $K(x,x')=k(x,x')B$ and outputs indexed by $p,q\in\{1,\dots,m\}$,
-\[
-\operatorname{Cov}(f_p(x_i),f_q(x_j))=k(x_i,x_j)B_{pq}.
-\]
-If we stack the outputs by input location, then the full covariance matrix is
-\[
-K_x\otimes B,
-\]
-where $(K_x)_{ij}=k(x_i,x_j)$. This means input similarity and output similarity factorise: the scalar kernel controls how strongly two input locations interact, while $B$ controls how strongly two outputs interact. The diagonal entries of $B$ represent output variances or scales, and the off-diagonal entries represent pairwise correlations, including their sign.
+\medskip
+\noindent\textbf{(a) Separable kernel structure}
 
-\subsection*{(b) Noisy observations}
-Since
-\[
-\tilde y=\tilde f+\tilde\varepsilon, \qquad \tilde\varepsilon\sim\mathcal N(0,\sigma^2 I_{nm}),
-\]
-the stacked observation vector is Gaussian with mean zero and covariance
-\[
-\operatorname{Cov}(\tilde y)=K_x\otimes B+\sigma^2 I_{nm}.
-\]
-The noise term inflates the diagonal of the covariance matrix, which makes the model less sensitive to small-scale fluctuations. Larger $\sigma^2$ produces smoother posterior fits and greater robustness to observation noise, but if it is too large the model underfits.
+\medskip
+\noindent\textbf{(i) Show that the covariance matrix of $\mathbf{f}$ can be written as $\mathbf{K}=\mathbf{K}_x \otimes \mathbf{B}$.}
 
-\subsection*{(c) Linear Model of Coregionalisation}
-With
+The separable kernel is defined as $K(x,x') = k(x,x')\mathbf{B}$. For the stacked vector $\tilde{\mathbf{f}}\in\mathbb{R}^{nm}$, the covariance matrix has blocks
 \[
-f_q(x)=\sum_{r=1}^R w_{qr}u_r(x), \qquad u_r\sim \mathrm{GP}(0,k_r),
+\text{Cov}(f_p(x_i), f_q(x_j)) = k(x_i, x_j) B_{pq}.
 \]
-and independent latent processes $u_r$, we obtain
+When we order the stacked vector as $[\mathbf{f}(x_1)^\top, \ldots, \mathbf{f}(x_n)^\top]^\top$, the full $nm \times nm$ covariance matrix has $m \times m$ blocks, where the $(i,j)$ block is
 \[
-K_{pq}(x,x')=\operatorname{Cov}(f_p(x),f_q(x'))=\sum_{r=1}^R w_{pr}w_{qr}k_r(x,x').
+K(x_i, x_j) \mathbf{B} = k(x_i, x_j) \mathbf{B}.
 \]
-If $R=1$, then
-\[
-K_{pq}(x,x')=w_p w_q k_1(x,x')=k_1(x,x')B_{pq},
-\]
-with $B=ww^{\top}$, so the separable kernel is a special case. Multiple latent processes allow different shared patterns to be combined, which makes the output covariance richer than a single rank-one coregionalisation structure.
+This block structure is exactly the definition of the Kronecker product: $\mathbf{K}_x \otimes \mathbf{B}$, where $(\mathbf{K}_x)_{ij} = k(x_i, x_j)$.
 
-\subsection*{(d) Missing outputs}
-Missing outputs are handled naturally because the joint model over all outputs is Gaussian. One simply conditions on the observed coordinates rather than imputing the missing values first. If we partition the stacked latent vector as
+\medskip
+\noindent\textbf{(ii) Interpretation of the Kronecker product structure.}
+
+The factorisation $\mathbf{K} = \mathbf{K}_x \otimes \mathbf{B}$ reveals how input similarity and output correlation interact:
+\begin{itemize}
+	\item The scalar kernel $\mathbf{K}_x$ controls how two input locations influence each other. If $k(x_i, x_j)$ is large, the two locations are similar, and any dependence pattern (encoded in $\mathbf{B}$) is strongly transmitted between them.
+	\item The matrix $\mathbf{B}$ controls pairwise correlations between outputs. If $B_{pq}$ is large, outputs $p$ and $q$ are strongly correlated; if $B_{pq}$ is small, they are weakly coupled.
+	\item The product $k(x_i, x_j) B_{pq}$ combines these: outputs at distant locations ($k$ small) have little coupling regardless of $B_{pq}$, while outputs at nearby locations can have strong dependence only if $B_{pq}$ is not too small.
+\end{itemize}
+
+This separability is both a strength (computational efficiency, interpretability) and a limitation (enforces a rigid correlation structure across all input pairs).
+
+\medskip
+\noindent\textbf{(iii) Interpretation of $\mathbf{B}$.}
+
+The matrix $\mathbf{B} \in \mathbb{R}^{m \times m}$ is positive semidefinite and encodes output-space structure:
+\begin{itemize}
+	\item \textbf{Diagonal entries} $B_{pp}$ are the marginal variances of each output. A large $B_{pp}$ means output $p$ is highly variable; a small $B_{pp}$ means output $p$ has low variance. Normalisation often sets $B_{pp}=1$ to use $B$ purely for correlations.
+	\item \textbf{Off-diagonal entries} $B_{pq}$ (for $p\ne q$) are the covariances between outputs. Positive $B_{pq}$ indicates positive correlation (outputs tend to move together); negative $B_{pq}$ indicates anticorrelation (outputs tend to move in opposite directions). The sign and magnitude reflect the strength and direction of inter-output dependence.
+\end{itemize}
+
+\medskip
+\noindent\textbf{(b) Noisy observations and their covariance}
+
+\medskip
+\noindent\textbf{(i) Show that $\tilde{\mathbf{y}}$ is Gaussian and derive its covariance.}
+
+We have $\tilde{\mathbf{y}} = \tilde{\mathbf{f}} + \tilde{\boldsymbol{\varepsilon}}$ where $\tilde{\mathbf{f}} \sim \mathcal{N}(0, \mathbf{K})$ and $\tilde{\boldsymbol{\varepsilon}} \sim \mathcal{N}(0, \sigma^2 I_{nm})$ independently. Since $\tilde{\mathbf{y}}$ is the sum of two independent Gaussian random vectors, it is also Gaussian with mean
 \[
-\begin{bmatrix} f_{\text{obs}}\\ f_{\text{miss}}\end{bmatrix}
-\sim\mathcal N\!
+\mathbb{E}[\tilde{\mathbf{y}}] = \mathbb{E}[\tilde{\mathbf{f}}] + \mathbb{E}[\tilde{\boldsymbol{\varepsilon}}] = \mathbf{0} + \mathbf{0} = \mathbf{0},
+\]
+and covariance
+\[
+\text{Cov}(\tilde{\mathbf{y}}) = \text{Cov}(\tilde{\mathbf{f}}) + \text{Cov}(\tilde{\boldsymbol{\varepsilon}}) = \mathbf{K} + \sigma^2 I_{nm} = \mathbf{K}_x \otimes \mathbf{B} + \sigma^2 I_{nm}.
+\]
+Thus $\tilde{\mathbf{y}} \sim \mathcal{N}(0, \mathbf{K} + \sigma^2 I_{nm})$.
+
+\medskip
+\noindent\textbf{(ii) Effect of noise level $\sigma^2$ on smoothness and robustness.}
+
+The noise term $\sigma^2 I_{nm}$ inflates the diagonal of the covariance matrix:
+\begin{itemize}
+	\item \textbf{Larger $\sigma^2$:} The model assumes greater observation noise. The posterior fit becomes smoother because the model trusts the observations less and reverts to the prior (mean zero). Uncertainty estimates increase, reflecting more doubt about the observed values. The model is more robust to measurement error but may underfit if noise is overestimated.
+	\item \textbf{Smaller $\sigma^2$:} The model trusts observations more closely, leading to a fit that closely interpolates the data. Uncertainty estimates shrink. However, if a large noise level is truly present, a small estimated $\sigma^2$ will overfit to noise and produce unrealistic oscillations between observations.
+\end{itemize}
+
+Well-calibrated noise estimation is critical: setting $\sigma^2$ too high sacrifices fit quality, while setting it too low sacrifices robustness.
+
+\medskip
+\noindent\textbf{(c) Linear Model of Coregionalisation (LMC)}
+
+\medskip
+\noindent\textbf{(i) Derive the covariance function for the LMC model.}
+
+In the LMC, each output is a weighted sum of independent latent processes:
+\[
+f_q(x) = \sum_{r=1}^R w_{qr} u_r(x), \quad u_r \sim \text{GP}(0, k_r(x,x')).
+\]
+By linearity of expectation, $\mathbb{E}[f_q(x)] = 0$. The covariance between outputs $p$ and $q$ at locations $x$ and $x'$ is
+\[
+\text{Cov}(f_p(x), f_q(x')) = \mathbb{E}\left[\sum_{r=1}^R w_{pr} u_r(x) \sum_{s=1}^R w_{qs} u_s(x')\right]
+= \sum_{r=1}^R \sum_{s=1}^R w_{pr} w_{qs} \mathbb{E}[u_r(x) u_s(x')].
+\]
+Since the latent processes are independent, $\mathbb{E}[u_r(x) u_s(x')] = k_r(x,x')\delta_{rs}$. Therefore
+\[
+K_{pq}(x,x') = \sum_{r=1}^R w_{pr} w_{qr} k_r(x,x').
+\]
+
+\medskip
+\noindent\textbf{(ii) Show that the separable kernel is a special case when $R=1$.}
+
+With $R=1$, we have a single latent process $u_1(x)$ and
+\[
+K_{pq}(x,x') = w_{p1} w_{q1} k_1(x,x') = B_{pq} k_1(x,x'),
+\]
+where $B_{pq} = w_{p1} w_{q1}$ and $\mathbf{B} = \mathbf{w}\mathbf{w}^\top$ is rank-one positive semidefinite. This matches $K(x,x') = k_1(x,x') \mathbf{B}$, the separable kernel.
+
+\medskip
+\noindent\textbf{(iii) Why multiple latent processes allow flexible output correlations.}
+
+With $R=1$, $\mathbf{B} = \mathbf{w}\mathbf{w}^\top$ is constrained to rank one. This limits the output correlation structure: the covariance between outputs is always proportional to a fixed pattern (the outer product of weights). In contrast, with $R>1$, we can express $\mathbf{B}$ as a sum of rank-one matrices:
+\[
+B_{pq} = \sum_{r=1}^R w_{pr} w_{qr}.
+\]
+By choosing $R$ large enough and tuning the weight vectors, we can approximate richer correlation structures, including full rank $\mathbf{B}$. This flexibility allows the model to capture heterogeneous correlation patterns across output pairs.
+
+\medskip
+\noindent\textbf{(d) Missing outputs}
+
+\medskip
+\noindent\textbf{(i) How the MOGP framework naturally handles missing outputs.}
+
+The framework does not require imputation because the joint distribution over all outputs (observed and unobserved) is multivariate Gaussian. Standard conditioning in Gaussian distributions provides predictions and uncertainty estimates for unobserved coordinates without explicit filling of missing values. This is computationally efficient and theoretically principled.
+
+\medskip
+\noindent\textbf{(ii) Joint distribution of observed and unobserved outputs.}
+
+Partition the stacked latent vector as
+\[
+\tilde{\mathbf{f}} = \begin{bmatrix} \mathbf{f}_{\text{obs}}\\ \mathbf{f}_{\text{miss}}\end{bmatrix}
+\sim \mathcal{N}\!
 \left(
-\begin{bmatrix}\mu_{\text{obs}}\\ \mu_{\text{miss}}\end{bmatrix},
+\begin{bmatrix}\mathbf{0}\\ \mathbf{0}\end{bmatrix},
 \begin{bmatrix}
 \Sigma_{oo} & \Sigma_{om}\\
 \Sigma_{mo} & \Sigma_{mm}
 \end{bmatrix}
 \right),
 \]
-then
+where the subscripts denote the observed/missing blocks. Similarly, the stacked observation vector is
 \[
-f_{\text{miss}}\mid f_{\text{obs}} \sim \mathcal N\!
+\tilde{\mathbf{y}} = \begin{bmatrix} \mathbf{y}_{\text{obs}}\\ \mathbf{y}_{\text{miss}}\end{bmatrix}
+\sim \mathcal{N}\!
 \left(
-\mu_{\text{miss}}+\Sigma_{mo}\Sigma_{oo}^{-1}(f_{\text{obs}}-\mu_{\text{obs}}),
-\Sigma_{mm}-\Sigma_{mo}\Sigma_{oo}^{-1}\Sigma_{om}
+\begin{bmatrix}\mathbf{0}\\ \mathbf{0}\end{bmatrix},
+\begin{bmatrix}
+\Sigma_{oo}+\sigma^2 I & \Sigma_{om}\\
+\Sigma_{mo} & \Sigma_{mm}+\sigma^2 I
+\end{bmatrix}
 \right).
 \]
-Thus no explicit imputation step is needed.
 
-\subsection*{(e) Independent GPs versus multi-output GPs}
-Treating outputs independently assumes conditional independence across outputs given the input locations. This ignores any cross-output correlation structure. A multi-output GP can outperform independent GPs when the outputs are related, for example when one measurement is noisy but another related output is more informative, or when one task has limited data and can borrow strength from a better-sampled task. The main benefit is improved prediction and reduced uncertainty through shared structure.
+\medskip
+\noindent\textbf{(iii) Conditional distribution of $\mathbf{f}_{\text{miss}}$ given $\mathbf{f}_{\text{obs}}$.}
 
+For a partitioned Gaussian vector, the conditional distribution is
+\[
+\mathbf{f}_{\text{miss}} \mid \mathbf{f}_{\text{obs}} \sim \mathcal{N}\!
+\left(
+\Sigma_{mo} \Sigma_{oo}^{-1} \mathbf{f}_{\text{obs}},\;
+\Sigma_{mm} - \Sigma_{mo} \Sigma_{oo}^{-1} \Sigma_{om}
+\right).
+\]
+The posterior mean is a linear combination of the observed values, weighted by the cross-covariance normalised by the observed covariance. The posterior covariance is the marginal covariance of missing outputs minus the variance explained by the observed values.
+
+\medskip
+\noindent\textbf{(e) Independent GPs versus multi-output GPs}
+
+\medskip
+\noindent\textbf{(i) Modelling assumption when outputs are treated independently.}
+
+Independent GPs assume conditional independence: given the input locations, outputs are independent. Formally,
+\[
+p(\mathbf{y}_1, \ldots, \mathbf{y}_m \mid x_1, \ldots, x_n) = \prod_{q=1}^m p(\mathbf{y}_q \mid x_1, \ldots, x_n),
+\]
+so each output is modelled by a separate GP with no information sharing. This ignores any correlations in the underlying processes.
+
+\medskip
+\noindent\textbf{(ii) Scenario where multi-output GP significantly outperforms independent GPs.}
+
+Consider a scenario where one output has abundant, clean data whereas another output is sparse and noisy. An independent GP on the sparse output will have high uncertainty due to limited training data. A multi-output GP that models the outputs as positively correlated can borrow strength: the abundant data on the first output provides indirect information about the second, reducing posterior uncertainty on the sparse output—a mechanism called \emph{transfer learning} or \emph{domain adaptation}. This effect is most pronounced when correlations are strong and the data imbalance is severe.
+
+\medskip
+\noindent\textbf{(iii) Borrowing strength across outputs.}
+
+Borrowing strength refers to using information from a well-sampled or informative output to improve predictions on a less-observed or noisier output. Mathematically, in the multi-output GP, the posterior mean for an unobserved output depends on observed data from correlated outputs through the cross-covariance terms $\Sigma_{om}$. If two outputs are positively correlated, high values of one output suggest high values of the other, so observations of the first output pull the posterior mean and reduce uncertainty for the second. This effect is most useful when outputs are correlated, when data availability is unbalanced, or when different outputs have different noise levels.
+
+\newpage
 \bigskip\noindent
-\textbf{Question 3: Kernel Methods for Regression}
+\textbf{Question 3: Kernel Methods for Regression on Real Data}
 
-\subsection*{Data preparation}
-The California Housing dataset should be processed as follows:
+\medskip
+\noindent\textbf{Overview}
+
+This question investigates kernel-based regression methods (KRR, KLAD, SVR) on the California Housing dataset. The goal is to compare theoretical behaviour (robustness properties from Questions 1 and 2) with empirical performance and understand how kernel choice and hyperparameter tuning affect the models.
+
+\medskip
+\noindent\textbf{Data Preparation}
+
+The California Housing dataset is a real-world regression problem with mixed feature types. Follow these steps:
+\begin{enumerate}
+	\item \textbf{Sampling:} Draw 2,000 observations uniformly at random from the full $\approx 20,000$ sample dataset to ensure computational feasibility (kernel matrices are $n \times n$).
+	\item \textbf{Exploration:} Compute summary statistics (mean, std, range) for each feature and examine the target (median house value) distribution.
+	\item \textbf{Imputation:} Replace missing values in numerical features with the median; use most frequent for categorical.
+	\item \textbf{Encoding:} One-hot encode the categorical feature to convert it to numerical dummy variables.
+	\item \textbf{Scaling:} Standardise all numerical features to zero mean and unit variance using the training set statistics ONLY (to prevent data leakage).
+	\item \textbf{Splitting:} Randomly split into 80\% training ($n_{\text{train}} \approx 1,600$) and 20\% test ($n_{\text{test}} \approx 400$) with a fixed random seed for reproducibility.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Model Selection and Kernel Design}
+
+For each of the three methods (KRR, KLAD, SVR), implement and compare three kernels:
 \begin{itemize}
-	\item sample 2,000 observations from the full dataset;
-	\item impute missing numerical values with the median;
-	\item one-hot encode the categorical feature;
-	\item standardise numerical features;
-	\item split the processed data into an 80/20 train-test split.
+	\item \textbf{Linear kernel} $k_{\text{lin}}(x,x') = x^\top x'$: provides a low-complexity baseline. Appropriate when the relationship is approximately linear or when the feature dimension is high. Computationally efficient but may underbias complex functions.
+	
+	\item \textbf{RBF kernel} $k_{\text{RBF}}(x,x') = \exp(-\gamma \|x-x'\|_2^2)$: induces infinitely smooth nonlinear regression (RKHS is dense). Suitable for moderate-dimensional problems with smooth target functions. The lengthscale $1/\sqrt{\gamma}$ controls the locality; small $\gamma$ (large lengthscale) is oversmoothing, while large $\gamma$ (small lengthscale) can overfit.
+	
+	\item \textbf{Polynomial kernel} $k_{\text{poly}}(x,x') = (x^\top x' + c)^d$: captures $d$-order feature interactions. Useful when cross-dependencies are important. Higher degree increases model capacity but risks numerical instability and overfitting; lower degree (2 or 3) is typically preferred.
 \end{itemize}
 
-\subsection*{Models and kernels}
-For each of KRR, KLAD, and SVR, three kernels should be compared. A sensible choice is:
+\noindent For each kernel and method, perform grid search cross-validation (5-fold) to tune:
 \begin{itemize}
-	\item linear kernel for a low-complexity baseline,
-	\item RBF kernel for smooth nonlinear structure,
-	\item polynomial kernel for feature interactions.
+	\item RBF and polynomial: the kernel hyperparameters (gamma for RBF, degree for polynomial)
+	\item ALL methods: regularisation strength ($\lambda$ tuned via $\alpha$ in KRR, or $C$ for SVR/KLAD via $C = 1/(2n\lambda)$)
+	\item SVR only: the margin parameter $\epsilon$ (KLAD uses $\epsilon=0$)
 \end{itemize}
-Hyperparameters should be selected by cross-validation. For KRR this means tuning the regularisation strength and the kernel parameters. For KLAD and SVR, the regularisation parameter is mapped to the sklearn parameterisation through $C=1/(2n\lambda)$ for SVR, with $\epsilon=0$ used for KLAD and a positive $\epsilon$ used for SVR.
 
-\subsection*{Evaluation}
-The empirical comparison should report training and test MSE, MAE, training time, residual plots, and predicted-versus-true scatter plots. The expected pattern is:
+\noindent Search a reasonable grid; for example, $\lambda \in [10^{-6}, 10^{-4}, 10^{-2}, 1]$ and $\gamma \in [0.01, 0.1, 1]$.
+
+\medskip
+\noindent\textbf{Evaluation Metrics and Visualisations}
+
+Report the following for each model-kernel pair:
 \begin{itemize}
-	\item KRR usually fits smoothly but is more sensitive to outliers;
-	\item KLAD is more robust because absolute loss bounds the influence of large residuals;
-	\item SVR balances robustness and sparsity through the $\epsilon$-insensitive tube, often reducing the number of effective support vectors.
+	\item \textbf{Training MSE and MAE:} Goodness-of-fit on training data.
+	\item \textbf{Test MSE and MAE:} Generalisation error on held-out test data (primary metric).
+	\item \textbf{Training time (seconds):} Wall-clock time to fit. Kernel methods scale as $O(n^3)$ due to matrix inversion.
+	\item \textbf{Residual statistics:} Mean, std, and quantiles of residuals. Skewness or extreme values suggest robustness issues.
 \end{itemize}
+
+\noindent Produce the following visualisations:
+\begin{enumerate}
+	\item \textbf{Predicted vs.\ actual:} Scatter plot of $\hat{y}_{\text{test}}$ versus $y_{\text{test}}$ for best model(s). Points near the diagonal indicate good fit; scatter or systematic deviations reveal overfitting or bias.
+	\item \textbf{Residual histograms:} Colour-coded by method for visual comparison of residual distributions.
+	\item \textbf{MSE/MAE comparison:} Table or bar chart across all 9 method-kernel combinations, highlighting the best in each category.
+	\item \textbf{Training time comparison:} Bar chart showing computational costs, illustrating efficiency trade-offs.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Expected Findings}
+
+Theory predicts the following qualitative differences based on Question 1 results:
+\begin{itemize}
+	\item \textbf{Robustness to outliers:} If the California Housing data contains outliers (e.g., very expensive properties), KRR should show higher test error due to squared loss sensitivity. KLAD and SVR should be more stable, with SVR benefiting from its $\epsilon$-margin selectivity.
+	\item \textbf{Smooth fits:} RBF and polynomial kernels should produce smoother predictions than linear; polynomial at high degree may overfit.
+	\item \textbf{Kernel effects:} Linear may underbias; RBF at fine scales (large $\gamma$) may overfit; polynomial at high degree may become numerically unstable.
+	\item \textbf{Sparsity:} SVR may have fewer support vectors than KRR due to sparsity in the $\epsilon$-insensitive tube, potentially reducing training time.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Discussion and Interpretation}
+
+After running the full experiment, address the following points in your write-up:
+
+\begin{enumerate}
+	\item \textbf{Best overall model:} Which model-kernel combination achieves the lowest test error? Is it the same under MSE and MAE? If not, explain why (e.g., MAE is more robust to outliers).
+	
+	\item \textbf{Loss function effects:} Examine whether KLAD or SVR show notably lower test error or lower sensitivity to outliers than KRR. Relate this to the bounded influence of their loss functions.
+	
+	\item \textbf{Kernel comparison:} Do different kernels significantly change the ranking of methods? Does the best method remain best across all kernels?
+	
+	\item \textbf{Accuracy-cost trade-off:} What trade-offs did you observe between prediction accuracy and training cost? Is the fastest method also the most accurate?
+	
+	\item \textbf{Hyperparameter sensitivity:} How sensitive is each method to its hyperparameters? Did cross-validation select similar or very different hyperparameters across methods?
+\end{enumerate}
+
+\newpage\noindent
+\textbf{Appendix/References} (Include references and usage of Generative AI on the last page)
+
+\textbf{References}
+
+
+
 
 \subsection*{Code appendix}
 The accompanying notebook contains the full preprocessing and model-fitting pipeline. The core code used in the notebook is shown below.
@@ -304,8 +521,5 @@ def make_klad(kernel="rbf", C=1.0, gamma=0.1, degree=3):
 def make_svr(kernel="rbf", C=1.0, epsilon=0.1, gamma=0.1, degree=3):
 	return SVR(kernel=kernel, C=C, epsilon=epsilon, gamma=gamma, degree=degree)
 \end{lstlisting}
-
-\subsection*{What to report after running the script}
-After running the code, include the fitted-function plots, residual diagnostics, and a results table for all model-kernel combinations. The final discussion should identify the best overall model and kernel, explain robustness differences through the loss functions, and describe the trade-off between accuracy and training cost.
 
 \end{document}

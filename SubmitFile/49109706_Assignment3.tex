@@ -730,18 +730,4 @@ plt.tight_layout()
 plt.savefig('q3_results_summary.png', dpi=150)
 \end{lstlisting}
 
-\medskip
-\noindent\textbf{Reproducibility Notes}
-
-All experiments used fixed random seeds (42) for reproducibility. The notebook Q3\_california\_housing.ipynb contains the complete, executable pipeline including:
-\begin{itemize}
-	\item Data loading, exploration, and preprocessing
-	\item Grid search with 5-fold cross-validation
-	\item Model training and evaluation on both training and test sets
-	\item Four publication-quality visualisations (saved to plot/ directory)
-	\item Detailed statistical summaries of results
-\end{itemize}
-
-To reproduce: (1) Configure Python environment with scikit-learn, pandas, matplotlib, numpy. (2) Run cells sequentially in the notebook. (3) Results are automatically saved to plot/ and imported into this report.
-
 \end{document}

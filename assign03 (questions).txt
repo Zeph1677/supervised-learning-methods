@@ -141,8 +141,9 @@ A⊗B =   . . . ... . . .  .
  
 A B ··· A B
 n1 nn
-(i) Show that the covariance matrix of f(.) in (1) can be written as
-K = K ⊗B,
+˜
+(i) Show that the covariance matrix of f(.) in (2) can be written as
+K ˜ = K ⊗B,
 x
 where K ∈ Rn×n with [K ] = k(x ,x ).
 x x ij i j

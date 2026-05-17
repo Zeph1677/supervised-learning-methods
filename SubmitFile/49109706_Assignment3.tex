@@ -644,6 +644,104 @@ def make_klad(kernel="rbf", C=1.0, gamma=0.1, degree=3):
 
 def make_svr(kernel="rbf", C=1.0, epsilon=0.1, gamma=0.1, degree=3):
 	return SVR(kernel=kernel, C=C, epsilon=epsilon, gamma=gamma, degree=degree)
+
+
+# Main Workflow
+X, y = load_data(sample_size=2000, random_state=42)
+preprocessor = build_preprocessor(X)
+X_processed = preprocessor.fit_transform(X)
+X_train, X_test, y_train, y_test = train_test_split(
+	X_processed, y, test_size=0.2, random_state=42
+)
+
+# Grid Search Setup
+n_train = X_train.shape[0]
+lambda_grid = [1e-5, 1e-4, 1e-3, 1e-2]
+C_grid = [1.0 / (2.0 * n_train * lam) for lam in lambda_grid]
+rbf_gamma_grid = [0.01, 0.05, 0.1, 0.5]
+poly_degree_grid = [2, 3]
+
+# Train Models
+results = []
+for method in ['KRR', 'KLAD', 'SVR']:
+	for kernel in ['linear', 'rbf', 'poly']:
+		# Define parameter grid
+		if kernel == 'linear':
+			if method == 'KRR':
+				param_grid = {'alpha': lambda_grid}
+				model = KernelRidge(kernel='linear')
+			else:
+				param_grid = {'C': C_grid}
+				model = SVR(kernel='linear', epsilon=0.0 if method == 'KLAD' else 0.05)
+		elif kernel == 'rbf':
+			if method == 'KRR':
+				param_grid = {'alpha': lambda_grid, 'gamma': rbf_gamma_grid}
+				model = KernelRidge(kernel='rbf')
+			else:
+				param_grid = {'C': C_grid, 'gamma': rbf_gamma_grid}
+				model = SVR(kernel='rbf', epsilon=0.0 if method == 'KLAD' else 0.05)
+		else:  # polynomial
+			if method == 'KRR':
+				param_grid = {'alpha': lambda_grid, 'degree': poly_degree_grid, 'gamma': rbf_gamma_grid}
+				model = KernelRidge(kernel='poly')
+			else:
+				param_grid = {'C': C_grid, 'degree': poly_degree_grid, 'gamma': rbf_gamma_grid}
+				model = SVR(kernel='poly', epsilon=0.0 if method == 'KLAD' else 0.05)
+		
+		# Grid Search  
+		gs = GridSearchCV(model, param_grid, cv=5, n_jobs=-1, scoring='neg_mean_squared_error')
+		gs.fit(X_train, y_train)
+		best_model = gs.best_estimator_
+		
+		# Evaluate
+		start_time = time.perf_counter()
+		y_train_pred = best_model.predict(X_train)
+		y_test_pred = best_model.predict(X_test)
+		train_time = time.perf_counter() - start_time
+		
+		metrics = {
+			'Method': method,
+			'Kernel': kernel,
+			'Test MSE': mean_squared_error(y_test, y_test_pred),
+			'Test MAE': mean_absolute_error(y_test, y_test_pred),
+			'Train Time': train_time,
+			'Best Params': gs.best_params_,
+			'Predictions': y_test_pred,
+		}
+		results.append(metrics)
+
+# Aggregate and visualize results
+results_df = pd.DataFrame([
+	{k: v for k, v in r.items() if k != 'Predictions'} 
+	for r in results
+])
+print(results_df.to_string())
+
+# Plot comparisons
+fig, ax = plt.subplots(figsize=(10, 6))
+test_mses = [r['Test MSE'] for r in results]
+labels = [f"{r['Method']}\n{r['Kernel'].upper()}" for r in results]
+ax.bar(range(len(results)), test_mses)
+ax.set_ylabel('Test MSE', fontsize=12)
+ax.set_title('Performance Comparison Across All 9 Combinations', fontsize=12)
+ax.set_xticks(range(len(results)))
+ax.set_xticklabels(labels, rotation=45, ha='right')
+plt.tight_layout()
+plt.savefig('q3_results_summary.png', dpi=150)
 \end{lstlisting}
+
+\medskip
+\noindent\textbf{Reproducibility Notes}
+
+All experiments used fixed random seeds (42) for reproducibility. The notebook Q3\_california\_housing.ipynb contains the complete, executable pipeline including:
+\begin{itemize}
+	\item Data loading, exploration, and preprocessing
+	\item Grid search with 5-fold cross-validation
+	\item Model training and evaluation on both training and test sets
+	\item Four publication-quality visualisations (saved to plot/ directory)
+	\item Detailed statistical summaries of results
+\end{itemize}
+
+To reproduce: (1) Configure Python environment with scikit-learn, pandas, matplotlib, numpy. (2) Run cells sequentially in the notebook. (3) Results are automatically saved to plot/ and imported into this report.
 
 \end{document}

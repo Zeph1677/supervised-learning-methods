@@ -5,9 +5,10 @@ The implementation focus is the empirical regression component (Question 1 noteb
 
 ## Workspace Layout
 
-- [Code/Q1_self.ipynb](Q1_self.ipynb): main notebook for the SVR/KRR/KLAD robustness experiment in Question 1.
-- [Code/plot/](plot): output folder for generated figures.
-- [SubmitFile/49109706_Assignment3.tex](../SubmitFile/49109706_Assignment3.tex): report source file.
+- [Q1_self.ipynb](Q1_self.ipynb): main notebook for the SVR/KRR/KLAD robustness experiment in Question 1.
+- [Q3_california_housing.ipynb](Q3_california_housing.ipynb): notebook for the California housing dataset analysis in Question 3.
+- [plot/](plot): output folder for generated figures.
+- [../SubmitFile/49109706_Assignment3.tex](../SubmitFile/49109706_Assignment3.tex): report source file.
 
 ## Reproducibility Setup
 
@@ -28,15 +29,24 @@ pip install numpy pandas matplotlib scikit-learn
 
 ## Run the Experiment (Question 1)
 
-1. Open [Code/Q1_self.ipynb](Q1_self.ipynb) in VS Code.
+1. Open [Q1_self.ipynb](Q1_self.ipynb) in VS Code.
 2. Run all cells from top to bottom.
-3. Confirm figures are created in [Code/plot/](plot):
+3. Confirm figures are created in [plot/](plot):
    - `q1_model_fits.png`
    - `q1_epsilon_sensitivity.png`
 4. Confirm the notebook prints clean/corrupted metrics and displays the `epsilon_summary` table.
 
 Notebook structure follows the assignment-friendly flow:
 Motivation -> Method -> Experiments -> Results -> Conclusions.
+
+## Run the Experiment (Question 3)
+
+1. Open [Q3_california_housing.ipynb](Q3_california_housing.ipynb) in VS Code.
+2. Run all cells from top to bottom.
+3. Confirm figures are created in [plot/](plot):
+   - `q3_results.csv`
+   - Related comparison visualizations
+4. Review model performance metrics (MSE, MAE) for KRR, KLAD, and SVR models.
 
 ## Build the Report PDF
 

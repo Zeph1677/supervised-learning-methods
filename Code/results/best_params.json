@@ -1,0 +1,44 @@
+{
+  "KRR_linear": {
+    "model__alpha": 0.01
+  },
+  "KRR_rbf": {
+    "model__alpha": 0.01,
+    "model__gamma": 0.05
+  },
+  "KRR_poly": {
+    "model__alpha": 0.01,
+    "model__coef0": 1.0,
+    "model__degree": 2,
+    "model__gamma": 0.01
+  },
+  "KLAD_linear": {
+    "model__C": 50.0
+  },
+  "KLAD_rbf": {
+    "model__C": 50.0,
+    "model__gamma": 0.1
+  },
+  "KLAD_poly": {
+    "model__C": 50.0,
+    "model__coef0": 1.0,
+    "model__degree": 4,
+    "model__gamma": 0.1
+  },
+  "SVR_linear": {
+    "model__C": 50.0,
+    "model__epsilon": 0.5
+  },
+  "SVR_rbf": {
+    "model__C": 50.0,
+    "model__epsilon": 0.5,
+    "model__gamma": 0.1
+  },
+  "SVR_poly": {
+    "model__C": 50.0,
+    "model__coef0": 1.0,
+    "model__degree": 4,
+    "model__epsilon": 0.05,
+    "model__gamma": 0.1
+  }
+}

@@ -80,7 +80,7 @@ which is the optimisation problem for L2-regularised Least Absolute Deviations (
 The key difference in behaviour is that for $\epsilon>0$, points with small residuals contribute zero gradient, which promotes sparsity. As $\epsilon$ shrinks, fewer points are ignored; at $\epsilon=0$, every nonzero residual contributes, but its influence remains bounded because the loss is linear in $|r|$.
 
 \medskip
-\noindent\textbf{(i) Show that only points with $|y_i - \theta^\top \phi(x_i)| \geq \epsilon$ contribute to the gradient or subgradient.}
+\noindent\textbf{(b) Show that only points with $|y_i - \theta^\top \phi(x_i)| \geq \epsilon$ contribute to the gradient or subgradient.}
 
 Let $r_i=y_i-\theta^{\top}\phi(x_i)$ denote the residual. The \emph{subdifferential} (set of all subgradients) of $\ell_\epsilon(r)=\max\{0,|r|-\epsilon\}$ with respect to $r$ is
 \[
@@ -111,7 +111,10 @@ This expresses how changes in the weight vector $\theta$ propagate through the r
 All points with $|r_i|\ge \epsilon$ are collectively called \emph{support vectors} because they determine the fitted surface.
 
 \medskip
-\noindent\textbf{(ii) Compute $\psi(r) \in \partial \ell(r)$ for KRR, KLAD, and SVR and compare robustness.}
+\noindent\textbf{(c) Sensitivity and robustness in kernel regression}
+
+\medskip
+\noindent\textbf{(i) Compute $\psi(r) \in \partial \ell(r)$ for KRR, KLAD, and SVR.}
 
 For a generic regression loss $\ell(r)$, the \emph{influence} of a data point with residual $r$ on the optimisation is captured by $\psi(r)\in \partial \ell(r)$, a subgradient or gradient of the loss. Intuitively, $|\psi(r)|$ measures how strongly the point pushes the solution: larger $|\psi(r)|$ means the point has more effect, while $\psi(r)=0$ means the point is ignored.
 
@@ -145,6 +148,11 @@ For large residuals, $|\psi(r)| \to \infty$ \emph{without bound}. Thus a single 
 \end{itemize}
 
 \medskip
+\noindent\textbf{(ii) Effect of large residuals on optimisation.}
+
+From the expressions above, large residual points affect KRR most strongly because $|\psi(r)|=2|r|$ grows without bound. For KLAD, $|\psi(r)|\le 1$, so influence is capped even for very large residuals. For SVR, influence is also bounded and is exactly zero inside the $\epsilon$-tube, so only points outside the tube affect updates.
+
+\medskip
 \noindent\textbf{(iii) Which methods are robust to outliers and why?}
 
 \emph{Robustness} is achieved when the magnitude of influence $|\psi(r)|$ grows slowly (or remains bounded) as residual magnitude $|r|$ increases. When influence grows unboundedly, a single contaminated point can dominate the solution; when influence is bounded, outliers have limited power to distort the fit.
@@ -158,9 +166,17 @@ For large residuals, $|\psi(r)| \to \infty$ \emph{without bound}. Thus a single 
 \end{itemize}
 
 \medskip
-\noindent\textbf{(iv) Empirical validation: Clean and corrupted data}
+\noindent\textbf{(d) Empirical validation: clean and corrupted data}
 
-Figure~\ref{fig:q1-model-fits} compares the fitted curves under clean and corrupted data. All models use the same RBF kernel ($\gamma=0.1$) and regularisation ($\lambda=5\times 10^{-4}$), so the differences come from the loss function rather than the kernel.
+\medskip
+\noindent\textbf{(i) Model fitting setup.}
+
+KRR, KLAD, and SVR are fitted on both clean and corrupted datasets using the same RBF kernel ($\gamma=0.1$) and regularisation ($\lambda=5\times 10^{-4}$).
+
+\medskip
+\noindent\textbf{(ii) Compare fitted functions, sensitivity, smoothness, and MSE.}
+
+Figure~\ref{fig:q1-model-fits} compares the fitted curves under clean and corrupted data. Since kernel and regularisation are fixed, the differences are driven primarily by the loss functions.
 
 \noindent\emph{Clean data:} the top row shows that KRR, KLAD, and SVR all recover the sinusoidal trend almost identically. With no contamination, their fitted curves overlap closely because the residuals are small and the three losses behave similarly.
 
@@ -173,7 +189,10 @@ Figure~\ref{fig:q1-model-fits} compares the fitted curves under clean and corrup
 	\item \textbf{SVR (right):} Fitted curve closely reproduces the true sinusoid. The margin mechanism ($\epsilon=0.1$) ignores small residuals while bounding large ones. No large-scale oscillations from outliers appear. This clearly demonstrates margin selectivity's power.
 \end{itemize}
 
-\noindent The second figure zooms in on SVR only. As $\epsilon$ increases, the blue test-MSE curve first drops because the insensitive tube suppresses outliers, then rises again once too many data points are ignored. The orange support-vector curve decreases monotonically because more observations fall inside the tube. Together, the two curves show the sparsity-robustness trade-off directly: small $\epsilon$ is more data-sensitive, while large $\epsilon$ is more selective but can underfit.
+\medskip
+\noindent\textbf{(iii) Vary $\epsilon$ in SVR on corrupted data.}
+
+The second figure zooms in on SVR only. As $\epsilon$ increases, the blue test-MSE curve first drops because the insensitive tube suppresses outliers, then rises again once too many data points are ignored. The orange support-vector curve decreases monotonically because more observations fall inside the tube. Together, the two curves show the sparsity-robustness trade-off directly: small $\epsilon$ is more data-sensitive, while large $\epsilon$ is more selective but can underfit.
 
 \vspace{-8pt}
 \begin{figure}[H]

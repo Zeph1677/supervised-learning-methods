@@ -204,22 +204,22 @@ SVR & Corrupted & 0.4423 & 0.0069 \\
 
 \noindent\textbf{KRR (left panel).}
 \begin{itemize}
-\item \textbf{Sensitivity to outliers:} High. Quantitatively, test MSE increases from 0.0068 to 0.0176 ($\times 2.60$), and clean-to-corrupted fit-shift RMSE is 0.0979 (largest among methods).
-\item \textbf{Smoothness of fitted function:} Curvature energy rises from $4.896\times10^{-7}$ to $5.204\times10^{-7}$ (ratio 1.063), consistent with stronger oscillation under corruption.
+\item \textbf{Sensitivity to outliers:} High: the corrupted-data fit is clearly pulled by extreme points (test MSE 0.0068 $\rightarrow$ 0.0176, $\times$2.60; fit-shift RMSE 0.0979, largest among methods).
+\item \textbf{Smoothness of fitted function:} Smooth on clean data, but less smooth after corruption (curvature energy $4.896\times10^{-7}\rightarrow5.204\times10^{-7}$, ratio 1.063).
 \item \textbf{MSE (train/test, clean/corrupted):} Clean $(0.0337,\,0.0068)$; Corrupted $(0.4342,\,0.0176)$. Test MSE degrades markedly after corruption.
 \end{itemize}
 
 \noindent\textbf{KLAD (middle panel).}
 \begin{itemize}
-\item \textbf{Sensitivity to outliers:} Low to moderate. Test MSE slightly improves from 0.0056 to 0.0053 (ratio 0.933), and fit-shift RMSE is 0.0245.
-\item \textbf{Smoothness of fitted function:} Curvature energy decreases from $4.457\times10^{-7}$ to $4.195\times10^{-7}$ (ratio 0.941), indicating no extra roughness after corruption.
+\item \textbf{Sensitivity to outliers:} Low to moderate: the fitted curve changes only slightly after corruption (test MSE 0.0056 $\rightarrow$ 0.0053, ratio 0.933; fit-shift RMSE 0.0245).
+\item \textbf{Smoothness of fitted function:} The curve remains smooth and close to the true trend (curvature energy $4.457\times10^{-7}\rightarrow4.195\times10^{-7}$, ratio 0.941).
 \item \textbf{MSE (train/test, clean/corrupted):} Clean $(0.0346,\,0.0056)$; Corrupted $(0.4417,\,0.0053)$. Corrupted-data test MSE stays low, indicating strong robustness.
 \end{itemize}
 
 \noindent\textbf{SVR (right panel).}
 \begin{itemize}
-\item \textbf{Sensitivity to outliers:} Low. Test MSE is nearly unchanged from 0.0069 to 0.0069 (ratio 0.996), and fit-shift RMSE is 0.0200 (smallest among methods).
-\item \textbf{Smoothness of fitted function:} Curvature energy decreases from $4.212\times10^{-7}$ to $3.994\times10^{-7}$ (ratio 0.948), confirming stable smoothness.
+\item \textbf{Sensitivity to outliers:} Low: the curve is most stable under corruption (test MSE 0.0069 $\rightarrow$ 0.0069, ratio 0.996; fit-shift RMSE 0.0200, smallest among methods).
+\item \textbf{Smoothness of fitted function:} Smoothness remains stable with no visible extra oscillation (curvature energy $4.212\times10^{-7}\rightarrow3.994\times10^{-7}$, ratio 0.948).
 \item \textbf{MSE (train/test, clean/corrupted):} Clean $(0.0343,\,0.0069)$; Corrupted $(0.4423,\,0.0069)$. Test error remains controlled after corruption, though slightly higher than KLAD here.
 \end{itemize}
 

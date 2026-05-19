@@ -176,18 +176,54 @@ KRR, KLAD, and SVR are fitted on both clean and corrupted datasets using the sam
 \medskip
 \noindent\textbf{(ii) Compare fitted functions, sensitivity, smoothness, and MSE.}
 
-Figure~\ref{fig:q1-model-fits} compares the fitted curves under clean and corrupted data. Since kernel and regularisation are fixed, the differences are driven primarily by the loss functions.
+Figure~\ref{fig:q1-model-fits} compares fitted curves on clean and corrupted data. To make the comparison explicit, each model is summarised using the same three checkpoints required by the question.
 
-\noindent\emph{Clean data:} the top row shows that KRR, KLAD, and SVR all recover the sinusoidal trend almost identically. With no contamination, their fitted curves overlap closely because the residuals are small and the three losses behave similarly.
+\vspace{-4pt}
+\begin{table}[H]\footnotesize
+\centering
+\begin{tabular}{llcc}
+\toprule
+\textbf{Model} & \textbf{Dataset} & \textbf{Train MSE} & \textbf{Test MSE} \\
+\midrule
+KRR & Clean & 0.0337 & 0.0068 \\
+KRR & Corrupted & 0.4342 & 0.0176 \\
+\midrule
+KLAD & Clean & 0.0346 & 0.0056 \\
+KLAD & Corrupted & 0.4417 & 0.0053 \\
+\midrule
+SVR & Clean & 0.0343 & 0.0069 \\
+SVR & Corrupted & 0.4423 & 0.0069 \\
+\bottomrule
+\end{tabular}
+\caption{Q1 MSE summary (from notebook outputs): clean vs corrupted, training vs test.}
+\label{tab:q1-mse-summary}
+\end{table}
+\vspace{-8pt}
 
-\noindent\emph{Corrupted data:} the bottom row shows the robustness gap clearly.
+\noindent In addition to MSE, we report two quantitative diagnostics computed from the fitted test-grid curves: \emph{fit-shift RMSE} between clean and corrupted fitted curves (outlier sensitivity proxy), and \emph{curvature energy} $\mathbb{E}[(\Delta^2\hat y)^2]$ (smoothness proxy).
+
+\noindent\textbf{KRR (left panel).}
 \begin{itemize}
-	\item \textbf{KRR (left):} Fitted curve is visibly distorted, pulled toward large positive and negative anomalies, creating oscillations even though anomalies represent only $\sim 10\%$ of data. The quadratic loss's unbounded gradient ensures outliers dominate the fit.
-	
-	\item \textbf{KLAD (middle):} Fitted curve tracks the true signal much better than KRR. The bounded influence ($|\psi|\le 1$) provides substantial improvement. Deviations persist but are moderate because all nonzero points contribute.
-	
-	\item \textbf{SVR (right):} Fitted curve closely reproduces the true sinusoid. The margin mechanism ($\epsilon=0.1$) ignores small residuals while bounding large ones. No large-scale oscillations from outliers appear. This clearly demonstrates margin selectivity's power.
+\item \textbf{Sensitivity to outliers:} High. Quantitatively, test MSE increases from 0.0068 to 0.0176 ($\times 2.60$), and clean-to-corrupted fit-shift RMSE is 0.0979 (largest among methods).
+\item \textbf{Smoothness of fitted function:} Curvature energy rises from $4.896\times10^{-7}$ to $5.204\times10^{-7}$ (ratio 1.063), consistent with stronger oscillation under corruption.
+\item \textbf{MSE (train/test, clean/corrupted):} Clean $(0.0337,\,0.0068)$; Corrupted $(0.4342,\,0.0176)$. Test MSE degrades markedly after corruption.
 \end{itemize}
+
+\noindent\textbf{KLAD (middle panel).}
+\begin{itemize}
+\item \textbf{Sensitivity to outliers:} Low to moderate. Test MSE slightly improves from 0.0056 to 0.0053 (ratio 0.933), and fit-shift RMSE is 0.0245.
+\item \textbf{Smoothness of fitted function:} Curvature energy decreases from $4.457\times10^{-7}$ to $4.195\times10^{-7}$ (ratio 0.941), indicating no extra roughness after corruption.
+\item \textbf{MSE (train/test, clean/corrupted):} Clean $(0.0346,\,0.0056)$; Corrupted $(0.4417,\,0.0053)$. Corrupted-data test MSE stays low, indicating strong robustness.
+\end{itemize}
+
+\noindent\textbf{SVR (right panel).}
+\begin{itemize}
+\item \textbf{Sensitivity to outliers:} Low. Test MSE is nearly unchanged from 0.0069 to 0.0069 (ratio 0.996), and fit-shift RMSE is 0.0200 (smallest among methods).
+\item \textbf{Smoothness of fitted function:} Curvature energy decreases from $4.212\times10^{-7}$ to $3.994\times10^{-7}$ (ratio 0.948), confirming stable smoothness.
+\item \textbf{MSE (train/test, clean/corrupted):} Clean $(0.0343,\,0.0069)$; Corrupted $(0.4423,\,0.0069)$. Test error remains controlled after corruption, though slightly higher than KLAD here.
+\end{itemize}
+
+\noindent\textbf{Overall comparison for this experiment.} On clean data, all three models fit similarly. On corrupted data, KRR is most sensitive, while KLAD and SVR are visibly more robust; KLAD gives the lowest corrupted-data test MSE in this run.
 
 \medskip
 \noindent\textbf{(iii) Vary $\epsilon$ in SVR on corrupted data.}

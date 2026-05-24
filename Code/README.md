@@ -1,13 +1,14 @@
 # STAT3006 Assignment 03
 
 This repository contains the report source and reproducible code for Assignment 03.
-The implementation focus is the empirical regression component (Question 1 notebook), with figures exported for direct inclusion in the report.
+The implementation uses a notebook-first reproducible workflow for Questions 1 and 3.
 
 ## Workspace Layout
 
 - [Q1_self.ipynb](Q1_self.ipynb): main notebook for the SVR/KRR/KLAD robustness experiment in Question 1.
 - [Q3_california_housing.ipynb](Q3_california_housing.ipynb): notebook for the California housing dataset analysis in Question 3.
-- [plot/](plot): output folder for generated figures.
+- [plot/](plot): figure outputs used by the report.
+- [results/](results): tabular metrics, best parameters, and epsilon sweep outputs.
 - [../SubmitFile/49109706_Assignment3.tex](../SubmitFile/49109706_Assignment3.tex): report source file.
 
 ## Reproducibility Setup
@@ -39,14 +40,23 @@ pip install numpy pandas matplotlib scikit-learn
 Notebook structure follows the assignment-friendly flow:
 Motivation -> Method -> Experiments -> Results -> Conclusions.
 
-## Run the Experiment (Question 3)
+## Run the Notebook (Question 3)
 
 1. Open [Q3_california_housing.ipynb](Q3_california_housing.ipynb) in VS Code.
 2. Run all cells from top to bottom.
-3. Confirm figures are created in [plot/](plot):
-   - `q3_results.csv`
-   - Related comparison visualizations
-4. Review model performance metrics (MSE, MAE) for KRR, KLAD, and SVR models.
+3. Confirm outputs are created in both [plot/](plot) and [results/](results):
+   - `plot/q3_results.csv`
+   - `plot/q3_predictions_actual.png`
+   - `plot/q3_residuals_histogram.png`
+   - `plot/q3_performance_comparison.png`
+   - `plot/q3_training_time.png`
+   - `plot/q3_svr_epsilon_sweep.png`
+   - `results/q3_results.csv`
+   - `results/metrics.csv`
+   - `results/best_params.json`
+   - `results/best_params_notebook.json`
+   - `results/svr_epsilon_sweep.csv`
+4. Review model performance metrics (MSE, MAE), support vectors, and selected hyperparameters.
 
 ## Build the Report PDF
 

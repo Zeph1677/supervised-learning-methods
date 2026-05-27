@@ -640,182 +640,26 @@ Generative AI tools (including GitHub Copilot and Claude) were used to assist wi
 
 
 \subsection*{Code appendix}
-The accompanying notebook contains the full preprocessing and model-fitting pipeline. The core code used in the notebook is shown below.
+This appendix includes the complete notebook content exported cell-by-cell (markdown and code in original order) to compilable Python text files.
 
-\begin{lstlisting}[language=Python]
-import time
-import numpy as np
-import pandas as pd
+\textbf{Complete Notebook A: Question 1}
 
-from sklearn.compose import ColumnTransformer
-from sklearn.datasets import fetch_openml
-from sklearn.impute import SimpleImputer
-from sklearn.kernel_ridge import KernelRidge
-from sklearn.metrics import mean_absolute_error, mean_squared_error
-from sklearn.model_selection import GridSearchCV, train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from sklearn.svm import SVR
+\lstinputlisting[
+language=Python,
+basicstyle=\ttfamily\scriptsize,
+breaklines=true,
+frame=single,
+showstringspaces=false
+]{../Code/appendix/Q1_self_full_notebook.py}
 
+\textbf{Complete Notebook B: Question 3}
 
-def load_data(sample_size=2000, random_state=42):
-	data = fetch_openml(name="california_housing", version=1, as_frame=True)
-	frame = data.frame.sample(n=sample_size, random_state=random_state)
-	X = frame.drop(columns=[data.target_names[0]])
-	y = frame[data.target_names[0]].astype(float)
-	return X, y
-
-
-def build_preprocessor(X):
-	numeric_features = X.select_dtypes(include=[np.number]).columns.tolist()
-	categorical_features = [c for c in X.columns if c not in numeric_features]
-
-	numeric_pipe = Pipeline([
-		("imputer", SimpleImputer(strategy="median")),
-		("scaler", StandardScaler()),
-	])
-	categorical_pipe = Pipeline([
-		("imputer", SimpleImputer(strategy="most_frequent")),
-		("onehot", OneHotEncoder(handle_unknown="ignore")),
-	])
-
-	return ColumnTransformer([
-		("num", numeric_pipe, numeric_features),
-		("cat", categorical_pipe, categorical_features),
-	])
-
-
-def fit_and_score(model, X_train, y_train, X_test, y_test):
-	start = time.perf_counter()
-	model.fit(X_train, y_train)
-	train_time = time.perf_counter() - start
-
-	y_train_pred = model.predict(X_train)
-	y_test_pred = model.predict(X_test)
-	return {
-		"train_time": train_time,
-		"train_mse": mean_squared_error(y_train, y_train_pred),
-		"test_mse": mean_squared_error(y_test, y_test_pred),
-		"train_mae": mean_absolute_error(y_train, y_train_pred),
-		"test_mae": mean_absolute_error(y_test, y_test_pred),
-	}
-
-
-def make_krr(kernel="rbf", alpha=1e-3, gamma=0.1, degree=3):
-	if kernel == "linear":
-		return KernelRidge(kernel="linear", alpha=alpha)
-	if kernel == "rbf":
-		return KernelRidge(kernel="rbf", alpha=alpha, gamma=gamma)
-	if kernel == "poly":
-		return KernelRidge(kernel="poly", alpha=alpha, degree=degree, gamma=gamma, coef0=1.0)
-	raise ValueError("Unknown kernel")
-
-
-def make_klad(kernel="rbf", C=1.0, gamma=0.1, degree=3):
-	return SVR(kernel=kernel, C=C, epsilon=0.0, gamma=gamma, degree=degree)
-
-
-def make_svr(kernel="rbf", C=1.0, epsilon=0.1, gamma=0.1, degree=3):
-	return SVR(kernel=kernel, C=C, epsilon=epsilon, gamma=gamma, degree=degree)
-
-
-# Main Workflow
-X, y = load_data(sample_size=2000, random_state=42)
-preprocessor = build_preprocessor(X)
-X_train_raw, X_test_raw, y_train, y_test = train_test_split(
-	X, y, test_size=0.2, random_state=42
-)
-X_train = preprocessor.fit_transform(X_train_raw)
-X_test = preprocessor.transform(X_test_raw)
-
-# Grid Search Setup
-n_train = X_train.shape[0]
-lambda_grid = [1e-5, 1e-4, 1e-3, 1e-2]
-C_grid = [1.0 / (2.0 * n_train * lam) for lam in lambda_grid]
-rbf_gamma_grid = [0.01, 0.05, 0.1, 0.2, 0.5]
-poly_degree_grid = [2, 3, 4]
-y_std = float(y_train.std())
-svr_epsilon_grid = [0.05 * y_std, 0.1 * y_std, 0.2 * y_std, 0.35 * y_std]
-
-# Train Models
-results = []
-for method in ['KRR', 'KLAD', 'SVR']:
-	for kernel in ['linear', 'rbf', 'poly']:
-		# Define parameter grid
-		if kernel == 'linear':
-			if method == 'KRR':
-				param_grid = {'alpha': lambda_grid}
-				model = KernelRidge(kernel='linear')
-			else:
-				param_grid = {'C': C_grid}
-				if method == 'KLAD':
-					model = SVR(kernel='linear', epsilon=0.0)
-				else:
-					param_grid['epsilon'] = svr_epsilon_grid
-					model = SVR(kernel='linear')
-		elif kernel == 'rbf':
-			if method == 'KRR':
-				param_grid = {'alpha': lambda_grid, 'gamma': rbf_gamma_grid}
-				model = KernelRidge(kernel='rbf')
-			else:
-				param_grid = {'C': C_grid, 'gamma': rbf_gamma_grid}
-				if method == 'KLAD':
-					model = SVR(kernel='rbf', epsilon=0.0)
-				else:
-					param_grid['epsilon'] = svr_epsilon_grid
-					model = SVR(kernel='rbf')
-		else:  # polynomial
-			if method == 'KRR':
-				param_grid = {'alpha': lambda_grid, 'degree': poly_degree_grid, 'gamma': rbf_gamma_grid}
-				model = KernelRidge(kernel='poly')
-			else:
-				param_grid = {'C': C_grid, 'degree': poly_degree_grid, 'gamma': rbf_gamma_grid}
-				if method == 'KLAD':
-					model = SVR(kernel='poly', epsilon=0.0)
-				else:
-					param_grid['epsilon'] = svr_epsilon_grid
-					model = SVR(kernel='poly')
-		
-		# Grid Search  
-		gs = GridSearchCV(model, param_grid, cv=5, n_jobs=-1, scoring='neg_mean_squared_error')
-		gs.fit(X_train, y_train)
-		best_model = gs.best_estimator_
-		
-		# Evaluate
-		start_time = time.perf_counter()
-		y_train_pred = best_model.predict(X_train)
-		y_test_pred = best_model.predict(X_test)
-		train_time = time.perf_counter() - start_time
-		
-		metrics = {
-			'Method': method,
-			'Kernel': kernel,
-			'Test MSE': mean_squared_error(y_test, y_test_pred),
-			'Test MAE': mean_absolute_error(y_test, y_test_pred),
-			'Train Time': train_time,
-			'Best Params': gs.best_params_,
-			'Predictions': y_test_pred,
-		}
-		results.append(metrics)
-
-# Aggregate and visualize results
-results_df = pd.DataFrame([
-	{k: v for k, v in r.items() if k != 'Predictions'} 
-	for r in results
-])
-print(results_df.to_string())
-
-# Plot comparisons
-fig, ax = plt.subplots(figsize=(10, 6))
-test_mses = [r['Test MSE'] for r in results]
-labels = [f"{r['Method']}\n{r['Kernel'].upper()}" for r in results]
-ax.bar(range(len(results)), test_mses)
-ax.set_ylabel('Test MSE', fontsize=12)
-ax.set_title('Performance Comparison Across All 9 Combinations', fontsize=12)
-ax.set_xticks(range(len(results)))
-ax.set_xticklabels(labels, rotation=45, ha='right')
-plt.tight_layout()
-plt.savefig('q3_results_summary.png', dpi=150)
-\end{lstlisting}
+\lstinputlisting[
+language=Python,
+basicstyle=\ttfamily\scriptsize,
+breaklines=true,
+frame=single,
+showstringspaces=false
+]{../Code/appendix/Q3_california_housing_full_notebook.py}
 
 \end{document}

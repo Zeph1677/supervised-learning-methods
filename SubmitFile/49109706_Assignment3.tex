@@ -249,11 +249,20 @@ We vary $\epsilon \in [0, 0.6]$ for SVR on the corrupted dataset and track test 
 \item \textbf{Sparsity–accuracy trade-off:} The two curves cross near $\epsilon\approx0.3$ (about 20 support vectors, MSE $\approx0.019$), marking the point beyond which aggressively sparse solutions lose expressiveness. For this problem, choosing $\epsilon=0$ (or a small positive value) yields the best balance: the absolute-value loss is already robust as shown in part (d)(ii), and artificially widening the tube only discards useful signal.
 \end{itemize}
 
+Figure~\ref{fig:q1-epsilon-fits} provides a direct visual comparison in a single overlaid plot at representative values $\epsilon\in\{0.0,0.1,0.3,0.6\}$. As $\epsilon$ increases, the fitted function becomes progressively less responsive to local structure and deviates more from the true sinusoid, especially near peak/trough regions. This visual evidence is consistent with the monotonic increase in test MSE and confirms the underfitting effect at large $\epsilon$.
+
 \vspace{-4pt}
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.82\textwidth]{../Code/plot/q1_epsilon_sensitivity.png}
 \caption{\label{fig:q1-epsilon}\textbf{SVR $\epsilon$-sensitivity on corrupted data.} The blue curve (left axis) shows test MSE: it is minimised at $\epsilon=0$ (equivalent to KLAD, using all 100 support vectors) and rises monotonically, accelerating sharply after $\epsilon\approx 0.3$. The orange curve (right axis) shows the number of support vectors, which decreases monotonically from $\approx100$ to $\approx15$ as the wider insensitive tube absorbs more training points. On this corrupted dataset, small $\epsilon$ is best: the bounded absolute-value loss already provides robustness, while large $\epsilon$ causes underfitting by ignoring too much data.}
+\end{figure}\vspace{-6pt}
+
+\vspace{-4pt}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{../Code/plot/q1_epsilon_selected_fits.png}
+\caption{\label{fig:q1-epsilon-fits}\textbf{SVR fitted curves at selected $\epsilon$ values on corrupted data (single overlaid figure).} Curves for $\epsilon=0.0,0.1,0.3,0.6$ are drawn together with the true function and corrupted samples. Increasing $\epsilon$ reduces support-vector count and increases smoothing/insensitivity, but at the cost of larger deviation from the true function and higher test error.}
 \end{figure}\vspace{-6pt}
 
 \FloatBarrier

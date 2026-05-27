@@ -139,9 +139,10 @@ For large residuals, $|\psi(r)| \to \infty$ \emph{without bound}. Thus a single 
 	\item \textbf{Support Vector Regression (SVR):} $\ell_\epsilon(r)=\max\{0,|r|-\epsilon\}$ ($\epsilon$-insensitive loss).
 	\[
 	\psi(r)\in\partial\ell_\epsilon(r)=\begin{cases}
-	\{0\}, & |r|<\epsilon\text{ (inside margin $\Rightarrow$ no influence)},\\
-	\{\operatorname{sign}(r)\}, & |r|>\epsilon\text{ (outside margin)},\\
-	\partial|r|, & |r|=\epsilon\text{ (margin boundary)}.
+	0, & |r|<\epsilon\text{ (inside margin $\Rightarrow$ no influence)},\\
+	\operatorname{sign}(r), & |r|>\epsilon\text{ (outside margin)},\\
+	% \partial|r|, & |r|=\epsilon\text{ (margin boundary)}. //TODO: check this case
+	\operatorname{sign}(r) \cdot [0,1], & |r|=\epsilon\text{ (margin boundary)}.
 	\end{cases}
 	\]
 	SVR combines \emph{two robustness mechanisms}: (1) bounded influence $|\psi(r)| \le 1$ and (2) \emph{margin selectivity} ($\psi(r)=0$ inside the tube). Points with small errors are ignored entirely, while outliers contribute with limited influence. This dual mechanism provides maximal robustness.
@@ -150,11 +151,15 @@ For large residuals, $|\psi(r)| \to \infty$ \emph{without bound}. Thus a single 
 \medskip
 \noindent\textbf{(ii) Effect of large residuals on optimisation.}
 
-From the expressions above, large residual points affect KRR most strongly because $|\psi(r)|=2|r|$ grows without bound. For KLAD, $|\psi(r)|\le 1$, so influence is capped even for very large residuals. For SVR, influence is also bounded and is exactly zero inside the $\epsilon$-tube, so only points outside the tube affect updates.
+From the expressions above, large residual points affect KRR most strongly because $|\psi(r)|=2|r|$ grows without bound. \\
+% TODO: check this answer
+For KLAD, $|\psi(r)|\le 1$, so influence is capped even for very large residuals. \\ 
+% TODO: check this answer
+For SVR, influence is also bounded and is exactly zero inside the $\epsilon$-tube, so only points outside the tube affect updates. 
 
 \medskip
 \noindent\textbf{(iii) Which methods are robust to outliers and why?}
-
+% TODO: check this answer
 \emph{Robustness} is achieved when the magnitude of influence $|\psi(r)|$ grows slowly (or remains bounded) as residual magnitude $|r|$ increases. When influence grows unboundedly, a single contaminated point can dominate the solution; when influence is bounded, outliers have limited power to distort the fit.
 
 \begin{itemize}
@@ -170,7 +175,7 @@ From the expressions above, large residual points affect KRR most strongly becau
 
 \medskip
 \noindent\textbf{(i) Model fitting setup.}
-
+% TODO: check this answer, provide the code 
 KRR, KLAD, and SVR are fitted on both clean and corrupted datasets using the same RBF kernel ($\gamma=0.1$) and regularisation ($\lambda=5\times 10^{-4}$).
 
 \medskip
@@ -227,7 +232,7 @@ SVR & Corrupted & 0.4423 & 0.0069 \\
 
 \medskip
 \noindent\textbf{(iii) Vary $\epsilon$ in SVR on corrupted data.}
-
+% TODO: check this answer, 只讨论SVR, 检查图片位置
 The second figure zooms in on SVR only. As $\epsilon$ increases, the blue test-MSE curve first drops because the insensitive tube suppresses outliers, then rises again once too many data points are ignored. The orange support-vector curve decreases monotonically because more observations fall inside the tube. Together, the two curves show the sparsity-robustness trade-off directly: small $\epsilon$ is more data-sensitive, while large $\epsilon$ is more selective but can underfit.
 
 \vspace{-8pt}
@@ -252,7 +257,7 @@ The second figure zooms in on SVR only. As $\epsilon$ increases, the blue test-M
 
 \medskip
 \noindent\textbf{(i) Show that the covariance matrix of $\mathbf{f}$ can be written as $\mathbf{K}=\mathbf{K}_x \otimes \mathbf{B}$.}
-
+% TODO: 给k补充hat
 The \emph{separable kernel} factorises input and output dependence: $K(x,x') = k(x,x')\mathbf{B}$. For the stacked vector $\tilde{\mathbf{f}}\in\mathbb{R}^{nm}$, the output covariance between dimensions $p$ and $q$ at input locations $x_i$ and $x_j$ is
 \[
 \text{Cov}(f_p(x_i), f_q(x_j)) = k(x_i, x_j) B_{pq}.

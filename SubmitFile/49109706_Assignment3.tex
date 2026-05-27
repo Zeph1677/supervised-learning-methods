@@ -15,6 +15,7 @@
 \date{} % keep this blank
 
 \usepackage{graphicx,amssymb,caption,amsmath,float,booktabs}
+\usepackage[section]{placeins}
 %\usepackage{minted} % For including pretty code
 \usepackage{listings}
 \usepackage{array}
@@ -230,24 +231,34 @@ SVR & Corrupted & 0.4423 & 0.0069 \\
 
 \noindent\textbf{Overall comparison for this experiment.} On clean data, all three models fit similarly. On corrupted data, KRR is most sensitive, while KLAD and SVR are visibly more robust; KLAD gives the lowest corrupted-data test MSE in this run.
 
-\medskip
-\noindent\textbf{(iii) Vary $\epsilon$ in SVR on corrupted data.}
-% TODO: check this answer, 只讨论SVR, 检查图片位置
-The second figure zooms in on SVR only. As $\epsilon$ increases, the blue test-MSE curve first drops because the insensitive tube suppresses outliers, then rises again once too many data points are ignored. The orange support-vector curve decreases monotonically because more observations fall inside the tube. Together, the two curves show the sparsity-robustness trade-off directly: small $\epsilon$ is more data-sensitive, while large $\epsilon$ is more selective but can underfit.
-
-\vspace{-8pt}
+\vspace{-6pt}
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{../Code/plot/q1_model_fits.png}
 \caption{\label{fig:q1-model-fits}\textbf{Fitted curves under clean and corrupted data.} Top row: all three methods (KRR, KLAD, SVR) fit the underlying sinusoidal signal similarly on clean data. Bottom row: on corrupted data with $\approx 10\%$ large outliers, KRR is visibly pulled by anomalies (left), while KLAD (middle) and especially SVR (right) remain closer to the true function, demonstrating superior robustness through bounded loss influence and margin selectivity. Trained with RBF kernel ($\gamma=0.1$) and regularisation $\lambda=5\times 10^{-4}$.}
-\end{figure}\vspace{-12pt}
+\end{figure}\vspace{-8pt}
 
+\medskip
+\noindent\textbf{(iii) Vary $\epsilon$ in SVR on corrupted data.}
+
+We vary $\epsilon \in [0, 0.6]$ for SVR on the corrupted dataset and track test MSE and the number of support vectors. Figure~\ref{fig:q1-epsilon} reveals the following pattern:
+
+\begin{itemize}
+\item \textbf{Test MSE (blue curve):} The minimum test MSE occurs at $\epsilon=0$ (the KLAD limit), where MSE $\approx 0.005$. As $\epsilon$ increases from 0 to 0.3, MSE rises gradually from 0.005 to about 0.019. Beyond $\epsilon \approx 0.3$, the rise steepens sharply, reaching MSE $\approx 0.115$ at $\epsilon=0.6$. This monotone increase shows that on this corrupted dataset, enlarging the insensitive tube does \emph{not} improve robustness—the absolute-value loss at $\epsilon=0$ is already effective. Instead, wider tubes progressively suppress too many clean data points, causing underfitting.
+
+\item \textbf{Number of support vectors (orange curve):} The support-vector count decreases monotonically from $\approx100$ (all training points) at $\epsilon=0$ to $\approx15$ at $\epsilon=0.6$. The sharpest drop occurs for small $\epsilon$: between 0 and 0.1, the count falls from $\sim100$ to $\sim60$. This sparsification comes at a direct cost to predictive accuracy.
+
+\item \textbf{Sparsity–accuracy trade-off:} The two curves cross near $\epsilon\approx0.3$ (about 20 support vectors, MSE $\approx0.019$), marking the point beyond which aggressively sparse solutions lose expressiveness. For this problem, choosing $\epsilon=0$ (or a small positive value) yields the best balance: the absolute-value loss is already robust as shown in part (d)(ii), and artificially widening the tube only discards useful signal.
+\end{itemize}
+
+\vspace{-4pt}
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.8\textwidth]{../Code/plot/q1_epsilon_sensitivity.png}
-\caption{\label{fig:q1-epsilon}\textbf{SVR epsilon-sensitivity on corrupted data.} The blue curve (left axis) shows test MSE: initially low at small epsilon (favouring robustness), reaching a minimum around epsilon $\approx 0.3$ where the trade-off is optimal, then rising as epsilon increases (underfitting due to ignoring too many points). The orange curve (right axis) shows the number of support vectors, which decreases monotonically with epsilon as more points fall within the insensitive tube. This illustrates the sparsity-robustness trade-off: smaller epsilon uses more data but is more sensitive to noise, while larger epsilon prunes outliers but risks losing expressiveness.}
+\includegraphics[width=0.82\textwidth]{../Code/plot/q1_epsilon_sensitivity.png}
+\caption{\label{fig:q1-epsilon}\textbf{SVR $\epsilon$-sensitivity on corrupted data.} The blue curve (left axis) shows test MSE: it is minimised at $\epsilon=0$ (equivalent to KLAD, using all 100 support vectors) and rises monotonically, accelerating sharply after $\epsilon\approx 0.3$. The orange curve (right axis) shows the number of support vectors, which decreases monotonically from $\approx100$ to $\approx15$ as the wider insensitive tube absorbs more training points. On this corrupted dataset, small $\epsilon$ is best: the bounded absolute-value loss already provides robustness, while large $\epsilon$ causes underfitting by ignoring too much data.}
 \end{figure}\vspace{-6pt}
 
+\FloatBarrier
 \newpage
 \bigskip\noindent
 \textbf{Question 2: Multi-Output Gaussian Processes}
@@ -425,6 +436,7 @@ Consider a scenario where one output has abundant, clean data whereas another ou
 
 Borrowing strength refers to using information from a well-sampled or informative output to improve predictions on a less-observed or noisier output. Mathematically, in the multi-output GP, the posterior mean for an unobserved output depends on observed data from correlated outputs through the cross-covariance terms $\Sigma_{om}$. If two outputs are positively correlated, high values of one output suggest high values of the other, so observations of the first output pull the posterior mean and reduce uncertainty for the second. This effect is most useful when outputs are correlated, when data availability is unbalanced, or when different outputs have different noise levels.
 
+\FloatBarrier
 \newpage
 \bigskip\noindent
 \textbf{Question 3: Kernel Methods for Regression on Real Data}
@@ -597,6 +609,7 @@ Figures~\ref{fig:q3-pred}--\ref{fig:q3-time} visualise these results. KRR predic
 \medskip
 \noindent\textbf{Conclusions:} (1) KRR + RBF achieved best performance in this run. (2) Kernel choice and loss interact strongly: nonlinear kernels help KRR, while KLAD/SVR preferred polynomial under this tuning regime. (3) KLAD remained dense (1,600 support vectors), while scale-aware SVR $\epsilon$ reduced support vectors substantially in sweep analysis (down to 793). (4) Leakage-safe preprocessing and consistent output provenance were essential to obtain defensible conclusions.
 
+\FloatBarrier
 \newpage\noindent
 \textbf{Appendix/References} (Include references and usage of Generative AI on the last page)
 

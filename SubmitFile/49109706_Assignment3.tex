@@ -199,12 +199,12 @@ SVR & Clean & 0.0343 & 0.0069 \\
 SVR & Corrupted & 0.4423 & 0.0069 \\
 \bottomrule
 \end{tabular}
-\caption{Q1 MSE summary (from notebook outputs): clean vs corrupted, training vs test.}
+\caption{Q1 MSE summary (from notebook outputs): clean vs corrupted, training vs test; values are generated in the Q1 notebook and saved in \texttt{Code/results/q1\_metrics\_diagnostics.csv}.}
 \label{tab:q1-mse-summary}
 \end{table}
 \vspace{-8pt}
 
-\noindent In addition to MSE, we report two quantitative diagnostics computed from the fitted test-grid curves: \emph{fit-shift RMSE} between clean and corrupted fitted curves (outlier sensitivity proxy), and \emph{curvature energy} $\mathbb{E}[(\Delta^2\hat y)^2]$ (smoothness proxy).
+\noindent In addition to MSE, we report two quantitative diagnostics computed from the fitted test-grid curves: \emph{fit-shift RMSE} between clean and corrupted fitted curves (outlier sensitivity proxy), and \emph{curvature energy} $\mathbb{E}[(\Delta^2\hat y)^2]$ (smoothness proxy). These diagnostics are produced directly in the Q1 notebook and exported to \texttt{Code/results/q1\_metrics\_diagnostics.csv}.
 
 \noindent\textbf{KRR (left panel).}
 \begin{itemize}
@@ -459,7 +459,7 @@ This question investigates kernel-based regression methods (KRR, KLAD, SVR) on t
 The California Housing dataset is a real-world regression problem with mixed feature types. Follow these steps:
 \begin{enumerate}
 	\item \textbf{Sampling:} Draw 2,000 observations uniformly at random from the full $\approx 20,000$ sample dataset to ensure computational feasibility (kernel matrices are $n \times n$).
-	\item \textbf{Exploration:} Compute summary statistics (mean, std, range) for each feature and examine the target (median house value) distribution.
+	\item \textbf{Exploration:} Compute summary statistics (mean, std, range) for each feature, examine the target (median house value) distribution, and report feature-target correlations for numeric variables.
 	\item \textbf{Imputation:} Replace missing values in numerical features with the median; use most frequent for categorical.
 	\item \textbf{Encoding:} One-hot encode the categorical feature to convert it to numerical dummy variables.
 	\item \textbf{Scaling:} Standardise all numerical features to zero mean and unit variance using the training set statistics ONLY (to prevent data leakage).
@@ -537,10 +537,10 @@ After running the full experiment, address the following points in your write-up
 \medskip
 \noindent\textbf{Experimental Results and Implementation}
 
-We implemented a comprehensive experiment comparing KRR, KLAD, and SVR with three kernels each (linear, RBF, polynomial) on 2,000 sampled observations from the California Housing dataset. Data preprocessing followed the specification: missing values imputed with median, data split 80/20 (training: 1,600, test: 400), and all preprocessing operators fit on the training split only before transforming the test split.
+We implemented a comprehensive experiment comparing KRR, KLAD, and SVR with three kernels each (linear, RBF, polynomial) on 2,000 sampled observations from the California Housing dataset. Data preprocessing followed the specification: missing values imputed with median, data split 80/20 (training: 1,600, test: 400), and preprocessing applied via a \texttt{Pipeline(ColumnTransformer + model)} inside \texttt{GridSearchCV} so each validation fold is transformed only with statistics from its own training fold.
 
 \medskip
-\noindent Grid search with 5-fold cross-validation optimised hyperparameters using grids: $\lambda \in \{10^{-5}, 10^{-4}, 10^{-3}, 10^{-2}\}$, RBF $\gamma \in \{0.01, 0.05, 0.1, 0.2, 0.5\}$, polynomial degree $\{2,3,4\}$, and SVR $\epsilon$ scaled to target magnitude via $\epsilon \in \{0.05,0.1,0.2,0.35\}\times \operatorname{std}(y_{\text{train}})$ (KLAD fixed at 0). Table~\ref{tab:q3-results} summarises the regenerated results.
+\noindent Grid search with 5-fold cross-validation optimised hyperparameters using grids: $\lambda \in \{10^{-5}, 10^{-4}, 10^{-3}, 10^{-2}\}$, RBF $\gamma \in \{0.01, 0.05, 0.1, 0.2, 0.5\}$, polynomial degree $\{2,3,4\}$, and SVR $\epsilon$ scaled to target magnitude via $\epsilon \in \{0.05,0.1,0.2,0.35\}\times \operatorname{std}(y_{\text{train}})$ (KLAD fixed at 0). We also computed numeric feature-target correlations and saved them to \texttt{Code/results/q3\_feature\_target\_correlation.csv}. Table~\ref{tab:q3-results} summarises the regenerated results.
 
 \vspace{-4pt}
 \begin{table}[!h]\footnotesize

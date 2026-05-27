@@ -36,7 +36,9 @@ pip install numpy pandas matplotlib scikit-learn
    - `q1_model_fits.png`
    - `q1_epsilon_sensitivity.png`
    - `q1_epsilon_selected_fits.png`
-4. Confirm the notebook prints clean/corrupted metrics and displays both `epsilon_summary` and `selected_curve_summary` tables.
+4. Confirm diagnostics are created in [results/](results):
+   - `q1_metrics_diagnostics.csv`
+5. Confirm the notebook prints clean/corrupted metrics and displays `q1_summary_df`, `epsilon_summary`, and `selected_curve_summary` tables.
 
 Notebook structure follows the assignment-friendly flow:
 Motivation -> Method -> Experiments -> Results -> Conclusions.
@@ -52,11 +54,13 @@ Motivation -> Method -> Experiments -> Results -> Conclusions.
    - `plot/q3_performance_comparison.png`
    - `plot/q3_training_time.png`
    - `plot/q3_svr_epsilon_sweep.png`
+   - `plot/q3_feature_target_correlation.png`
    - `results/q3_results.csv`
    - `results/metrics.csv`
    - `results/best_params.json`
    - `results/best_params_notebook.json`
    - `results/svr_epsilon_sweep.csv`
+   - `results/q3_feature_target_correlation.csv`
 4. Review model performance metrics (MSE, MAE), support vectors, and selected hyperparameters.
 
 ## Build the Report PDF

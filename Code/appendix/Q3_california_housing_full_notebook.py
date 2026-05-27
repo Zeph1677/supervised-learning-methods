@@ -1,9 +1,9 @@
-# Auto-generated from notebook: Q3_california_housing.ipynb
+﻿# Auto-generated from notebook: Q3_california_housing.ipynb
 # Includes markdown cells as comments and code cells in original order.
 
 # %% [markdown] Cell 1
 # # Question 3: Kernel Methods for Regression on California Housing Dataset
-# 
+#
 # This notebook implements and compares kernel-based regression methods (KRR, KLAD, SVR) on the California Housing dataset.
 # We examine how loss functions, kernels, and hyperparameters affect predictive performance and robustness.
 
@@ -67,6 +67,29 @@ print(f"\nTarget statistics:")
 print(y.describe())
 
 # %% Cell 7
+# Feature-target correlation analysis (numeric features only)
+corr_series = X.assign(_target=y).corr(numeric_only=True)['_target'].drop('_target').sort_values(key=np.abs, ascending=False)
+corr_df = corr_series.rename('corr_with_target').reset_index().rename(columns={'index': 'feature'})
+
+corr_df.to_csv(results_dir / 'q3_feature_target_correlation.csv', index=False)
+
+print('Feature-target correlations (sorted by absolute magnitude):')
+print(corr_df.to_string(index=False))
+
+plt.figure(figsize=(9, 4.5))
+plt.bar(corr_df['feature'], corr_df['corr_with_target'], color='steelblue', edgecolor='black')
+plt.axhline(0.0, color='black', linewidth=1)
+plt.xticks(rotation=45, ha='right')
+plt.ylabel('Pearson correlation with target')
+plt.title('Numeric feature correlations with median house value')
+plt.tight_layout()
+plt.savefig(plot_dir / 'q3_feature_target_correlation.png', dpi=150, bbox_inches='tight')
+plt.close()
+
+print('Saved: results/q3_feature_target_correlation.csv')
+print('Saved: plot/q3_feature_target_correlation.png')
+
+# %% Cell 8
 # Identify numerical and categorical features
 numeric_features = X.select_dtypes(include=[np.number]).columns.tolist()
 categorical_features = X.select_dtypes(include=['object']).columns.tolist()
@@ -81,7 +104,7 @@ for col in X.columns:
     if n_missing > 0:
         print(f"  {col}: {n_missing} missing")
 
-# %% Cell 8
+# %% Cell 9
 # Build preprocessing pipeline
 numeric_pipe = Pipeline([
     ('imputer', SimpleImputer(strategy='median')),
@@ -100,19 +123,15 @@ preprocessor = ColumnTransformer([
 
 print("Preprocessor ready. Fit will be done on training split only to avoid leakage.")
 
-# %% Cell 9
-# Train-test split (80/20) BEFORE fitting the preprocessor
+# %% Cell 10
+# Train-test split (80/20) on raw features
 X_train_raw, X_test_raw, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42
 )
 
-# Fit only on training data, then transform both splits
-X_train = preprocessor.fit_transform(X_train_raw)
-X_test = preprocessor.transform(X_test_raw)
-
-print(f"Training set size: {X_train.shape[0]}")
-print(f"Test set size: {X_test.shape[0]}")
-print(f"Feature dimension: {X_train.shape[1]}")
+print(f"Training set size: {X_train_raw.shape[0]}")
+print(f"Test set size: {X_test_raw.shape[0]}")
+print(f"Raw feature dimension: {X_train_raw.shape[1]}")
 print(f"\nTraining target stats:")
 print(f"  Mean: {y_train.mean():.4f}")
 print(f"  Std:  {y_train.std():.4f}")
@@ -120,13 +139,13 @@ print(f"\nTest target stats:")
 print(f"  Mean: {y_test.mean():.4f}")
 print(f"  Std:  {y_test.std():.4f}")
 
-# %% [markdown] Cell 10
+# %% [markdown] Cell 11
 # ## 2. Model Training and Grid Search
 
-# %% Cell 11
+# %% Cell 12
 # Define hyperparameter grids
 # Lambda (regularization) is converted to C for SVR/KLAD: C = 1/(2*n*lambda)
-n_train = X_train.shape[0]
+n_train = X_train_raw.shape[0]
 lambda_grid = [1e-5, 1e-4, 1e-3, 1e-2]
 C_grid = [1.0 / (2.0 * n_train * lam) for lam in lambda_grid]
 
@@ -143,8 +162,8 @@ print(f"RBF gamma grid: {rbf_gamma_grid}")
 print(f"Polynomial degree grid: {poly_degree_grid}")
 print(f"SVR epsilon grid (scaled by y std={y_std:.2f}): {svr_epsilon_grid}")
 
-# %% Cell 12
-# Train models with grid search
+# %% Cell 13
+# Train models with leakage-safe grid search (preprocessing is inside each CV fold)
 results = []
 
 methods = ['KRR', 'KLAD', 'SVR']
@@ -156,74 +175,76 @@ for method in methods:
         print(f"\n{'='*50}")
         print(f"Method: {method}, Kernel: {kernel}")
         print(f"{'='*50}")
-        
+
         # Define parameter grid for this combination
         if kernel == 'linear':
             if method == 'KRR':
-                param_grid = {'alpha': lambda_grid}
-                model = KernelRidge(kernel='linear')
-            else:  # KLAD or SVR
-                param_grid = {'C': C_grid}
+                estimator = KernelRidge(kernel='linear')
+                param_grid = {'model__alpha': lambda_grid}
+            else:
                 if method == 'KLAD':
-                    model = SVR(kernel='linear', epsilon=0.0)
-                else:  # SVR
-                    param_grid['epsilon'] = svr_epsilon_grid
-                    model = SVR(kernel='linear')
-        
+                    estimator = SVR(kernel='linear', epsilon=0.0)
+                    param_grid = {'model__C': C_grid}
+                else:
+                    estimator = SVR(kernel='linear')
+                    param_grid = {'model__C': C_grid, 'model__epsilon': svr_epsilon_grid}
+
         elif kernel == 'rbf':
             if method == 'KRR':
-                param_grid = {'alpha': lambda_grid, 'gamma': rbf_gamma_grid}
-                model = KernelRidge(kernel='rbf')
-            else:  # KLAD or SVR
-                param_grid = {'C': C_grid, 'gamma': rbf_gamma_grid}
+                estimator = KernelRidge(kernel='rbf')
+                param_grid = {'model__alpha': lambda_grid, 'model__gamma': rbf_gamma_grid}
+            else:
                 if method == 'KLAD':
-                    model = SVR(kernel='rbf', epsilon=0.0)
-                else:  # SVR
-                    param_grid['epsilon'] = svr_epsilon_grid
-                    model = SVR(kernel='rbf')
-        
+                    estimator = SVR(kernel='rbf', epsilon=0.0)
+                    param_grid = {'model__C': C_grid, 'model__gamma': rbf_gamma_grid}
+                else:
+                    estimator = SVR(kernel='rbf')
+                    param_grid = {'model__C': C_grid, 'model__gamma': rbf_gamma_grid, 'model__epsilon': svr_epsilon_grid}
+
         else:  # polynomial
             if method == 'KRR':
-                param_grid = {'alpha': lambda_grid, 'degree': poly_degree_grid, 'gamma': rbf_gamma_grid}
-                model = KernelRidge(kernel='poly')
-            else:  # KLAD or SVR
-                param_grid = {'C': C_grid, 'degree': poly_degree_grid, 'gamma': rbf_gamma_grid}
+                estimator = KernelRidge(kernel='poly')
+                param_grid = {'model__alpha': lambda_grid, 'model__degree': poly_degree_grid, 'model__gamma': rbf_gamma_grid}
+            else:
                 if method == 'KLAD':
-                    model = SVR(kernel='poly', epsilon=0.0)
-                else:  # SVR
-                    param_grid['epsilon'] = svr_epsilon_grid
-                    model = SVR(kernel='poly')
-        
-        # Grid search
-        gs = GridSearchCV(model, param_grid, cv=5, n_jobs=-1, verbose=1, scoring='neg_mean_squared_error')
-        
+                    estimator = SVR(kernel='poly', epsilon=0.0)
+                    param_grid = {'model__C': C_grid, 'model__degree': poly_degree_grid, 'model__gamma': rbf_gamma_grid}
+                else:
+                    estimator = SVR(kernel='poly')
+                    param_grid = {'model__C': C_grid, 'model__degree': poly_degree_grid, 'model__gamma': rbf_gamma_grid, 'model__epsilon': svr_epsilon_grid}
+
+        model_pipeline = Pipeline([
+            ('prep', preprocessor),
+            ('model', estimator),
+        ])
+
+        gs = GridSearchCV(model_pipeline, param_grid, cv=5, n_jobs=-1, verbose=1, scoring='neg_mean_squared_error')
+
         start_time = time.time()
-        gs.fit(X_train, y_train)
+        gs.fit(X_train_raw, y_train)
         train_time = time.time() - start_time
-        
-        # Get best model
+
         best_model = gs.best_estimator_
-        
-        # Predictions
-        y_train_pred = best_model.predict(X_train)
-        y_test_pred = best_model.predict(X_test)
-        
-        # Metrics
+        best_regressor = best_model.named_steps['model']
+
+        y_train_pred = best_model.predict(X_train_raw)
+        y_test_pred = best_model.predict(X_test_raw)
+
         train_mse = mean_squared_error(y_train, y_train_pred)
         test_mse = mean_squared_error(y_test, y_test_pred)
         train_mae = mean_absolute_error(y_train, y_train_pred)
         test_mae = mean_absolute_error(y_test, y_test_pred)
-        
-        # Support vectors count
-        if hasattr(best_model, 'n_support_'):
-            n_sv = int(np.sum(best_model.n_support_))
+
+        if hasattr(best_regressor, 'n_support_'):
+            n_sv = int(np.sum(best_regressor.n_support_))
         else:
             n_sv = None
-        
-        # Residuals
+
         residuals = y_test - y_test_pred
         residual_std = np.std(residuals)
-        
+
+        best_params_clean = {k.replace('model__', ''): v for k, v in gs.best_params_.items()}
+
         result = {
             'Method': method,
             'Kernel': kernel,
@@ -234,19 +255,19 @@ for method in methods:
             'Train Time (s)': train_time,
             'N Support Vectors': n_sv,
             'Residual Std': residual_std,
-            'Best Params': gs.best_params_,
+            'Best Params': best_params_clean,
             'Model': best_model,
             'y_test_pred': y_test_pred,
             'residuals': residuals
         }
         results.append(result)
-        
-        print(f"Best params: {gs.best_params_}")
+
+        print(f"Best params: {best_params_clean}")
         print(f"Train MSE: {train_mse:.6f}, Test MSE: {test_mse:.6f}")
         print(f"Train MAE: {train_mae:.6f}, Test MAE: {test_mae:.6f}")
         print(f"Train time: {train_time:.2f}s")
 
-# %% Cell 13
+# %% Cell 14
 # Create display dataframe
 results_df = pd.DataFrame([
     {
@@ -301,10 +322,10 @@ print("  - results/metrics.csv")
 print("  - results/best_params_notebook.json")
 print("  - results/best_params.json")
 
-# %% [markdown] Cell 14
+# %% [markdown] Cell 15
 # ## 3. Visualizations
 
-# %% Cell 15
+# %% Cell 16
 # Visualization 1: Predicted vs Actual (Best models for each method)
 import matplotlib.pyplot as plt
 
@@ -339,7 +360,7 @@ plt.savefig(plot_dir / 'q3_predictions_actual.png', dpi=150, bbox_inches='tight'
 print("Saved: plot/q3_predictions_actual.png")
 plt.close()
 
-# %% Cell 16
+# %% Cell 17
 # Visualization 2: Residual histograms
 fig, axes = plt.subplots(1, 3, figsize=(15, 4))
 
@@ -363,7 +384,7 @@ plt.savefig(plot_dir / 'q3_residuals_histogram.png', dpi=150, bbox_inches='tight
 print("Saved: plot/q3_residuals_histogram.png")
 plt.close()
 
-# %% Cell 17
+# %% Cell 18
 # Visualization 3: MSE/MAE comparison across all 9 combinations
 fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 
@@ -407,7 +428,7 @@ plt.savefig(plot_dir / 'q3_performance_comparison.png', dpi=150, bbox_inches='ti
 print("Saved: plot/q3_performance_comparison.png")
 plt.close()
 
-# %% Cell 18
+# %% Cell 19
 # Visualization 4: Training time comparison
 fig, ax = plt.subplots(figsize=(10, 6))
 
@@ -443,10 +464,11 @@ plt.savefig(plot_dir / 'q3_training_time.png', dpi=150, bbox_inches='tight')
 print("Saved: plot/q3_training_time.png")
 plt.close()
 
-# %% Cell 19
+# %% Cell 20
 # Additional analysis: SVR epsilon sweep on the fixed split
 best_svr_result = min([r for r in results if r['Method'] == 'SVR'], key=lambda x: x['Test MSE'])
-best_svr_model = best_svr_result['Model']
+best_svr_pipeline = best_svr_result['Model']
+best_svr_model = best_svr_pipeline.named_steps['model']
 
 epsilon_scales = [0.0, 0.05, 0.1, 0.2, 0.35, 0.5]
 epsilon_values = [round(scale * y_std, 2) for scale in epsilon_scales]
@@ -460,14 +482,20 @@ for eps in epsilon_values:
         degree=best_svr_model.degree,
         epsilon=eps
     )
-    svr_model.fit(X_train, y_train)
-    y_train_pred = svr_model.predict(X_train)
-    y_test_pred = svr_model.predict(X_test)
+    svr_pipeline = Pipeline([
+        ('prep', preprocessor),
+        ('model', svr_model),
+    ])
+    svr_pipeline.fit(X_train_raw, y_train)
+    y_train_pred = svr_pipeline.predict(X_train_raw)
+    y_test_pred = svr_pipeline.predict(X_test_raw)
+    n_sv = int(np.sum(svr_pipeline.named_steps['model'].n_support_))
+
     sweep_rows.append({
         'epsilon': eps,
         'test_mse': mean_squared_error(y_test, y_test_pred),
         'train_mse': mean_squared_error(y_train, y_train_pred),
-        'n_support_vectors': int(np.sum(svr_model.n_support_))
+        'n_support_vectors': n_sv
     })
 
 sweep_df = pd.DataFrame(sweep_rows)
@@ -495,10 +523,10 @@ print('Saved: plot/q3_svr_epsilon_sweep.png')
 print('Saved: results/svr_epsilon_sweep.png')
 print(sweep_df.to_string(index=False))
 
-# %% [markdown] Cell 20
+# %% [markdown] Cell 21
 # ## 4. Summary Statistics and Analysis
 
-# %% Cell 21
+# %% Cell 22
 # Detailed analysis
 print("\n" + "="*80)
 print("DETAILED RESULTS ANALYSIS")
@@ -555,7 +583,7 @@ for method in methods_list:
         ratio = r['Test MAE'] / r['Test MSE']
         print(f"      {r['Kernel'].upper():6s} kernel: {ratio:.4f}")
 
-# %% Cell 22
+# %% Cell 23
 # Additional statistics for discussion
 print("\n" + "="*80)
 print("ADDITIONAL STATISTICS")

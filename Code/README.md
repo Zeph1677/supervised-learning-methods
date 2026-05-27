@@ -35,7 +35,8 @@ pip install numpy pandas matplotlib scikit-learn
 3. Confirm figures are created in [plot/](plot):
    - `q1_model_fits.png`
    - `q1_epsilon_sensitivity.png`
-4. Confirm the notebook prints clean/corrupted metrics and displays the `epsilon_summary` table.
+   - `q1_epsilon_selected_fits.png`
+4. Confirm the notebook prints clean/corrupted metrics and displays both `epsilon_summary` and `selected_curve_summary` tables.
 
 Notebook structure follows the assignment-friendly flow:
 Motivation -> Method -> Experiments -> Results -> Conclusions.

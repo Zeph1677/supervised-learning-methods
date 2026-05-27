@@ -152,23 +152,22 @@ For large residuals, $|\psi(r)| \to \infty$ \emph{without bound}. Thus a single 
 \medskip
 \noindent\textbf{(ii) Effect of large residuals on optimisation.}
 
-From the expressions above, large residual points affect KRR most strongly because $|\psi(r)|=2|r|$ grows without bound. \\
-% TODO: check this answer
-For KLAD, $|\psi(r)|\le 1$, so influence is capped even for very large residuals. \\ 
-% TODO: check this answer
-For SVR, influence is also bounded and is exactly zero inside the $\epsilon$-tube, so only points outside the tube affect updates. 
+From the expressions above, large-residual points affect KRR most strongly because $|\psi(r)|=2|r|$ grows without bound. Hence, as $|r|\to\infty$, a single outlier can dominate the update direction and magnitude.
+
+For KLAD, $|\psi(r)|\le 1$, so even very large residuals contribute only bounded influence. This caps the effect of extreme points on each update step.
+
+For SVR, when $|r|>\epsilon$, we have $|\psi(r)|=1$ (up to boundary subgradient choice), so influence for large residuals is also bounded. In addition, SVR has an insensitive zone: if $|r|<\epsilon$, then $\psi(r)=0$, so those points do not affect updates at all.
 
 \medskip
 \noindent\textbf{(iii) Which methods are robust to outliers and why?}
-% TODO: check this answer
 \emph{Robustness} is achieved when the magnitude of influence $|\psi(r)|$ grows slowly (or remains bounded) as residual magnitude $|r|$ increases. When influence grows unboundedly, a single contaminated point can dominate the solution; when influence is bounded, outliers have limited power to distort the fit.
 
 \begin{itemize}
 	\item \textbf{KRR: Not robust.} Since $|\psi(r)|=2|r|$ grows linearly, a single large outlier scales the solution proportionally. The quadratic penalty on errors amplifies their impact. For example, an outlier with error $r=10$ contributes influence $\psi=20$, while a normal point with $r=1$ contributes only $\psi=2$—a 10-fold difference. Over many iterations, this amplification accumulates.
 	
-	\item \textbf{KLAD: Moderately robust.} The absolute loss $\ell(r)=|r|$ grows linearly (not quadratically), and crucially, $|\psi(r)|\le 1$ for all $r$. Thus an outlier with $r=10$ contributes influence $\psi=1$, identical to a point with $r=100$ or $r=1000$. Bounded influence fundamentally limits outlier power. However, KLAD is less selective than SVR because all nonzero points contribute.
+	\item \textbf{KLAD: Robust.} The absolute loss $\ell(r)=|r|$ grows linearly (not quadratically), and crucially, $|\psi(r)|\le 1$ for all $r$. Thus an outlier with $r=10$ contributes influence $\psi=1$, identical in magnitude to a point with $r=100$ or $r=1000$. Bounded influence fundamentally limits outlier power.
 	
-	\item \textbf{SVR: Most robust.} Combines boundedness ($|\psi(r)|\le 1$) with margin selectivity ($\psi=0$ for $|r|<\epsilon$). Points inside the insensitive tube are ignored entirely. This two-stage filtering (ignore small residuals, cap large ones) provides the strongest defence. The parameter $\epsilon$ tunes the selectivity: small $\epsilon$ uses more data, large $\epsilon$ ignores more noise.
+	\item \textbf{SVR: Robust.} For large residuals, $|\psi(r)|$ is bounded by 1 (same robustness mechanism as KLAD against extreme outliers). Additionally, SVR introduces $\epsilon$-insensitivity: points with $|r|<\epsilon$ have zero influence. This improves robustness to small perturbations/noise and induces sparsity, while preserving bounded influence for large errors.
 \end{itemize}
 
 \medskip
@@ -176,7 +175,6 @@ For SVR, influence is also bounded and is exactly zero inside the $\epsilon$-tub
 
 \medskip
 \noindent\textbf{(i) Model fitting setup.}
-% TODO: check this answer, provide the code 
 KRR, KLAD, and SVR are fitted on both clean and corrupted datasets using the same RBF kernel ($\gamma=0.1$) and regularisation ($\lambda=5\times 10^{-4}$).
 
 \medskip

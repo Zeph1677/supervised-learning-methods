@@ -4,5 +4,9 @@
 *.log
 *synctex.gz
 .DS_Store
+*.synctex*
+
+/Latex_each/*.pdf
+!/Latex_each/.tex
 
 /code/.venv

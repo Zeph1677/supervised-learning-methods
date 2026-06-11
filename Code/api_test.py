@@ -1,6 +1,6 @@
 import requests
 
-API_TOKEN = "28gAFA.uqc6dYNsL8rym1ANuRptBBVwyeYaPDujzwBFDJbi"
+API_TOKEN = "Qu_x0G.y54xEer8VqAErDitCyLwtwaOphNNqL31sGiiZrVg"
 
 headers = {
     "Authorization": f"Bearer {API_TOKEN}",

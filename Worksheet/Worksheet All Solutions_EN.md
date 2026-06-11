@@ -4,23 +4,9 @@
 >
 > - Total marks: **55**
 > - **30 out of 55** marks are verbatim from Assignments and Worksheets
-> - Scope: **Chapters 1–6 only** — WS07 & WS08 are **NOT examined**
+> - Scope: **Chapters 1–7 only** — WS08 are **NOT examined**
 > - **2-sided cheat sheet** (handwritten or typed) is allowed
 > - No programming questions; no hurdle requirement
-
----
-
-## Table of Contents
-
-- [Worksheet 01 — Vector Norms · Law of Large Numbers · Vectorisation](#worksheet-01)
-- [Worksheet 02 — Bias-Variance Decomposition · Decision Tree Entropy](#worksheet-02)
-- [Worksheet 03 — Bayesian Linear Regression](#worksheet-03)
-- [Worksheet 04 — NLL Loss · Bayes Optimal Predictor · Simplex Optimisation](#worksheet-04)
-- [Worksheet 05 — Random Forests · Feature Subsampling](#worksheet-05)
-- [Worksheet 06 — Real AdaBoost · Exponential Loss](#worksheet-06)
-- [Cheat Sheet — Key Formulae Summary](#cheat-sheet)
-
----
 
 ## Worksheet 01
 

@@ -1,0 +1,111 @@
+STAT3006/7305: Worksheet 04
+1. Likelihood-Based Loss Functions
+Let p(y | x;θ) be a parametric model for the conditional distribution of y given x.
+(a) Define the negative log-likelihood (NLL) loss ‘(y,x;θ).
+(b) Given i.i.d. data {(x ,y )}n , write down the empirical risk (average loss) L(θ).
+i i i=1
+(c) Explain briefly why specifying a likelihood model is equivalent to specifying a loss
+function.
+(d) Consider the heteroskedastic Gaussian model
+(cid:16) (cid:17)
+p(y | x;θ) = N f(x;θ),exp(h(x;θ)) .
+Derive the negative log-likelihood loss (up to additive constants independent of θ).
+(e) Interpret the loss from part (d). In particular, explain how the model treats pre-
+diction errors when exp(h(x;θ)) is large versus small, and why the additional term
+h(x;θ) is necessary.
+2. Bayes Optimal Predictor (Categorical Likelihood)
+Let y ∈ {1,2,...,K} and suppose a predictor
+f : X → ∆K−1
+outputs a probability vector
+K
+f(x) = (cid:16) f (x),...,f (x) (cid:17) , f (x) ≥ 0, X f (x) = 1.
+1 K k k
+k=1
+Here, ∆K−1 denotes the probability simplex:
+( K )
+∆K−1 = t ∈ RK : t ≥ 0, X t = 1 .
+k k
+k=1
+1
+Consider the negative log-likelihood (cross-entropy) loss:
+K
+‘(y,f(x)) = − X 1{y = k}logf (x).
+k
+k=1
+For a fixed input x, find the Bayes optimal predictor
+f?(x) = argmin E [‘(y,t)].
+p?(y|x)
+t∈∆K−1
+Hint: Use Lagrange multipliers to enforce the simplex constraint; see Appendix A.
+A Lagrange Multipliers for Optimisation on the Sim-
+plex
+Many problems in machine learning involve optimising a function over probabilities. This
+means we must optimise over the probability simplex.
+A.1 The Probability Simplex
+The (K −1)-dimensional simplex is
+( K )
+∆K−1 = t ∈ RK : t ≥ 0, X t = 1 .
+k k
+k=1
+Interpretation: t is a probability vector: all probabilities are non-negative, and they sum
+to one.
+Optimising over ∆K−1 means enforcing:
+• a linear equality constraint: PK t = 1,
+k=1 k
+• inequality constraints: t ≥ 0 for all k.
+k
+A.2 Interior vs Boundary
+Points on the simplex can be divided into two types:
+• Interior: t > 0 for all k (every class gets some probability)
+k
+• Boundary: t = 0 for some k (some class is completely ruled out)
+k
+In many machine learning problems (e.g. cross-entropy), the optimal solution lies in the
+interior. This is because the loss becomes very large near the boundary. For example,
+K
+h(t) = − X p logt
+k k
+k=1
+2
+satisfies
+logt → −∞ as t → 0+,
+k k
+so
+−p logt → +∞ if p > 0.
+k k k
+Conclusion: Setting t = 0 is heavily penalised, so the optimiser avoids the boundary and
+k
+chooses t > 0.
+k
+Important simplification: Because of this, we usually only need to enforce
+K
+X t = 1,
+k
+k=1
+and can ignore the constraints t ≥ 0 (they are automatically satisfied).
+k
+A.3 Lagrange Multiplier Method
+We now solve
+min h(t).
+t∈∆K−1
+Assuming an interior solution, we form the Lagrangian:
+(cid:18) K (cid:19)
+L(t,λ) = h(t)+λ X t −1 .
+k
+k=1
+A.4 Optimality Conditions
+A solution must satisfy the first-order conditions:
+∂L K
+= 0 for all k, X t = 1.
+k
+∂t
+k k=1
+The first condition implies
+∂h
+(t)+λ = 0.
+∂t
+k
+Together with the constraint PK t = 1, this system of equations can be solved to obtain
+k=1 k
+the optimal solution.
+3

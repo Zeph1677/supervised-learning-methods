@@ -1,0 +1,55 @@
+STAT3006/7305: Worksheet 06
+1. Real AdaBoost
+Real AdaBoost is an additive boosting method that constructs a strong classifier by
+iteratively adding weak learners with real-valued outputs. Unlike discrete AdaBoost,
+each weak learner contributes a confidence-weighted prediction.
+The additive model takes the form
+B
+h(B)(x) = X νf(b)(x), f(b)(x) ∈ R,
+b=1
+where ν > 0 is a shrinkage parameter. In this exercise we set ν = 1, so that
+B
+h(B)(x) = X f(b)(x).
+b=1
+The final classifier is
+(cid:16) (cid:17)
+yˆ= sign h(B)(x) .
+Real AdaBoost is derived by minimising the exponential loss
+n
+X (cid:16) (cid:17)
+L(h) = exp −y h(x ) , y ∈ {−1,+1}.
+i i i
+i=1
+(a) Show that minimising the exponential loss after adding a new weak learner
+h(b)(x) = h(b−1)(x)+f(b)(x)
+is equivalent to solving a weighted exponential loss problem:
+n
+min X w(b)exp (cid:16) −y f(x ) (cid:17) ,
+i i i
+f
+i=1
+where the weights are
+(cid:16) (cid:17)
+w(b) = exp −y h(b−1)(x ) .
+i i i
+1
+(b) Assume a weak learner is a tree with regions R ,...,R :
+1 J
+f(b)(x) = γ if x ∈ R .
+j j
+Show that the optimal leaf value in Real AdaBoost is:
+1
+P w(b)
+γ = log
+i∈Rj,yi=1 i
+.
+j 2 P w(b)
+i∈Rj,yi=−1 i
+(c) In standard boosting, one often writes
+h(b)(x) = h(b−1)(x)+α(b)f(b)(x).
+Explain where the step size α(b) appears in Real AdaBoost.
+(d) Explain why Real AdaBoost is more flexible than Discrete AdaBoost.
+(e) Use the accompanying Jupyter Notebook to complete the #TODO sections, imple-
+ment Real AdaBoost, and investigate how the number of boosting rounds B acts
+as an implicit form of regularisation and influences generalisation performance.
+2

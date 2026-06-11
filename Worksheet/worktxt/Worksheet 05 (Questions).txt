@@ -1,0 +1,40 @@
+STAT3006/7305: Worksheet 05
+1. Random Forests: Splitting Bias and Feature Subsampling
+Consider a random forest regression estimator
+1 B
+f (x) = X f(b)(x),
+RF
+B
+b=1
+where each tree is grown fully and uses feature subsampling of size q at each split.
+(a) Consider a feature x that is weakly predictive but correlated with a strong feature
+j
+x . Explain why bagging tends to underuse x .
+k j
+(b) Run the attached Jupyter Notebook titled “WS.ipynb”, which simulates the above
+situation and confirm your observations.
+(c) Explain how feature subsampling in random forests mitigates the issue in part (a).
+(d) Suppose q is extremely small (e.g. q = 1). Discuss the bias-variance trade-off in
+this extreme regime.
+(e) Run the attached Jupyter Notebook titled “q.ipynb”, which studies the effect of q
+on bias, variance, and predictive performance under two different data-generating
+regimes:
+• Regime A (Sparse Strong Signal):
+f (x) = sin(x )+0.5x ,
+A 0 1
+where only two features carry signal and the remaining p−2 features are pure
+noise.
+• Regime B (Dense Weak Signal):
+1 9
+f (x) = Xsin(x ),
+B 10 j
+j=0
+where ten features contribute weakly and the remaining p − 10 features are
+noise.
+Explain your observations.
+1
+(f) Now explore the role of the number of trees B in terms of bias, variance, and
+prediction performance. Run the Jupyter Notebook titled “B.ipynb”, which fits
+random forests with varying B to both regression functions above. What do you
+observe? Explain your findings.
+2

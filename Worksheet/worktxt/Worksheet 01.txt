@@ -1,0 +1,126 @@
+STAT3006/7305: Worksheet 01
+1. Background: Vector Norms
+Let x ∈ Rd. The ‘ norm is defined as
+p
+d
+!1/p
+kxk (cid:44) X |x |p .
+p i
+i=1
+(a) Prove that kxk ≤ kxk , for any x ∈ Rd.
+2 1
+(b) Infinity-norm is defined as kxk (cid:44) max|x |. Prove that
+∞ i
+i
+kxk = lim kxk .
+∞ p
+p→∞
+2. Background: Weak and Strong Law of Large Numbers
+Let x ,x ,... be IID random variables with
+1 2
+E[x ] = µ, Var(x ) = σ2 < ∞,
+i i
+and define the sample mean
+1 n
+X
+x¯ = x .
+n i
+n
+i=1
+(a) Show that
+σ2
+E[x¯ ] = µ and Var(x¯ ) = .
+n n
+n
+(b) Convergence In Probability. If y is a random variable with finite variance, then
+for any ε > 0,
+Var(y)
+P(|y −E[y]| > ε) ≤ .
+ε2
+ThisinequalityisoftenreferredtoastheChebyshev’s Inequality. UsingChebyshev’s
+inequality, prove that
+P(|x¯ −µ| > ε) → 0.
+n
+1
+That is, x¯ converges to µ in probability, and denoted as
+n
+P
+x¯ −→ µ.
+n
+(c) Almost-sure Convergence. Another mode of convergence for random variables
+is that of almost-sure convergence, i.e.,
+(cid:18) (cid:19)
+P lim x¯ = µ = 1.
+n
+n→∞
+That is, with probability one, the sequence x¯ converges to µ.
+n
+Give a brief intuitive explanation of the difference between convergence in proba-
+bility and almost sure convergence.
+(d) Given the above discussion, read and understand the the Strong and Weak Law of
+Large Numbers in Appendix A.
+3. Computational Efficiency and Vectorization
+We compare two methods for calculating the distance vector d ∈ Rn between a query
+q ∈ Rd and a training set {x }n ⊂ Rd. Let X ∈ Rn×d denote the data matrix whose
+i i=1
+i-th row is x>.
+i
+(a) Recall the algebraic expansion of the squared Euclidean distance to a single point:
+kx −qk2 = x>x −2x>q+q>q.
+i 2 i i i
+Express the vector of all n squared distances d2 ∈ Rn using matrix operations such
+as XX> and Xq. This is often called the vectorised approach.
+(b) The naive alternative uses explicit loops over the rows of X and computes each
+distance individually:
+v
+u
+uX d
+d = u (X −q )2, i = 1,...,n.
+i t ij j
+j=1
+Explain the hardware-level and computational advantages of the vectorised ap-
+proach over the naive method.
+4. Programming Benchmarking
+Implement the two methods discussed in Question 3 and record the time difference for
+n = 1,000,000 and d = 10.
+2
+A Law of Large Numbers
+A.1 Weak Law of Large Numbers (WLLN).
+Let x ,x ,... be IID random variables with
+1 2
+E[x ] = µ, Var(x ) = σ2 < ∞.
+i i
+Define the sample mean
+1 n
+X
+x¯ = x .
+n i
+n
+i=1
+The Weak Law of Large Numbers states that
+P
+x¯ −→ µ,
+n
+that is, for every ε > 0,
+P(|x¯ −µ| > ε) → 0 as n → ∞.
+n
+Interpretation. As the sample size grows, the sample mean becomes arbitrarily close to
+the true mean with high probability.
+A.2 Strong Law of Large Numbers (SLLN).
+Under the same assumptions (in fact, finite mean is sufficient),
+a.s.
+x¯ −−→ µ.
+n
+That is,
+(cid:18) (cid:19)
+P lim x¯ = µ = 1.
+n
+n→∞
+Interpretation. With probability one, the entire sequence of sample means converges to
+the true mean.
+Difference between WLLN and SLLN. The WLLN says that for large n, it is highly
+unlikely that barx is far from µ (the deviations become rare). The SLLN is a stronger
+n
+statement: it says that the entire sequence of averages will, with probability 1, eventually
+settle at µ and stay there.
+3

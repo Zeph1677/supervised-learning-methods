@@ -1,0 +1,123 @@
+STAT3006/7305: Worksheet 03
+1. Bayesian Linear Regression with Unknown Variance
+Consider the linear regression model
+y = x>θ +ε , ε i. ∼ i.d. N(0,σ2),
+i i i i
+for observations i = 1,...,n, where x ∈ Rp are the predictors and θ ∈ Rp are regression
+i
+coefficients. In matrix form,
+y = Xθ +ε, ε ∼ N(0,σ2I ).
+n
+We assume both θ and σ2 are unknown and want to compute the posterior
+p(θ,σ2 | X,y).
+(a) Likelihood
+Show that
+y | X,θ,σ2 ∼ N(Xθ,σ2I ).
+n
+Write the likelihood p(y | X,θ,σ2).
+(b) Prior
+Read Appendix A. Assume the conjugate prior
+θ | σ2 ∼ N(µ ,σ2Σ ), σ2 ∼ Inv-Gamma(α ,β ).
+0 0 0 0
+Write the joint prior.
+(c) Posterior (up to proportionality)
+Using Bayes’ rule, write the posterior distribution up to proportionality.
+(d) Posterior Distribution
+Show that the posterior has the form
+p(θ,σ2 | X,y) = p(θ | σ2,X,y)p(σ2 | X,y)
+1
+where
+p(θ | σ2,X,y) = N(µ ,σ2Σ ),
+N N
+p(σ2 |,X,y) = Inv-Gamma(α ,β ).
+N N
+State the updated parameters.
+Gradient of the Logistic Regression Loss
+Consider a binary classification problem with data
+D = {(x ,y )}n , x ∈ Rp, y ∈ {0,1}.
+i i i=1 i i
+Logistic regression models
+1
+h(θ) (cid:44) p(y = 1 | x;θ) = σ(hθ,xi), σ(z) = .
+1+e−z
+The negative log-likelihood (cross-entropy loss) is
+n (cid:20) (cid:21)
+L(θ) = − X y logh (θ)+(1−y )log(1−h (θ)) ,
+i i i i
+i=1
+where
+h (θ) = σ(hθ,x i).
+i i
+(a) Show that the derivative of the logistic function satisfies
+d
+σ(z) = σ(z)(1−σ(z)).
+dz
+(b) Using the chain rule, derive the gradient of the loss function and show that
+n
+∇L(θ) = X(h (θ)−y )x .
+i i i
+i=1
+(c) Write the gradient in matrix form.
+2. Programming Exercise: Poisson Regression
+The dataset bikes.csv contains daily bike rental counts. The variables are
+• temp: temperature
+• humidity: humidity level
+• windspeed: wind speed
+• count: number of bike rentals
+2
+We model the data using the Poisson regression model
+y ∼ Pois(λ ), λ = exp(hθ,x i).
+i i i i
+(a) Load the dataset and plot a histogram of count. Explain why a Poisson model
+may be appropriate.
+(b) Fit a Poisson regression model using the predictors
+(temp,humidity,windspeed).
+(c) Interpret the coefficient of temp.
+(d) Use the fitted model to predict the expected number of rentals for
+temp = 25, humidity = 50, windspeed = 10.
+(e) Plot predicted counts versus observed counts.
+3
+A Inverse–Gamma Distribution
+The inverse–Gamma distribution is commonly used as a prior for variance parameters in
+Bayesian models.
+Definition 1. A positive random variable X follows an inverse–Gamma distribution
+with shape parameter α > 0 and scale parameter β > 0, written
+X ∼ Inv-Gamma(α,β),
+if it has density
+βα β !
+p(x) = x−(α+1)exp − , x > 0.
+Γ(α) x
+Equivalently, if Y ∼ Gamma(α,β) then
+1
+X = ∼ Inv-Gamma(α,β).
+Y
+The mean and variance exist when the shape parameter is sufficiently large. If α > 1,
+β
+E[X] = ,
+α−1
+and if α > 2,
+β2
+Var(X) = .
+(α−1)2(α−2)
+The inverse–Gamma distribution is conjugate to the variance of a Gaussian model. For
+example, if
+y | σ2 ∼ N(µ,σ2),
+i
+and the prior is
+σ2 ∼ Inv-Gamma(α,β),
+then the posterior distribution of σ2 is also inverse–Gamma.
+B Gamma Function
+The Gamma function extends the factorial function to positive real numbers.
+Definition 2. The Gamma function is defined for α > 0 by
+Z ∞
+Γ(α) = tα−1e−tdt.
+0
+4
+For positive integers, the Gamma function satisfies
+Γ(n) = (n−1)!.
+A useful recursive identity is
+Γ(α+1) = αΓ(α).
+TheGammafunctionappearsfrequentlyinprobabilitydistributions,includingtheGamma,
+inverse–Gamma, and Student-t distributions, where it serves as a normalization constant en-
+suring that densities integrate to one.
+5

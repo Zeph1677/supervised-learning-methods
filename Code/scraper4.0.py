@@ -195,10 +195,10 @@ if __name__ == "__main__":
     exam_details = scraper.fetch_details(exam_threads)
 
     # ===== 4. 保存 =====
-    scraper.save(all_threads, "all_threads.json")
-    scraper.save(exam_threads, "exam_threads.json")
+    scraper.save(all_threads, "../all_threads.json")
+    scraper.save(exam_threads, "../exam_threads.json")
 
-    scraper.save(all_details, "all_details.json")
-    scraper.save(exam_details, "exam_details.json")
+    scraper.save(all_details, "../all_details.json")
+    scraper.save(exam_details, "../exam_details.json")
 
     print("\n[DONE]")

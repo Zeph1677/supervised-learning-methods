@@ -1,0 +1,293 @@
+STAT3006/7305 (S1-2026): Assignment 01
+Due: 20-March-2026 @5:00pm
+1. The Anatomy of Distance in High Dimensions [10 marks each]
+In high-dimensional spaces (d → ∞), the “contrast” between the farthest and nearest
+points diminishes. However, the ‘ (Manhattan) norm is often considered “better” for
+1
+k-NN than ‘ (Euclidean) as d increases. Here, we mathematically investigate this.
+2
+Let
+x = (x ,...,x )(cid:124) , y = (y ,...,y )(cid:124) ∈ Rd.
+1 d 1 d
+Assume that for each coordinate j = 1,...,d:
+• x and y are independent,
+j j
+• the pairs (x ,y ) are independent across j,
+j j
+• all coordinates are identically distributed (IID).
+For a fixed p ≥ 1, define the coordinate-wise random variables
+z (cid:44) |x −y |p.
+j j j
+Since the coordinates are IID, the random variables z ,...,z are also IID. Assume they
+1 d
+have finite mean and variance,
+E[z ] = µ , Var(z ) = σ2.
+j z j z
+The ‘ distance between x and y is
+p
+ 1/p
+d
+D (cid:44) kx−yk = X |x −y |p .
+d p  j j 
+j=1
+Using the definition of z , this can be written more compactly as
+j
+d
+D = (S )1/p, where S (cid:44) X z .
+d d d j
+j=1
+1
+(a) Use the Central Limit Theorem (Appendix A) on S and the Delta Method (Ap-
+d
+pendix B) on the function g(s) = s1/p to derive the standard deviation (contrast)
+of D .
+d
+(b) Why does the ratio
+std(D )
+d
+,
+E[D ]
+d
+imply that ‘ is more “suitable” for k-NN than ‘ as d → ∞?
+1 2
+2. k-NN Classification and Cross-Validation [2 marks each]
+In this question, by comparing the true test error to the cross-validation (CV) estimate,
+you explore the test misclassification rate of k-NN as a function of k, illustrating the
+bias-variance trade-off.
+Suppose we observe training data
+D = {(x ,y )}n , where x ∈ R2, y ∈ {0,1}.
+i i i=1 i i
+ˆ
+Assume the data are generated IID from some joint distribution p(x,y). Let f denote
+k
+the k-NN classifier trained on D, and define:
+(cid:16)ˆ (cid:17)
+TestErr(k) = P f (x) 6= y ,
+k
+C
+d
+V(k) = K-fold cross-validation estimate of error.
+Let the training and test sets be of size n = 500 and m = 10,000, respectively.
+Generate the data using the following code:
+import numpy as np
+np.random.seed(0)
+# Highly nonlinear + noisy dataset
+def generate_data(n):
+X = np.random.uniform(-3, 3, (n, 2))
+# True nonlinear boundary (circle)
+r = np.sqrt(X[:, 0]**2 + X[:, 1]**2)
+y = (r > 1.5).astype(int)
+2
+# Add strong label noise (20%)
+noise_idx = np.random.choice(n, int(0.2 * n), replace=False)
+y[noise_idx] = 1 - y[noise_idx]
+return X, y
+(a) Numerically estimate TestErr(k) for k = 1,...,200.
+(b) Using 5-fold cross-validation on the training set, compute C
+d
+V(k) for the same range
+of k.
+(c) Plot both curves on the same graph.
+(d) Compare the CV estimate to the true test error.
+(e) Comment on the performance of k-NN with respect to k.
+Note: For this question, you can use functions from scikit-learn machine learning
+library, namely KNeighborsClassifier and cross_val_score. They are designed to:
+• construct k-NN classifiers easily,
+• compute cross-validation scores with a single function call,
+• avoid common implementation errors.
+Thisexerciseisintendedtohelpyoubecomecomfortablewithwidelyusedmachine-learning
+libraries.
+3. Approximation and Stability of Decision Trees [5 marks each]
+Consider a binary classification problem with training data
+D = {(x ,y )}n ,
+i i i=1
+where x ∈ R2 and y ∈ {0,1}. Assume a decision tree is constructed using CART, so
+i i
+that all splits are axis-aligned and of the form
+x ≤ t.
+j
+Throughout, assume that x is distributed uniformly on [0,1]2.
+(a) Approximating a Diagonal Boundary
+Assume the decision boundary of the Bayes optimal classifier is the diagonal line
+x = x ,
+2 1
+3
+so that
+
+ 1 if x > x ,
+y = 2 1
+ 0 if x 2 < x 1 .
+(i) Explain why a depth-1 decision tree (a single axis-aligned split) cannot approx-
+imate this Bayes boundary well. Give a geometric argument.
+(ii) Let the misclassification error be measured as the area of the symmetric differ-
+ence between the tree’s decision region and the true decision region under the
+uniform distribution. Show that if the misclassification error is at most ε, then
+the tree depth d must satisfy
+d ≥ Clog(1/ε)
+for some constant C > 0.
+In other words, prove that approximating the diagonal boundary to accuracy
+ε requires depth growing at least on the order of
+O(log(1/ε)).
+(b) Instability of Trees
+Suppose we slightly perturb a single training observation (x ,y ).
+k k
+(i) Explain why the resulting fitted decision tree may change drastically (both in
+structure and predictions).
+(ii) Contrast this behaviour with that of k-nearest neighbors. Why is k-NN typi-
+cally more stable under small perturbations?
+(c) Statistical Consistency
+Is a decision tree with fixed depth statistically consistent as n → ∞? That is, does
+itsrisk/errornecessarilyconvergetotheBayesrisk(error)asthesamplesizegrows?
+Provide a clear justification for your answer.
+4. Cost-complexity Pruning for Decision Trees [5 marks each]
+Let T denote a decision tree and let |T| denote the number of leaves. For a classification
+problem with training data D, define the empirical misclassification rate
+1 n
+R (T) = X 1{f ˆ (x ) 6= y }.
+n T i i
+n
+i=1
+4
+Cost-complexity pruning considers the penalized objective
+R (T) = R (T)+α|T|,
+α n
+where α ≥ 0 is a tuning parameter.
+(a) Show that if a decision tree is grown until each leaf contains a single observation,
+then R (T) = 0.
+n
+(b) Explain why this does not imply small test error.
+(c) Show that as α → ∞, the minimizer of R (T) is the tree with a single leaf.
+α
+(d) Explain why increasing α trades variance for bias.
+(e) Generate a noisy nonlinear dataset in R2 using the following code:
+from sklearn.model_selection import train_test_split
+from sklearn.datasets import make_moons
+# Generate nonlinear noisy data
+X, y = make_moons(n_samples=1000, noise=0.5, random_state=0)
+X_train, X_test, y_train, y_test = train_test_split(
+X, y, test_size=0.5, random_state=0)
+Fit a fully grown decision tree and compute the cost-complexity pruning path.
+Specifically, for each α in the path, fit the pruned tree, record training and test
+errors, as well as the number of leaves. Then, plot the training and test error vs α,
+as well as the number of leaves vs α. Explain the observed bias–variance behaviour.
+Note: Forthisquestion,youareencouragedtousefunctionsfromthescikit-learn
+machine learning library. In particular:
+• DecisionTreeClassifier allows you to build a decision tree with a specified
+maximum depth using a single line of code, and provides convenient methods
+for computing predictions and misclassification errors.
+• cost_complexity_pruning_path can be used to compute the cost–complexity
+pruning sequence (also known as the α-path), which shows how the effective
+complexity of the tree changes as you prune it. This is useful for visualising
+and understanding model complexity and for selecting an appropriate level of
+pruning.
+5
+Using these built-in functions is recommended, as they help you avoid common
+implementation errors and focus on understanding the behaviour of decision trees,
+their complexity, and the effect of pruning.
+5. Bayesian Linear Regression [5 marks each]
+Consider the Gaussian linear model
+y = Xθ +ε, ε ∼ N(0,σ2I ),
+n
+where X ∈ Rn×p has full column rank and σ2 is known. Assume the prior
+θ ∼ N(0,τ2I ).
+p
+Analyse the behaviour of the posterior mean and covariance in the following regimes:
+(a) τ2 → ∞.
+(b) τ2 → 0.
+Provide mathematical justification in each case and interpret the results.
+6. Logistic Regression and Perfect Separation Paradox [5 marks each]
+In linear regression, having “perfect” data (where every point sits exactly on a line) is
+ideal. Inlogisticregression,perfectseparationcancauseproblemsforstandardmaximum
+likelihood solvers.
+Suppose you have a dataset {(x ,y )}n with y ∈ {0,1} that is perfectly linearly sepa-
+i i i=1 i
+rable. That is, there exists some weight vector θ? such that:
+
+ 1 if hθ?,x i > 0
+y = i
+i  0 if hθ?,x i i < 0
+(a) The Existence Problem: Prove (or explain intuitively) why the Maximum Like-
+ˆ
+lihood Estimate (MLE) θ for the logistic regression parameters does not exist (i.e.,
+it diverges to infinity) in this perfectly separable scenario.
+(b) Regularisation Solution: Explain how adding a regularisation term (e.g., ‘
+2
+ridge penalty) allows us to obtain a finite solution even in the presence of perfect
+separation. What is the effect of regularisation on the estimates and the likelihood?
+100 marks in total
+Note:
+• This assignment counts for 15% of the total mark for the course.
+6
+• Although not mandatory, if you could type up your work, e.g., LaTex, it would be
+greatly appreciated.
+• Show all your work and attach your code and all the plots (if there is a programming
+question).
+• Combine your solutions, all the additional files such as your code and numerical
+results, all in one single PDF file.
+• Please submit your single PDF file on Blackboard.
+7
+A Central Limit Theorem (CLT)
+Let x ,...,x be independent and identically distributed (IID) random variables with
+1 n
+E[x ] = µ, Var(x ) = σ2 < ∞.
+i i
+Define the sample mean
+1 n
+x¯ = X x .
+n i
+n
+i=1
+The Central Limit Theorem states that
+√ (cid:16) (cid:17)
+n x¯ −µ
+n −→ d N(0,1).
+σ
+Equivalently,
+σ2!
+x¯ ≈ N µ, for large n.
+n
+n
+Idea. Even if the individual variables x are not normally distributed, their properly
+i
+scaled average becomes approximately normal as n grows.
+Interpretation. The CLT explains why normal distributions appear so frequently in
+statistics: averages of many small, independent random contributions tend to behave
+approximately like a Gaussian random variable.
+B Delta Method
+The Delta Method is a technique for approximating the distribution of a smooth function
+of an estimator. Suppose
+√
+n(θ ˆ −θ) −→ d N(0,σ2),
+n
+ˆ
+so that θ is asymptotically normal1. Let g be a function that is differentiable at θ with
+n
+g0(θ) 6= 0. Then
+√
+n (cid:16) g(θ ˆ )−g(θ) (cid:17) −→ d N (cid:16) 0,σ2[g0(θ)]2 (cid:17) .
+n
+1Convergence in distribution (denoted − d →): A sequence of random variables x converges in
+n
+distribution to a random variable x if, for every point t where the cumulative distribution function (CDF)
+F (t) is continuous,
+x
+lim F (t)=F (t),
+n→∞
+xn x
+where F is the CDF of x . Intuitively, as n grows, the distribution of x approaches the distribution of x,
+xn n n
+though individual realizations of x may not get arbitrarily close to x.
+n
+8
+Idea. The key idea is a first-order Taylor expansion:
+ˆ ˆ
+g(θ ) ≈ g(θ)+g0(θ)(θ −θ).
+n n
+ˆ
+Thus, to first order, applying g simply rescales the fluctuation (θ −θ) by the derivative
+n
+g0(θ), which rescales the variance by [g0(θ)]2.
+Interpretation. If an estimator is approximately normal, then any smooth
+transformation of it is also approximately normal, with variance adjusted by the square of
+the derivative of the transformation.
+9

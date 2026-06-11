@@ -151,7 +151,7 @@ class EdStemScraperFast:
 if __name__ == "__main__":
 
     COURSE_ID = 33830
-    API_TOKEN = "你的新token（不要再泄露）"
+    API_TOKEN = "28gAFA.uqc6dYNsL8rym1ANuRptBBVwyeYaPDujzwBFDJbi"
 
     scraper = EdStemScraperFast(COURSE_ID, API_TOKEN)
 

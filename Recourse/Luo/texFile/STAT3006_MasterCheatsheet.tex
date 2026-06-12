@@ -57,7 +57,7 @@
 \srcbar{A01}{ASSIGNMENT 01 --- High-Dim, k-NN, Trees, Bayesian LR, Logistic (96/100)}
 
 \q{A01}{Q1(a)}{Distance concentration: std of $\ell_p$ distance $D_d=(\sum_j z_j)^{1/p}$ via CLT + Delta method}
-$z_j$ IID, mean $\mu_z$, var $\sigma_z^2$; $S_d=\sum_{j=1}^d z_j$ has $E[S_d]=d\mu_z$, $\mathrm{Var}(S_d)=d\sigma_z^2$; by CLT $S_d\approx\mathcal N(d\mu_z,d\sigma_z^2)$; let $g(s)=s^{1/p}$ so $D_d=g(S_d)$, $g'(s)=\tfrac1p s^{1/p-1}$; by the Delta method $\mathrm{Var}(D_d)\approx[g'(d\mu_z)]^2\mathrm{Var}(S_d)$, so
+$z_j$ IID, mean $\mu_z$, var $\sigma_z^2$; $S_d=\sum_{j=1}^d z_j$ has $E[S_d]=d\mu_z$, $\mathrm{Var}(S_d)=d\sigma_z^2$; by CLT $S_d\approx\mathcal N(d\mu_z,d\sigma_z^2)$; let $g(s)=s^{1/p}$ so $D_d=g(S_d)$, $g'(s)=\tfrac1p s^{1/p-1}$; by the Delta method $\mathrm{Var}(D_d)\approx[g'(d\mu_z)]^2\mathrm{Var}(S_d)=\tfrac1{p^2}(d\mu_z)^{\frac2p-2}d\sigma_z^2$; taking the square root,
 \ans{\mathrm{Std}(D_d)\approx\tfrac1p(d\mu_z)^{\frac1p-1}\,\sigma_z\sqrt d}
 $d$-power: $(d\mu_z)^{\frac1p-1}\sqrt d=\mu_z^{\frac1p-1}d^{\frac1p-\frac12}$, so $\mathrm{Std}(D_d)\propto d^{\frac1p-\frac12}$ (used in (c)).
 
@@ -102,7 +102,7 @@ With $L_\alpha(T)=R_n(T)+\alpha|T|$, as $\alpha\to\infty$ any extra leaf incurs 
 Larger $\alpha$ penalises size more $\Rightarrow$ fewer leaves, simpler tree $\Rightarrow$ less noise-fitting (variance$\downarrow$); but a simpler tree cannot capture complex boundaries (bias$\uparrow$).
 
 \q{A01}{Q5(a)}{Bayesian LR posterior $\tau^2\to\infty$: recovers OLS}
-$\tfrac1{\tau^2}I_p\to0\Rightarrow\Sigma_n\to\sigma^2(X^\top X)^{-1}$; and $\mu_n\to(X^\top X)^{-1}X^\top y$, the OLS estimate; so the prior has no effect (fully data-driven).
+Prior $\theta\sim N(0,\tau^2I_p)$, $\sigma^2$ known $\Rightarrow$ Gaussian posterior with precision $\tfrac1{\sigma^2}X^\top X+\tfrac1{\tau^2}I_p$, i.e.\ $\Sigma_n=(\tfrac1{\sigma^2}X^\top X+\tfrac1{\tau^2}I_p)^{-1}$, $\mu_n=\tfrac1{\sigma^2}\Sigma_nX^\top y$. As $\tau^2\to\infty$: $\tfrac1{\tau^2}I_p\to0\Rightarrow\Sigma_n\to\sigma^2(X^\top X)^{-1}$ and $\mu_n\to(X^\top X)^{-1}X^\top y$, the OLS estimate; so the prior has no effect (fully data-driven).
 
 \q{A01}{Q5(b)}{Bayesian LR posterior $\tau^2\to0$: prior dominates, $\mu_n\to0$}
 $\tfrac1{\tau^2}I_p\to\infty$ dominates the precision $\Rightarrow\Sigma_n\to0$, $\mu_n\to0$; so the prior dominates and the estimate is pulled to zero.
@@ -310,9 +310,9 @@ Using Bayes' rule, $p(\theta,\sigma^2\mid X,y)\propto p(y\mid X,\theta,\sigma^2)
 \dm{\begin{aligned}p(\theta,\sigma^2\mid X,y)\propto\ (\sigma^2)^{-\frac{n+p}2-\alpha_0-1}\exp\!\Big(-\tfrac1{2\sigma^2}\big[&\|y-X\theta\|^2\\[-1pt]&+(\theta-\mu_0)^\top\Sigma_0^{-1}(\theta-\mu_0)+2\beta_0\big]\Big)\end{aligned}}
 
 \q{W03}{Q1(d)}{Conjugate posterior = Normal $\times$ Inverse-Gamma ($\Sigma_N,\mu_N,\alpha_N,\beta_N$)}
-Complete the square in $\theta$: the $\theta$-terms in the exponent bracket are
-\dm{\|y-X\theta\|^2+(\theta-\mu_0)^\top\Sigma_0^{-1}(\theta-\mu_0)=(\theta-\mu_N)^\top\Sigma_N^{-1}(\theta-\mu_N)+c}
-with $\Sigma_N=(X^\top X+\Sigma_0^{-1})^{-1}$, $\mu_N=\Sigma_N(X^\top y+\Sigma_0^{-1}\mu_0)$, and $\theta$-free constant $c=y^\top y+\mu_0^\top\Sigma_0^{-1}\mu_0-\mu_N^\top\Sigma_N^{-1}\mu_N$; the joint then factors as $N(\mu_N,\sigma^2\Sigma_N)\times\text{Inv-Gamma}(\alpha_N,\beta_N)$ (the $c$ and remaining $\sigma^2$-powers form the Inv-Gamma), with
+Complete the square in $\theta$. Expanding both quadratics and collecting powers of $\theta$,
+\dm{\|y-X\theta\|^2+(\theta-\mu_0)^\top\Sigma_0^{-1}(\theta-\mu_0)=\theta^\top\!\underbrace{(X^\top X+\Sigma_0^{-1})}_{\Sigma_N^{-1}}\!\theta-2\theta^\top\!\underbrace{(X^\top y+\Sigma_0^{-1}\mu_0)}_{\Sigma_N^{-1}\mu_N}\!+y^\top y+\mu_0^\top\Sigma_0^{-1}\mu_0}
+Matching against $(\theta-\mu_N)^\top\Sigma_N^{-1}(\theta-\mu_N)+c=\theta^\top\Sigma_N^{-1}\theta-2\theta^\top\Sigma_N^{-1}\mu_N+\mu_N^\top\Sigma_N^{-1}\mu_N+c$ identifies $\Sigma_N=(X^\top X+\Sigma_0^{-1})^{-1}$, $\mu_N=\Sigma_N(X^\top y+\Sigma_0^{-1}\mu_0)$, and the $\theta$-free constant $c=y^\top y+\mu_0^\top\Sigma_0^{-1}\mu_0-\mu_N^\top\Sigma_N^{-1}\mu_N$; the joint then factors as $N(\mu_N,\sigma^2\Sigma_N)\times\text{Inv-Gamma}(\alpha_N,\beta_N)$ (the $c$ and remaining $\sigma^2$-powers form the Inv-Gamma), with
 \ans{\begin{aligned}\Sigma_N&=(X^\top X+\Sigma_0^{-1})^{-1},\quad \alpha_N=\alpha_0+\tfrac n2\\\mu_N&=\Sigma_N(X^\top y+\Sigma_0^{-1}\mu_0)\\\beta_N&=\beta_0+\tfrac12\big(y^\top y+\mu_0^\top\Sigma_0^{-1}\mu_0-\mu_N^\top\Sigma_N^{-1}\mu_N\big)\end{aligned}}
 
 \q{W03}{Q2(a)}{Sigmoid derivative $\sigma'=\sigma(1-\sigma)$}
@@ -396,7 +396,9 @@ A GP is a distribution over real-valued functions (finite marginals Gaussian on 
 Any finite GP marginal is Gaussian: $\mathbf f=[f(x_1),\dots,f(x_n)]^\top\sim\mathcal N(\mathbf 0,K)$, $K_{ij}=k(x_i,x_j)$.
 
 \q{W07}{Q1(c)}{GP-class.\ likelihood $\prod_i\sigma(y_i f_i)$; non-Gaussian posterior}
-$p(\mathbf y\mid\mathbf f)=\prod_i\sigma(f_i)^{\mathbb 1\{y_i=+1\}}(1-\sigma(f_i))^{\mathbb 1\{y_i=-1\}}$; case $y_i{=}{+}1$: $\sigma(f_i)$; case $y_i{=}{-}1$: $1-\sigma(f_i)=\sigma(-f_i)$ (since $1-\sigma(z)=\sigma(-z)$); both unify to $p(\mathbf y\mid\mathbf f)=\prod_i\sigma(y_i f_i)$; so the posterior $\propto$ (Gaussian prior)$\times$(sigmoid product): not Gaussian/conjugate (unlike GP regression, Gaussian likelihood).
+$p(y_i\mid f_i)=\sigma(f_i)$ if $y_i{=}+1$, $\;1-\sigma(f_i)$ if $y_i{=}-1$. Use $1-\sigma(z)=\sigma(-z)$ to unify:
+\dm{p(\mathbf y\mid\mathbf f)=\prod_i\sigma(y_i f_i)}
+Posterior $\propto$ (Gaussian prior)$\times$(sigmoid product): not Gaussian, non-conjugate (unlike GP regression with Gaussian likelihood).
 
 \q{W07}{Q1(d)}{GP classification posterior (proportional) and MAP objective $\Psi(\mathbf f)$}
 $p(\mathbf f\mid\mathbf y)\propto\exp(-\tfrac12\mathbf f^\top K^{-1}\mathbf f)\prod_i\sigma(y_i f_i)$; MAP: $\hat{\mathbf f}=\arg\min_{\mathbf f}\Psi$, $\Psi(\mathbf f)=\tfrac12\mathbf f^\top K^{-1}\mathbf f-\sum_i\log\sigma(y_i f_i)$; $\Psi$ is convex ($K^{-1}\succeq0$ and $-\log\sigma$ convex), so $\hat{\mathbf f}$ is unique; solve by Newton/IRLS $\hat{\mathbf f}\leftarrow(K^{-1}+W)^{-1}\big(W\mathbf f+\nabla_{\mathbf f}\log p(\mathbf y\mid\mathbf f)\big)$ with $W$ from (e)(ii).

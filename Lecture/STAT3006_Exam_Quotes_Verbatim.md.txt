@@ -1,0 +1,200 @@
+STAT3006 教授关于期末考试的全部原话
+来源：5⽉27⽇、5⽉28⽇、5⽉29⽇ 共三次讲座 transcript。
+英⽂为讲座录⾳转录原⽂（未做任何编辑，包括⼝语停顿、语法不完整、转录错误）；中⽂为
+对照翻译。
+教授为 Fred Roosta-Khorasani（讲座中标识为 SPEAKER 0）。
+5⽉27⽇ · 课程预告
+EN（原⽂）：
+"…hopefully by tomorrow towards the end, I will also talk about, uh, the exam again,
+you know, where to cover, what to expect, and which areas of the course to focus on and
+so on and so forth."
+中⽂：
+"……希望明天临近结束的时候，我会再讲⼀下考试，你知道，要复习哪些内容、应该期待什
+么、课程哪些部分要重点关注，等等。"
+5⽉28⽇ · 课程预告
+EN：
+"Hopefully, we only need a little bit of time tomorrow, wrap that up and then tell you
+about the exam and all the cool stuff about that."
+中⽂：
+"明天希望只⽤⼀点点时间就把这部分讲完，然后跟你们说说考试以及所有相关的内容。"
+5⽉29⽇ · 考试说明完整版
+1. 考试范围：只考前 6 章
+EN：
+"let me talk a little bit about exam. So, um The How many chapters do we have? 8? Yeah,
+so let me first say, um, so what's the chapter 7? OK, so the last two chapters, don't worry
+about them, OK? So chapters 7 and 8, no question about those. The 1st 6 chapters per
+game. All right, so you gotta focus on those. What I said about GMM or PCA or ICA is for
+your own benefit. Yeah, so you're saying that um the last 2 chapters"
+学⽣（SPEAKER 1）： "won't be marked on the exam." / "不会出现在考试上。"
+EN（教授继续）：
+"The last 2 chapters will not be, there won't be a question on the exam on the last 2
+chapters. You can safely ignore the last 2 chapters uh material, including the
+worksheets. OK. That's #1."
+中⽂：
+"我来讲⼀讲考试。嗯，我们⼀共有⼏章？8 章？是的，那我先说⼀件事：嗯，第 7 章是什么
+来着？好，最后两章不⽤担⼼，OK？所以第 7 章和第 8 章不会考。前 6 章是公平范围（fair
+game）。所以你们要专注在前 6 章。我讲的 GMM、PCA 或 ICA 是为了你们⾃⼰受益（不是
+为考试）。"
+（学⽣确认："最后两章不会考。"）
+"最后两章不会考，考试上不会有关于最后两章的题。最后两章的内容你们可以放⼼忽略，包
+括 worksheets 也⼀样。OK，这是第⼀点。"
+2. 30 分原题来⾃ assignment 和 worksheet（核⼼承诺）
+EN：
+"#2, in terms of what to expect on the final. So, I said it at the beginning of the course
+that I will not release assignment solution and worksheets because I intend to put a
+tonne of it in the final and I stood by my, by my promise. I understand that might have
+been difficult for some of you. You had to sort of attend the tutorial you did. Want to or
+somehow chase the solution afterwards, but believe me, if they've done your work, then
+I have good news for you, which is a massive chunk of the final will be verbatim from
+assignments and worksheets, and by massive, I mean, let me tell you, so it's 55 marks at
+the end of the day, right, the total marks, 30% of it is verbatim from assignments and
+worksheets."
+中⽂：
+"第⼆点，关于期末要准备什么。我在课程⼀开始就说过，我不会发布 assignment 的解答和
+worksheets，因为我打算把⾥⾯的内容⼤量塞进期末，我说到做到。我理解这对你们中的⼀
+些⼈可能⽐较吃⼒——你们必须去参加 tutorial（即使不想去），或者事后⾃⼰去追解答。但
+相信我，如果你已经做完了你的功课，那我有好消息给你：期末的⼀⼤块内容会是
+assignment 和 worksheet 的原话照搬（verbatim）。所谓"⼀⼤块"，让我说清楚：期末满
+分 55 分，其中 30%（30 分）是 assignment 和 worksheet 的原题（verbatim）。"
+3. 过课门槛 / 没有 hurdle
+EN：
+"OK, which means that if you have Done, say. I don't know, out of the 45% of the
+assignments, say you have not done anything, you have missed an assignment, and so
+on, you have done, let's say, 25%. Or 30%. You just need 20% to pass the course. There is
+no hurdle, so you can just do that, right? So, don't fail the course, I said that in my other
+course as well, do not fail the course cause then you will disappoint. There's absolutely
+no reason to fail the course. There's, I've given you everything you can possibly hope.
+There is no hurdle. You already have chat GPT for the assignments. A lot of you
+probably have done that, which is fine, but the final exam, 30%, 30 out of the 55, is
+verbatim from the assignments and worksheets."
+中⽂：
+"这意味着：假设在占总评 45% 的 assignment 部分⾥，你什么都没做、漏了某个
+assignment 等等，你只拿了，⽐如说 25% 或者 30%。你只需要再拿 20% 就能 pass 这门
+课。没有 hurdle（最低分要求），所以你完全做得到，对吧？所以不要挂这门课——我在我
+另⼀门课也讲过这个——不要挂，否则你会让⼈失望。没有任何理由挂掉这门课。我已经把
+你能希望的⼀切都给你们了。没有 hurdle。你们写 assignment 的时候已经有 ChatGPT 可
+以⽤，很多⼈可能也确实在⽤，这没问题。但期末，30%，55 分⾥的 30 分，是
+assignment 和 worksheet 的原题。"
+4. 备考策略：找答案 + 抄到 cheat sheet 上
+EN：
+"So if you're missing a question, if you are missing a solution, if you don't know how
+things are done, chase and find the solution either from your friends or ask on the. On
+the discussion board and find out what because you need them, and if there is a
+question where you couldn't wrap your head around it, write it on the cheat sheets, so
+you have a two-sided handwritten or typed cheat sheets to bring to your exam, do that,
+and my suggestion to you is that to get the uh those questions out of the way and then
+focus, focus on the, on the other ones."
+中⽂：
+"所以如果你缺某道题、缺某个解答、不知道怎么做，去追、去找答案——找朋友要，或者在
+discussion board 上问，把它弄清楚，因为你需要它们。如果有⼀道题你怎么都想不通，把
+它写到 cheat sheet 上——你可以带⼀份两⾯⼿写或打印的 cheat sheet 进考场，这件事去
+做。我给你们的建议是：先把这些（原题）⼲掉，然后专注在其他题上。"
+5. 另外 25 分的两道新题
+EN：
+"Now, on the other ones. There is one question that is high level understanding. OK.
+That question you almost everybody should be able to answer. It's you don't, you
+haven't seen it before, but it's a high level understanding of some of the concepts we
+studied here. There is one question that Separate sixes from sevens. OK, that question
+will separate 6s from 7s, but in all honesty, I think a clear 6 should be guaranteed for
+90% of you. 5 per 100%. Like almost everybody I want to see above 5, 90, 80% around 6,
+maybe 10%, 7, and I know I'm gonna get a flak at the end of it because once they have
+these examiner meetings, they're gonna look at my charts and everybody's gonna hate
+me, but that's fine, OK, so take advantage of this."
+中⽂：
+"现在说其他题。有⼀道是⾼层次理解题（high-level understanding）。这道题⼏乎⼈⼈都
+应该能答出来。你没⻅过它，但它考的是我们这⾥学过的⼀些概念的⾼层次理解。还有⼀道
+题，专门⽤来区分 6 分和 7 分。说实话，我觉得对 90% 的同学来说，⼀个稳稳的 6 分应该是
+有保障的。5 分以上 100%——基本上每个⼈我都想看到他们拿到 5 分以上，90% 拿到 6 分
+左右，可能 10% 拿到 7 分。我知道最后我会因此挨批，因为开 examiner meeting 的时候他
+们会看我的分数图表，所有⼈都会讨厌我——但没关系。OK，所以好好利⽤这个（机会）。"
+6. Q&A：那道难题有多难？
+学⽣（隐含问题）： 那道难题有多难？
+EN：
+"Anyhow, any questions about this stuff? Yeah. So how difficult will be this one
+question? You're gonna have to find that out. I'm not gonna talk at all about where it is
+from, what it is about, you're just gonna have to see it when the exam and try to work it
+out. There should be some level of difficulty in the exam, right? So and that's that, yeah,
+yeah."
+中⽂：
+"总之，关于这些事还有什么问题吗？嗯。那道题有多难？你得⾃⼰去发现。我完全不会谈它
+来⾃哪⾥、是关于什么的，你只能等考试时看到再去想办法做出来。考试总得有⼀定难度，
+对吧？就这样，是的。"
+7. Q&A：要不要重点复习某些内容？
+EN：
+"Um, OK, I'm not gonna answer that, but I will tell you that read all six chapters equally
+well. Because who knows? I don't know. I'm not gonna answer that, no comment. I need
+to, at least you guys need to have some kind of a surprise on it, right? I mean, so, any
+other thing, any other questions, yeah."
+中⽂：
+"嗯，OK，我不会回答这个问题，但我可以告诉你：前 6 章要平均地读好。因为谁知道呢？
+我不知道。我不会回答这个，⽆可奉告（no comment）。⾄少你们得在考试上有点意外
+（surprise）的感觉，对吧？还有别的问题吗？"
+EN：
+"No, no, you mean programming stuff like that. Again, no comment on that. If there was
+a question on the worksheets or assignments. That's not programming, it's a fair game.
+No programming question, but any other question on the assignment worksheets, as
+long as it's not related to the last two chapters, it's fair gig. Yeah. You guys didn't ask any
+question about the content, but now the question, yeah."
+中⽂：
+"不不，你是说编程之类的内容。同样，⽆可奉告。如果 worksheet 或 assignment 上有题，
+只要不是编程题，就是公平范围（fair game）。不会出编程题，但 assignment / worksheet
+上任何其他题，只要不涉及最后两章，就是 fair game（fair gig 是转录错误，他实际说的是
+fair game）。是的。你们之前没问课程内容的问题，但现在问了，是的。"
+9. Q&A：往年试题（past paper）有⽤吗？
+学⽣（SPEAKER 1）：
+"I think this is relating to the exam papers, but, uh, I found on the, on, on the UQ library
+website there's only just semester two of last year, so"
+"我想这跟试卷有关，呃，我在 UQ 图书馆⽹站上找到的就只有去年第⼆学期的，所以……"
+EN（教授回答）：
+"be it. Yeah, so that, this course has changed a lot since last year. OK, so first of all, last
+year was the only first time they had exams. Prior to that, apparently there was final
+projects and things like that. So last year because of AI they mandated everybody to
+have final exams, so that's the first year this course had an exam. It was a different
+instructor, different content, and so on. This year, completely different. Don't rely on
+that exam, that exam will tell you nothing. What tells you a whole lot is the content we
+covered here, your worksheets, your, um, your assignments. Look at those, learn those,
+get those questions out of the way, and then pay attention to the, to the other ones that
+kind of boost your mark from a 5 to a 6 or a 7."
+中⽂：
+"就这样吧。是的，这门课⾃去年以来已经有了很⼤变化。OK，⾸先，去年是他们第⼀次有
+期末考试。在那之前显然是 final project 之类的形式。所以去年因为 AI 的原因，他们要求所
+有课都必须有期末考试——那是这门课第⼀次有考试。当时是不同的 instructor、不同的内
+容等等。今年完全不⼀样。不要依赖那份试卷，那份试卷不会告诉你任何东⻄。真正能告诉
+你很多的，是我们在这⾥讲过的内容、你们的 worksheets、你们的 assignments。看这些、
+学这些、把这些题⼲掉，然后把注意⼒放在那些能把你的分数从 5 提到 6 或 7 的题上。"
+EN：
+"Alright. OK guys, thanks for uh sort of coming along in this course. I know it was the
+first time me trying to put this course together, so it was some bumps. Things were
+developing as we go along. Um, I really covered what I wanted to cover minus that one
+topic of neural net which I wasn't gonna even hoping to be able to cover in depth, but
+it's good because you've got another course that you. You can learn more about it if you
+wish. Otherwise, thanks for coming along. Hope you learned something at the end of
+this. At the very least, the way to think about problems, not necessarily techniques, but
+mainly the way to think about problems, what machine learning is, what we are headed
+towards, and sort of these sort of higher level understandings is more important than,
+than individual techniques. Other than that, wish you all the best. Stay in touch and,
+you know, reach out if you want to talk about anything beyond this, about the future
+work or about potential research or summer, whatever. OK, I'll be happy to hear from
+you guys. Best of luck and see you um hopefully in another course maybe."
+中⽂：
+"好。OK 各位，感谢你们这⼀学期⼀路跟过来。我知道这是我第⼀次把这门课组织起来，所
+以中间有些坎坷，内容也在不断调整。嗯，我基本上覆盖了我想覆盖的全部内容，除了
+neural net 这⼀个主题——那个我本来也没指望能讲得很深，但还好，你们还有另⼀门课可
+以选，如果想深⼊了解的话。除此之外，感谢⼀路同⾏，希望你们最终学到了⼀些东⻄。⾄
+少是思考问题的⽅式——不⼀定是具体的技术，主要是思考问题的⽅式：机器学习是什么、
+我们要往哪⾥⾛，以及这些更⾼层次的理解，⽐单个技术更重要。除此之外，祝你们⼀切顺
+利。保持联系，如果你想聊聊未来的⼯作、潜在的研究、暑期项⽬等任何课程以外的事情，
+欢迎联系我。OK，很⾼兴能听到你们的消息。祝好运，希望以后能在别的课上再⻅。"
+关键事实速查表
+项⽬ 教授原话依据
+考试范围 前 6 章；第 7、8 章不考（包括 worksheets）
+满分 55 marks
+原题分数 30 / 55（≈ 卷⾯ 54.5%，= 课程总评 30%）
+原题来源 Assignments + Worksheets（verbatim）
+另外 25 分 1 道 high-level understanding + 1 道 separates 6s from 7s
+编程题 不会有
+Pass 门槛 20%（⽆ hurdle）
+项⽬ 教授原话依据
+可带材料 两⾯ A4 cheat sheet（⼿写或打印）
+期望分布 5+: ~100%；6+: ~90%；6 左右: ~80%；7: ~10%
+Past paper 只有去年 Sem 2，不要依赖（不同 instructor、不同内容）

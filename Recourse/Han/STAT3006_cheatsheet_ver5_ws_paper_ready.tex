@@ -1,0 +1,209 @@
+% !TEX program = xelatex
+\documentclass[a4paper]{article}
+\usepackage[margin=0.28cm,landscape]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage{fontspec}
+\newfontfamily\cjk{Noto Sans CJK SC}
+\DeclareMathSizes{6.75}{6.75}{5.5}{4.8}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.25pt}
+\setlength{\columnsep}{3.2pt}
+\setlength{\columnseprule}{0.25pt}
+\def\columnseprulecolor{\color{black!30}}
+\pagestyle{empty}
+\setlength{\fboxsep}{0.9pt}
+
+\newcommand{\T}{^{\!\top}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\Nn}{\mathcal{N}}
+\newcommand{\sgn}{\mathrm{sign}}
+% section header
+\newcommand{\sect}[2][black!82]{\par\vspace{0.5pt}{\colorbox{#1}{\makebox[\dimexpr\linewidth-2\fboxsep][l]{\color{white}\bfseries\footnotesize #2}}}\par\vspace{0.2pt}}
+% inline blue subhead with hanging indent
+\newcommand{\sub}[1]{\par\vspace{0.7pt}\hangindent=6pt\hangafter=1\textbf{\textcolor{blue!62!black}{#1}}}
+\newcommand{\li}{\par\hangindent=7pt\hangafter=1{\color{black!60}\textbullet}\,}
+% orange question tag
+\newcommand{\qt}[1]{{\color{orange!80!black}\textbf{[#1]}}}
+% gray Chinese gloss
+\newcommand{\cn}[1]{{\color{black!55}\scriptsize\cjk #1}}
+% red pitfall
+\newcommand{\pit}[1]{{\color{red!70!black}\textbf{!}~#1}}
+% result anchor (green)
+\newcommand{\res}[1]{{\color{green!38!black}#1}}
+\newcommand{\ask}[1]{{\color{black!48}\scriptsize\textit{Q: #1}}}
+
+\begin{document}
+\fontsize{6.75pt}{7.45pt}\selectfont
+\begin{multicols*}{4}
+
+
+
+
+\sect[blue!58!black]{A1.1 High-dim distance [A1Q1]}
+\sub{Setup:} $z_j=|x_j-y_j|^p$ IID, $\E z_j=\mu_z$, $\Var(z_j)=\sigma_z^2$; $S_d=\sum_{j=1}^d z_j$, $D_d=S_d^{1/p}=\|x-y\|_p$.
+\sub{(a) Std$(D_d)$ via CLT + Delta:} For the sum, $\E S_d=d\mu_z$, $\Var(S_d)=d\sigma_z^2$, so $S_d\approx\Nn(d\mu_z,d\sigma_z^2)$. \pit{CLT is on $S_d$, not directly on $D_d$.} With $g(s)=s^{1/p}$, $g'(s)=\tfrac1p s^{1/p-1}$. Delta method gives
+$\Var(D_d)\approx [g'(d\mu_z)]^2\Var(S_d)=\tfrac1{p^2}(d\mu_z)^{2/p-2}d\sigma_z^2=\tfrac{\sigma_z^2}{p^2}\mu_z^{2/p-2}d^{2/p-1}$,
+so $\boxed{\mathrm{std}(D_d)\approx\tfrac{\sigma_z}{p}\mu_z^{1/p-1}d^{1/p-1/2}}$.
+\sub{(b) Leading relative spread:} LLN: $S_d/d\to\mu_z$, hence $\E D_d\approx(d\mu_z)^{1/p}=\mu_z^{1/p}d^{1/p}$. Therefore
+$\frac{\mathrm{std}(D_d)}{\E D_d}\approx\frac{\sigma_z}{p\mu_z}d^{-1/2}$. Leading order is $d^{-1/2}$ for every $p$: all relative distances concentrate as $d\uparrow$; $p$ only changes the constant $1/p$.
+\sub{(c) Why $\ell_1$ beats $\ell_2$ for $k$-NN:} From (a), absolute spread $\mathrm{std}(D_d)\propto d^{1/p-1/2}$. For $p=1$: spread $\propto\sqrt d$ (absolute near--far gaps grow). For $p=2$: spread $\propto d^0$ while typical distance $\E D_d\propto\sqrt d$ (gaps stay bounded while the scale grows). Thus $\ell_1$ keeps points more distinguishable for ranking neighbours. \pit{Do not say $\ell_1$ avoids concentration: $\mathrm{std}/\E\to0$ for both; its advantage is larger absolute spread and a larger relative constant.}
+
+\sect[blue!58!black]{A1.2 $k$-NN: Q2(d,e) [A1Q2]}
+\sub{(e) Perf vs $k$:} small $k$ overfits label noise (1 vote); large $k$ underfits (averages across true boundary) — U-shape; variance $\propto1/k$, bias $\uparrow$ with neighbourhood radius. \sub{Compute:} predict cost $=O(np)$ distances, $\sim$independent of $k$ (top-$k$ select cheap). \sub{Storage:} entire train set kept $\forall k$. \sub{(d) CV vs TestErr:} CV curve tracks TestErr in shape \& shares minimiser region $\Rightarrow$ valid for picking $k$; but (i) mildly \emph{pessimistic} — each fold trains on $\tfrac45n$ pts (worst at small $k$); (ii) \emph{noisier} — $n{=}500$ vs $m{=}10{,}000$ test pts.
+
+\sect[blue!58!black]{A1.3 Trees: approx + stability [A1Q3]}
+\sub{(a-i) diagonal $x_2{=}x_1$:} true boundary cuts $[0,1]^2$ into two triangles; any depth-1 split ($x_1{\le}t$ or $x_2{\le}t$) makes two \emph{rectangles} — a rectangle cannot match a triangle. Compute (split $x_1{\le}t$, labels 0/1): misclassified area $=\tfrac{t^2}2+\tfrac{(1-t)^2}2$ (two right triangles, legs $t$, $1{-}t$); $\min_t$ at $t{=}\tfrac12$ $\Rightarrow$ error $\tfrac14>0$: no axis split fits the diagonal. \pit{error $=$ SYMMETRIC-DIFFERENCE area under Unif$[0,1]^2$.}
+\sub{(a-ii) depth bound:} depth $d\Rightarrow\le2^d$ leaf rectangles; to cover the diagonal each row of width $2^{-d}$ contributes a triangular sliver of area $\sim(2^{-d})^2$, and there are $\sim2^d$ of them $\Rightarrow$ error $\asymp2^d{\cdot}2^{-2d}=2^{-d}$. Need $2^{-d}\le\varepsilon\Rightarrow\boxed{d\ge\log_2(1/\varepsilon)}=C\log(1/\varepsilon)$, $C{=}1/\ln2$.
+\sub{(b) instability:} CART is greedy top-down: each node searches \emph{all} $(j,t)$ for max impurity drop; competing splits are often near-tied, so moving 1 pt near a boundary flips the argmax. A flipped root changes \emph{which points reach each child}, so every descendant split re-optimises on different data $\Rightarrow$ \emph{cascade}: structure + predictions change drastically. \sub{$k$-NN stable:} no training; moved pt affects only queries where it's among the $k$ nearest, 1 vote of $k$; no cascade.
+\sub{(c) consistency:} fixed depth $\Rightarrow$ NOT consistent: $\le2^d$ axis-aligned regions $\Rightarrow$ approximation error to complex boundary (diagonal) bounded away from 0 even as $n\to\infty$; estimation error $\to0$ but bias floor remains $\Rightarrow$ risk $\not\to$ Bayes.
+
+\sect[blue!58!black]{A1.4 Cost-complexity pruning [A1Q4]}
+$L_\alpha(T)=R_n(T)+\alpha|T|$.
+\sub{(a)} grown till 1 obs/leaf: leaf prediction $=$ majority of leaf $=$ that single label $\Rightarrow\hat f_T(x_i){=}y_i\;\forall i$ (distinct $x_i$) $\Rightarrow$ each $\mathbf1\{\hat f_T(x_i){\ne}y_i\}{=}0$ $\Rightarrow R_n(T)=\frac1n\sum_i0=0$. \sub{(b)} \ask{why $R_n{=}0\not\Rightarrow$ small test err?} tree memorised labels \emph{incl.\ noise}; regions carved around noisy points are wrong on fresh draws; train error says nothing about generalisation — high-variance overfit: $R_n{=}0\not\Rightarrow$ low test.
+\sub{(c) $\alpha\to\infty$:} $|T|\ge2$: $L_\alpha\ge2\alpha$; single leaf: $L_\alpha\le1+\alpha<2\alpha$ when $\alpha>1$ $\Rightarrow$ single leaf wins. \pit{must use $0\le R_n\le1$ + threshold $\alpha>1$.}
+\sub{(d)} \ask{why $\alpha\uparrow$ trades var for bias?} $\alpha\uparrow$ raises the per-leaf price $\Rightarrow$ optimum keeps fewer leaves $\Rightarrow$ coarser partition: less able to fit signal (bias$\uparrow$) but less sensitive to the particular training sample (var$\downarrow$) $=$ the bias--variance trade via complexity.
+
+\sect[blue!58!black]{A1.5 BLR limits ($\sigma^2$ known) [A1Q5]}
+Prior $\theta\sim\Nn(0,\tau^2I_p)$: $\boxed{\Sigma_N^{-1}=\tfrac1{\sigma^2}X\T X+\tfrac1{\tau^2}I_p}$, $\boxed{\mu_N=\Sigma_N\tfrac1{\sigma^2}X\T y}$.
+\sub{$\tau^2\to\infty$:} $\tfrac1{\tau^2}I\to0\Rightarrow\Sigma_N\to\sigma^2(X\T X)^{-1}$, $\mu_N\to(X\T X)^{-1}X\T y=$ \textbf{OLS} (flat prior, data decides).
+\sub{$\tau^2\to0$:} $\tfrac1{\tau^2}I$ dominates: $\Sigma_N\approx\tau^2I\to0$, $\mu_N\approx\tau^2\tfrac1{\sigma^2}X\T y\to0$: posterior collapses at prior mean 0 regardless of data.
+
+\sect[blue!58!black]{A1.6 Perfect separation [A1Q6]}
+\sub{(a) no MLE:} $\exists\theta^*$ separating; set $\theta{=}c\theta^*$, $c\to\infty$: $\sigma(c\theta^{*\top}x_i)\to1$ ($y{=}1$) / $\to0$ ($y{=}0$) $\Rightarrow\ell(c\theta^*)\uparrow0=\sup$ strictly in $c$; every finite $\theta$ has all $\sigma(\cdot)\in(0,1)\Rightarrow\ell(\theta)<0$ $\Rightarrow$ sup never attained $\Rightarrow$ MLE diverges, $\|\hat\theta\|\to\infty$.
+\sub{(b) ridge:} $\ell(\theta)-\lambda\|\theta\|^2\to-\infty$ as $\|\theta\|\to\infty$ $\Rightarrow$ finite unique max exists. Effect: shrunk estimates, probs away from $\{0,1\}$, slightly lower lik., better generalisation.
+
+\sect[green!32!black]{A2.1 MVN properties [A2Q1]}
+\sub{cov$=$0$\Rightarrow$indep (Gaussian):} $\Sigma$ diagonal $\Rightarrow\Sigma^{-1}$ diag, $|\Sigma|{=}\sigma_1^2\sigma_2^2$; exponent splits: $-\frac{(x_1-\mu_1)^2}{2\sigma_1^2}-\frac{(x_2-\mu_2)^2}{2\sigma_2^2}$ $\Rightarrow f(x_1,x_2)=\tfrac1{2\pi\sigma_1\sigma_2}e^{(\cdot)}=f(x_1)f(x_2)$ $\Rightarrow$ independent. \pit{assume $\sigma_i^2>0$ (else a.s.\ constant $\Rightarrow$ trivially indep).}
+\sub{counterexample:} $X\sim$Unif$\{-1,0,1\}$, $Y{=}X^2$: $\Cov=\E X^3=0$ but $P(Y{=}0|X{=}0){=}1\ne\tfrac13$ — dependent.
+\sub{why Gaussian special:} $\varphi(t)=\exp(it\T\mu-\tfrac12t\T\Sigma t)$ factorises iff off-diag of $\Sigma$ zero; factorised char.fn $\Leftrightarrow$ independence; non-Gaussian keeps nonlinear dependence at zero cov.
+\sub{2nd moment:} $(x\T v)^2=v\T(xx\T)v\Rightarrow\E=v\T\E[xx\T]v=v\T\Sigma v$ (zero mean suffices, Gaussianity not needed).
+\sub{rotation:} $y{=}Qx$ Gaussian (linear map); $\E y{=}0$; $\Cov=QI Q\T=I\Rightarrow y\overset{d}{=}x$. Isotropy: density depends on $\|x\|_2$ only; $u\T x\sim\Nn(0,1)$ $\forall$ unit $u$ $\Rightarrow$ no preferred direction.
+
+\sect[green!32!black]{A2.2 Overparam + implicit reg [A2Q2]}
+$p{>}n$, rows of $X$ indep $\Rightarrow$ rank $n$.
+\sub{(a)} rank--nullity: $\dim\mathrm{Null}(X)=p-n>0$; $\theta^\star{+}v$ interpolates $\forall v\in\mathrm{Null}$ $\Rightarrow\infty$ many.
+\sub{(b) min-norm} $\boxed{\theta^\dagger=X\T(XX\T)^{-1}y}$: unique interpolator in $\mathrm{Range}(X\T)$; $\|\theta^\dagger\|\le\|\theta_0\|$. \ask{why does $\theta^\dagger$ generalise?} Two views: (i) capacity — Rademacher of $\{\|\theta\|{\le}B\}$ is $O(BR/\sqrt n)$, so smallest $B$ $=$ lowest-complexity class still fitting the data; (ii) stability — $|\theta\T\delta|\le\|\theta\|\|\delta\|$, so min norm $=$ least sensitive to input perturbations $\delta$. Min-norm fits signal without amplifying noise directions.
+\sub{(c) GD$\to\theta^\dagger$:} $\theta_{t+1}=\theta_t-\eta X\T(X\theta_t-y)$; each step adds $X\T u_t\in\mathrm{Range}(X\T)$; init $\theta_0{=}0\in\mathrm{Range}$ $\Rightarrow$ induction: $\theta_t\in\mathrm{Range}(X\T)\,\forall t$. Convex quadratic + interpolator exists $\Rightarrow$ converge to global min ($X\theta_\infty{=}y$). Uniqueness: $\R^p=\mathrm{Range}(X\T)\oplus\mathrm{Null}(X)$ (orthogonal); any other interpolator $=\theta^\dagger{+}v$, $0{\ne}v\in$Null, leaves Range $\Rightarrow$ interpolators$\,\cap\,$Range$(X\T)=\{\theta^\dagger\}$ $\Rightarrow\theta_t\to\theta^\dagger$. \pit{needs init $0$ (or in row space).}
+\sub{implicit:} loss has \emph{no} regulariser, yet GD from $0$ still selects min-norm out of $\infty$ interpolators $\Rightarrow$ the bias is encoded in optimiser+init, not the objective — hence ``implicit''.
+
+\sect[green!32!black]{A2.3 Margin, SVM, double descent [A2Q3]}
+$\gamma(\theta)=\min_i y_ix_i\T\theta$.
+\sub{MM$\Leftrightarrow$SVM:} both maximise scale-invariant $f(\theta)=\gamma(\theta)/\|\theta\|_2$. MM$\to$SVM: $\hat\theta{=}\theta^\star/\gamma^\star$: $y_ix_i\T\hat\theta\ge\gamma^\star/\gamma^\star{=}1$ feasible, $\|\hat\theta\|{=}1/\gamma^\star$. SVM$\to$MM: at optimum $\gamma(\hat\theta){=}1$ (if $>1$, $\hat\theta/\gamma(\hat\theta)$ stays feasible w/ smaller norm — contradiction), so $\|\hat\theta\|{=}1/\gamma^\star$. If unit $w$ had larger margin, $w'{=}w/\gamma(w)$ is SVM-feasible with $\|w'\|{=}\tfrac1{\gamma(w)}<\|\hat\theta\|$ — contradicts SVM optimality.
+\sub{low complexity:} norm controls capacity $O(BR/\sqrt n)$; margin bound $\tilde O\!\big(\tfrac{R^2}{\gamma^2n}\big)$; geometric: furthest from all points, fixed by SVs only (Occam).
+\sub{robustness (C--S):} $(\tilde x_i+z)\T\theta=y_ix_i\T\theta+z\T\theta\ge\gamma(\theta)-\varepsilon\|\theta\|_2$; still correct iff $\varepsilon<\gamma(\theta)/\|\theta\|_2$ = geometric margin = exactly what SVM maximises.
+\sub{implicit bias:} GD on logistic, separable: $\theta_t/\|\theta_t\|\to\theta_{\mathrm{MM}}$, $\|\theta_t\|\to\infty$ (log rate); algorithmic, no regulariser.
+\sub{(c) DD mechanism:} below sep.\ threshold $p_\star$ ($\approx n/2$ in general position; $\ne p{=}n$!): not separable, GD $\to$ finite minimiser; $p\to p_\star$: design ill-conditioned, variance$\uparrow$ $\to$ climb. At $p_\star$: just-interpolating, margin tiny, estimator unstable $\Rightarrow$ test-loss \emph{spike}. Above $p_\star$: $\infty$ many interpolators; implicit bias selects $\theta_{\mathrm{MM}}$ $=$ max margin $=$ lowest norm-complexity \& most robust (by (a)); $p\uparrow$ frees MM direction, margins grow, probs sharpen $\Rightarrow$ \textbf{second descent} (in log-loss).
+\sub{why log-loss not 0--1:} log-loss strictly $\downarrow$ in margin $yx\T\theta$ $\Rightarrow$ diverging $\|\theta_t\|$ along MM direction sharpens probs $\to$ drives it down; 0--1 $=$ fn of $\sgn(x\T\theta)$, invariant to positive rescaling. \sub{Isotropic DD risk:} $p{<}n{-}1$: $\frac{\sigma^2p}{n-p-1}{+}\sigma^2$; $p{\approx}n$: diverges; $p{>}n{+}1$: $\frac{p-n}{p}\|\theta^*\|^2{+}\frac{\sigma^2n}{p-n-1}{+}\sigma^2$.
+
+\sect[violet!62!black]{A3.1 SVR [A3Q1]}
+$\min_\theta\frac1n\sum\max\{0,|r_i|{-}\varepsilon\}+\lambda\|\theta\|^2$, $r_i{=}y_i{-}\theta\T\phi(x_i)$.
+\sub{(a) $\varepsilon\to0$:} pointwise $\max\{0,|r|{-}\varepsilon\}\to\max\{0,|r|\}{=}|r|$ $\Rightarrow$ \textbf{KLAD} ($L_1$ + ridge). Dead zone collapses; every $r\ne0$ penalised; still linear $\Rightarrow$ robust; \#SV grows.
+\sub{(b) subgradient table} \ask{show only $|r_i|\ge\varepsilon$ contribute}: $r>\varepsilon$: $\{+1\}$; $r<-\varepsilon$: $\{-1\}$; $|r|<\varepsilon$: $\{0\}$ (constant $=$ global min, smooth pt); $r{=}\varepsilon$: $[0,1]$; $r{=}-\varepsilon$: $[-1,0]$ (max of active pieces). Chain: $\partial_\theta\ell=-\psi(r)\phi(x)$ $\Rightarrow$ only $|r_i|\ge\varepsilon$ can contribute; inside tube $=$ zero force, never SVs $\Rightarrow$ \textbf{sparsity}. \pit{at kinks $\partial\ell$ is a SET containing 0 — boundary pts may or may not contribute.}
+\sub{(c) influence $\psi(r)$:} KRR $\ell{=}r^2$: $\psi{=}2r$ unbounded $\Rightarrow$ 1 outlier dominates; KLAD $|r|$: $\psi{=}\sgn(r)$, $\psi(0){\in}[-1,1]$, bounded $\Rightarrow$ outvoted by majority; SVR: $\sgn(r)\mathbf1\{|r|{>}\varepsilon\}$ bounded + sparse. \textbf{Robust $\Leftrightarrow\psi$ bounded $\Leftrightarrow$ loss growth $\le$ linear.} sklearn: $C{=}\frac1{2n\lambda}$.
+
+\sect[violet!62!black]{A3.2 MOGP [A3Q2]}
+$\bm f(x)\in\R^m\sim GP(0,K(x,x'))$, $\tilde{\bm f}\in\R^{nm}$, blocks $K(x_i,x_j)$.
+\sub{(a) separable} $K{=}k(x,x')B$: entrywise: $[\tilde K]_{(i,p),(j,q)}=\Cov(f_p(x_i),f_q(x_j))=[K(x_i,x_j)]_{pq}=k(x_i,x_j)B_{pq}=[K_x]_{ij}B_{pq}=[K_x\!\otimes\!B]_{(i,p),(j,q)}$; equal entrywise $\Rightarrow\tilde K=K_x\otimes B$. Meaning: one shared $k$ (one lengthscale $\forall$ outputs); $B$ constant — output correlation cannot vary with $x$; input/output factorise. $B$: diag $=$ output scale; off-diag $=$ cross-cov, corr $=B_{pq}/\sqrt{B_{pp}B_{qq}}$; PSD $B\Rightarrow$ PSD $\tilde K$.
+\sub{(b) noise:} $\tilde y=\tilde f+\tilde\varepsilon$, $\tilde\varepsilon\sim\Nn(0,\sigma^2I_{nm})\perp\tilde f$: sum of indep Gaussians is Gaussian; $\Cov(\tilde f,\tilde\varepsilon){=}0\Rightarrow$ covariances add: $\tilde y\sim\Nn(0,\tilde K+\sigma^2I_{nm})$. $\sigma^2$ = ridge/jitter: $\uparrow$ smoother + robust (less leverage/pt), $\downarrow$ interpolates / chases noise; conditions $\tilde K{+}\sigma^2I$.
+\sub{(c) LMC:} $f_q=\sum_r w_{qr}u_r$, $u_r\perp GP(0,k_r)$ $\Rightarrow[K]_{pq}=\Cov(\sum_rw_{pr}u_r(x),\sum_sw_{qs}u_s(x'))=\sum_{r,s}w_{pr}w_{qs}\delta_{rs}k_r=\sum_rw_{pr}w_{qr}k_r$, i.e.\ $K=\sum_r k_rB_r$, $B_r=w_rw_r\T$ rank-1. $R{=}1\Rightarrow$ separable (rank-1 $B$: outputs perfectly correlated rescalings); rank-$\rho$ $B$ $=$ LMC sharing one $k$. $R{>}1$: full-rank $\sum B_r$ (partial corr) + different $k_r$ (multi-scale) — decouples ``how correlated'' from ``same shape''.
+\sub{(d) missing outputs:} joint Gaussian over all $(i,p)$ $\Rightarrow$ marginalise $=$ drop rows/cols, no imputation; cross-cov lets observed inform missing.
+$\bm f_{\mathrm m}|\bm f_{\mathrm o}\sim\Nn(\Sigma_{mo}\Sigma_{oo}^{-1}\bm f_{\mathrm o},\;\Sigma_{mm}-\Sigma_{mo}\Sigma_{oo}^{-1}\Sigma_{om})$; noisy obs: $\Sigma_{oo}{+}\sigma^2I$. $\Sigma_{mo}{=}0\Rightarrow$ back to prior.
+\sub{(e) borrowing strength:} via cross-block $\Sigma_{mo}$ (from off-diag $B$): mean shifts toward what correlated, well-observed outputs imply ($\Sigma_{mo}\Sigma_{oo}^{-1}f_o$); variance drops since $\Sigma_{mm}-\Sigma_{mo}\Sigma_{oo}^{-1}\Sigma_{om}\preceq\Sigma_{mm}$ (subtracted term PSD). Best when $|B_{pq}|$ large, target sparsely observed, noise non-trivial; $\Sigma_{mo}{=}0$ (indep GPs, diagonal $B$) $\Rightarrow$ nothing to borrow.
+
+\sect[red!58!black]{LIMITS — ``what happens as...''}
+$\varepsilon{\to}0$ (SVR): KLAD/$L_1$  $\varepsilon\uparrow$: SV$\downarrow$ sparsity$\uparrow$ bias$\uparrow$  $\tau^2{\to}\infty$: OLS  $\tau^2{\to}0$: $\theta{\to}0$  $\alpha{\to}\infty$ (prune): 1 leaf  $\alpha{\to}0$: full tree  $k{=}1$: overfit  $k{=}n$: global majority  $\lambda{\to}0$: MLE/interp (separation $\Rightarrow$ diverge)  $\lambda{\to}\infty$: $\theta{\to}0$  $B{\to}\infty$: Var$\to\rho\sigma^2$, bias fixed  $q{=}1$: max decorrelation, bias dominates  $q{=}p$: bagging  $\sigma^2{\to}0$ (GP): interpolate, ill-cond.\  $p{\to}\infty$: $\|x\|_p{\to}\max_i|x_i|$  $d{\to}\infty$: contrast $\to0$ as $\tfrac1{p\sqrt d}$  $C{\to}\infty$ (SVM): hard margin  $\nu{\to}\infty$ (Matérn): RBF.
+
+
+\sect[orange!52!black]{B1. WS1: norms, LLN, vectorisation}
+\sub{Q1(a) prove $\|x\|_2\le\|x\|_1$:} Square the two norms, since both are non-negative. $\|x\|_1^2=(\sum_i|x_i|)^2=\sum_i|x_i|^2+2\sum_{i<j}|x_i||x_j|\ge\sum_i|x_i|^2=\|x\|_2^2$. Taking square roots gives $\boxed{\|x\|_2\le\|x\|_1}$.
+\sub{Q1(b) prove $\|x\|_\infty=\lim_{p\to\infty}\|x\|_p$:} Let $M=\max_i|x_i|$; if $M=0$ trivial. Since one coordinate equals $M$, $\sum_i|x_i|^p\ge M^p$, so $\|x\|_p\ge M$. Since every $|x_i|\le M$, $\sum_i|x_i|^p\le dM^p$, so $\|x\|_p\le d^{1/p}M$. Thus $M\le\|x\|_p\le d^{1/p}M$ and $d^{1/p}\to1$, hence by squeeze $\|x\|_p\to M=\|x\|_\infty$.
+\sub{Q2(a) mean/variance of $\bar x_n$:} By linearity, $\E\bar x_n=\E(\frac1n\sum_i x_i)=\frac1n\sum_i\mu=\mu$. By independence, cross-covariances vanish, so $\Var(\bar x_n)=\frac1{n^2}\sum_i\Var(x_i)=\frac{n\sigma^2}{n^2}=\boxed{\sigma^2/n}$.
+\sub{Q2(b) WLLN via Chebyshev:} Apply Chebyshev to $\bar x_n$: $P(|\bar x_n-\mu|>\epsilon)\le\Var(\bar x_n)/\epsilon^2=\sigma^2/(n\epsilon^2)\to0$. Therefore $\bar x_n\xrightarrow{P}\mu$.
+\sub{Q2(c) in probability vs a.s.:} Convergence in probability says that for each fixed large $n$, the chance of being outside any $\epsilon$-neighbourhood tends to 0. Almost sure convergence says that with probability 1 the whole sample path eventually enters and stays in every neighbourhood of $\mu$. Thus a.s. convergence is stronger and implies convergence in probability, but not conversely.
+\sub{Q3(a) vectorised squared distances:} For each row $x_i$, expand $\|x_i-q\|_2^2=x_i\T x_i-2x_i\T q+q\T q$. Stacking all $i$ gives $\boxed{d^2=\mathrm{diag}(XX\T)-2Xq+(q\T q)\mathbf1_n}$. In implementation, compute $\mathrm{diag}(XX\T)$ as row-wise sums of $X\odot X$; do not form the full $n\times n$ Gram matrix.
+\sub{Q3(b) why vectorisation is faster:} A vectorised NumPy/BLAS call runs arithmetic in compiled code, uses SIMD instructions on many elements at once, accesses contiguous memory with good cache locality, and can be multithreaded/GPU-backed. A Python loop pays interpreter overhead for each element and often has poorer locality, so the same algebra is slower.
+
+\sect[orange!52!black]{B2. WS2: bias--variance + entropy}
+\sub{Q1(a) bias--variance decomposition:} Add and subtract $\E h$: $h-h^*=(h-\E h)+(\E h-h^*)$. Squaring and taking expectation gives
+$\E[(h-h^*)^2]=\E[(h-\E h)^2]+2(\E h-h^*)\E[h-\E h]+(\E h-h^*)^2$. The middle term is 0, so $\boxed{\E[(h-h^*)^2]=\Var(h)+(\E h-h^*)^2}$.
+\sub{Q1(b) conditional tree version:} Let $h=f^{(n)}(x_0)$, $h^*=f^*(x_0)$, and $R=R^{(n)}(x_0)$ be the random leaf. Apply Q1(a) to the conditional law of $h\mid R$: $\E[(h-h^*)^2\mid R]=\Var(h\mid R)+(\E[h\mid R]-h^*)^2$. Taking expectation over $R$ yields $\E[\Var(f^{(n)}(x_0)\mid R)]+\E[(\E[f^{(n)}(x_0)\mid R]-f^*(x_0))^2]$.
+\sub{Q2(a) entropy before/after split:} Parent entropy is $H(D)=-\sum_c p_c\log_2p_c$, $p_c=|D_c|/|D|$. For a binary split $D\to D_L,D_R$, the after-split impurity is the weighted average $\boxed{H(y\mid s)=\frac{|D_L|}{|D|}H(D_L)+\frac{|D_R|}{|D|}H(D_R)}$.
+\sub{Q2(b) information gain equivalence:} $IG(s)=H(y)-H(y\mid s)=H(\text{parent})-\sum_{child}\frac{|R_{child}|}{|R_{parent}|}H(child)$. At a fixed node, $H(\text{parent})$ is constant over candidate splits; therefore maximising information gain is exactly the same as minimising weighted post-split entropy.
+\sub{Q2(c) worked split $6P/4N\to(4P/1N)|(2P/3N)$:} Parent $H(.6,.4)=0.971$. Left child $H(.8,.2)=0.722$; right child $H(.4,.6)=0.971$. Since both children have size 5, $H(y\mid s)=0.5(0.722)+0.5(0.971)=0.846$, so $IG=0.971-0.846=\boxed{0.125\text{ bits}}$. The split is modestly useful: the left node becomes much purer, while the right node is as impure as the parent.
+\sub{CART answer sentence:} At each node, enumerate candidate thresholds $x_j\le t$, choose the split with maximal $IG$ (equivalently minimal weighted child entropy), then recurse on each child until a stopping rule such as purity, max depth, or minimum samples is met. This is greedy, not globally optimal.
+
+\sect[orange!52!black]{B3. WS3: BLR ($\sigma^2$ unknown), logistic, Poisson}
+\sub{Q1(a) likelihood:} If $y=X\theta+\varepsilon$ and $\varepsilon\sim\Nn(0,\sigma^2I_n)$, then $y\mid X,\theta,\sigma^2\sim\Nn(X\theta,\sigma^2I_n)$ and $p(y\mid\cdot)=(2\pi\sigma^2)^{-n/2}\exp[-\|y-X\theta\|^2/(2\sigma^2)]$.
+\sub{Q1(b) joint prior:} With $\theta\mid\sigma^2\sim\Nn(\mu_0,\sigma^2\Sigma_0)$ and $\sigma^2\sim IG(\alpha_0,\beta_0)$, $p(\theta,\sigma^2)=p(\theta\mid\sigma^2)p(\sigma^2)$. This gives the Gaussian quadratic $(\theta-\mu_0)\T\Sigma_0^{-1}(\theta-\mu_0)$ plus the inverse-gamma factor $(\sigma^2)^{-(\alpha_0+1)}e^{-\beta_0/\sigma^2}$.
+\sub{Q1(c--d) posterior by completing square:} Bayes gives $p(\theta,\sigma^2\mid X,y)\propto p(y\mid\theta,\sigma^2)p(\theta\mid\sigma^2)p(\sigma^2)$. Completing the square in $\theta$ gives $\boxed{\theta\mid\sigma^2,X,y\sim\Nn(\mu_N,\sigma^2\Sigma_N)}$ and $\boxed{\sigma^2\mid X,y\sim IG(\alpha_N,\beta_N)}$, where
+$\Sigma_N=(X\T X+\Sigma_0^{-1})^{-1}$, $\mu_N=\Sigma_N(X\T y+\Sigma_0^{-1}\mu_0)$, $\alpha_N=\alpha_0+n/2$, $\beta_N=\beta_0+\frac12(y\T y+\mu_0\T\Sigma_0^{-1}\mu_0-\mu_N\T\Sigma_N^{-1}\mu_N)$.
+\sub{Q2 logistic gradient:} $\sigma'(z)=\sigma(z)(1-\sigma(z))$. With $h_i=\sigma(\theta\T x_i)$, the derivative of one negative log-likelihood term is $(h_i-y_i)x_i$. Summing gives $\boxed{\nabla L(\theta)=\sum_i(h_i-y_i)x_i=X\T(h-y)}$.
+\sub{Poisson GLM answer:} For counts, use $y\sim\mathrm{Pois}(\lambda)$ with $\lambda=e^{\theta\T x}$. Then $\E[y\mid x]=\lambda$ and a one-unit increase in $x_j$ multiplies the expected count by $e^{\theta_j}$, holding other features fixed.
+
+\sect[orange!52!black]{B4. WS4: NLL losses + Bayes optimal}
+\sub{Q1(a--c) NLL and ERM:} For any likelihood model, define $\ell(y,x;\theta)=-\log p(y\mid x;\theta)$. Then minimising empirical NLL $\frac1n\sum_i\ell(y_i,x_i;\theta)$ is identical to maximising the likelihood. Conversely, a finite loss can be normalised to a density proportional to $e^{-\ell}$. Thus choosing a likelihood is choosing a loss, and MLE is ERM under NLL.
+\sub{Q1(d) heteroskedastic Gaussian NLL:} If $y\mid x\sim\Nn(f(x;\theta),\exp h(x;\theta))$, then after dropping $\frac12\log2\pi$, $\boxed{\ell(y,x;\theta)=\frac12h(x;\theta)+\frac{(y-f(x;\theta))^2}{2\exp h(x;\theta)}}$.
+\sub{Q1(e) interpretation:} The second term is a variance-weighted squared error: large $\exp h$ down-weights residuals in uncertain regions, while small $\exp h$ penalises residuals heavily. The $\frac12h$ term prevents the degenerate solution $h\to\infty$, so the model must trade off fit against honest uncertainty.
+\sub{Q2 Bayes optimal under cross-entropy:} Minimise $-\sum_k p_k^*(x)\log t_k$ subject to $\sum_k t_k=1$. The Lagrangian FOC gives $-p_k^*/t_k+\lambda=0$, so $t_k=p_k^*/\lambda$. The constraint gives $\lambda=1$, hence $\boxed{f_k^*(x)=p^*(y=k\mid x)}$. Cross-entropy is minimised by predicting the true conditional class probabilities.
+\sub{Bayes optimal under 0--1 loss:} To minimise misclassification probability, predict the most likely class: $\boxed{f^*(x)=\arg\max_k p^*(y=k\mid x)}$. The Bayes risk is $R^*=\E_x[1-\max_kp^*(k\mid x)]$; in binary form $R^*=\E[\min(\eta(x),1-\eta(x))]$.
+
+\sect[orange!52!black]{B5. WS5: Bagging + Random forests}
+\sub{Q1(a) why bagging underuses weak correlated features:} Bagged trees still consider all $p$ features at each split and greedily choose the largest impurity reduction. If weak feature $x_j$ is correlated with stronger $x_k$, then $x_k$ usually explains the same signal plus more, so it wins the split almost every time. Across bootstraps, $x_j$ is masked and rarely selected.
+\sub{Q1(b) bagging variance formula:} Let each tree have variance $\sigma^2$ and pairwise correlation $\rho$. Then $\Var(\frac1B\sum_b f_b)=\frac1{B^2}[B\sigma^2+B(B-1)\rho\sigma^2]=\boxed{\rho\sigma^2+\frac{1-\rho}{B}\sigma^2}$. Increasing $B$ removes only the independent part; as $B\to\infty$ the variance floor is $\rho\sigma^2$.
+\sub{Q1(c) RF feature subsampling:} A random forest exposes only $q$ of $p$ features at each split. The strong feature is absent with probability $1-q/p$, forcing the tree to consider weaker correlated features. This lowers tree correlation $\rho$ and reduces the bagging variance floor.
+\sub{Role of $q$:} Small $q$ increases decorrelation and lowers variance, but if $q$ is too small many splits miss useful variables, so bias increases. Large $q$ lowers bias but makes trees more similar, so variance reduction is weaker. Sparse signal usually needs larger $q$; dense signal tolerates smaller $q$.
+\sub{Role of $B$ and OOB:} More trees reduce variance through the formula above but do not change bias; gains diminish once the $\rho\sigma^2$ floor dominates. For a bootstrap sample, $P(\text{observation is OOB})=(1-1/n)^n\to e^{-1}\approx0.368$, so OOB predictions give a free validation estimate.
+
+\sect[orange!52!black]{B6. WS6: Real AdaBoost}
+\sub{Q1(a) weighted exponential loss:} At stage $b$, write $h^{(b)}=h^{(b-1)}+f$. Then $L(h^{(b)})=\sum_i\exp[-y_i(h^{(b-1)}(x_i)+f(x_i))]=\sum_i w_i^{(b)}e^{-y_if(x_i)}$, where $w_i^{(b)}=e^{-y_ih^{(b-1)}(x_i)}$. Thus the next weak learner minimises a weighted exponential loss, with larger weights on points currently misclassified or low-margin.
+\sub{Q1(b) optimal leaf value:} In leaf $R_j$, use constant output $\gamma_j$. The leaf loss is $L_j(\gamma)=e^{-\gamma}W_j^+ + e^{\gamma}W_j^-$, where $W_j^+=\sum_{i\in R_j,y_i=+1}w_i$ and $W_j^-=\sum_{i\in R_j,y_i=-1}w_i$. Setting $L_j'(\gamma)=0$ gives $-e^{-\gamma}W_j^+ + e^{\gamma}W_j^-=0$, so $e^{2\gamma}=W_j^+/W_j^-$ and $\boxed{\gamma_j=\frac12\log(W_j^+/W_j^-)}$.
+\sub{Q1(c) where $\alpha^{(b)}$ appears:} The magnitude of the update is already contained in the real leaf values $\gamma_j$. Pure leaves have large $|\gamma_j|$ and balanced leaves have near-zero $\gamma_j$, so one can set $\alpha^{(b)}=1$ (or use shrinkage $\nu$). No separate line search is required.
+\sub{Q1(d) why Real is more flexible than Discrete AdaBoost:} Discrete AdaBoost outputs only $\pm1$ from each tree and then applies one global weight $\alpha$. Real AdaBoost outputs different real confidence scores per leaf, so high-purity leaves make stronger updates and uncertain leaves make weaker updates. This gives leaf-level confidence and can approximate log-odds more directly.
+\sub{Q1(e) $B$ as implicit regularisation:} Small $B$ underfits. As $B$ increases, training exponential loss decreases and test error initially improves. With too many rounds the model can overfit, so choosing $B$ by validation/early stopping acts like a complexity penalty; shrinkage $\nu<1$ slows the updates and usually requires larger $B$.
+
+\sect[orange!52!black]{B7. WS7: GP classification + Laplace}
+\sub{Q1(a--b) latent GP:} A GP prior is for real-valued functions, but labels $y_i\in\{\pm1\}$ are discrete. Therefore put the GP prior on a latent score $f$, and map $f_i$ to class probability through a sigmoid. For training inputs, $\bm f=[f(x_1),\ldots,f(x_n)]\T\sim\Nn(0,K)$ with $K_{ij}=k(x_i,x_j)$.
+\sub{Q1(c) likelihood and non-Gaussian posterior:} Conditional on $\bm f$, labels are independent and $p(\bm y\mid\bm f)=\prod_i\sigma(f_i)^{1\{y_i=1\}}(1-\sigma(f_i))^{1\{y_i=-1\}}$. Since $1-\sigma(f)=\sigma(-f)$, this is $\boxed{\prod_i\sigma(y_if_i)}$. The posterior is proportional to a Gaussian prior times logistic factors, so it is not Gaussian and not conjugate.
+\sub{Q1(d) MAP objective:} The negative log posterior is $\Psi(\bm f)=\frac12\bm f\T K^{-1}\bm f-\sum_i\log\sigma(y_if_i)$ up to a constant. Hence $\hat{\bm f}=\arg\min\Psi(\bm f)$ is the posterior mode. The first term is the GP smoothness penalty and the second term rewards correct signed margins.
+\sub{Q1(e) Laplace approximation:} Approximate the log posterior by a second-order Taylor expansion at the mode. Since the gradient is zero at $\hat{\bm f}$, $\log p(\bm f\mid\bm y)\approx C-\frac12(\bm f-\hat{\bm f})\T A(\bm f-\hat{\bm f})$, where $A=K^{-1}+W$ and $W_{ii}=\sigma(\hat f_i)(1-\sigma(\hat f_i))$. Therefore $\boxed{p(\bm f\mid\bm y)\approx\Nn(\hat{\bm f},(K^{-1}+W)^{-1})}$.
+\sub{Q1(f) predictive latent distribution:} From GP conditioning, $f_*\mid\bm f\sim\Nn(k_*\T K^{-1}\bm f, k_{**}-k_*\T K^{-1}k_*)$. Integrating this against the Laplace posterior gives $f_*\mid\bm y\approx\Nn(\mu_*,\sigma_*^2)$ with $\mu_*=k_*\T K^{-1}\hat{\bm f}$ and $\sigma_*^2=k_{**}-k_*\T K^{-1}k_*+k_*\T K^{-1}\Sigma K^{-1}k_*$, $\Sigma=(K^{-1}+W)^{-1}$. Then $p(y_*=1\mid\bm y)=\int\sigma(f_*)\Nn(f_*;\mu_*,\sigma_*^2)df_*$, often approximated by $\sigma(\mu_*/\sqrt{1+\pi\sigma_*^2/8})$.
+\sub{Q1(g) decision boundary:} The boundary satisfies $p(y=1\mid x)=1/2$, equivalently $\hat f(x)=0$. The kernel controls the boundary shape: a linear kernel gives a hyperplane, an RBF with small lengthscale gives a flexible local boundary, and a large lengthscale gives a smoother boundary.
+
+\sect{B8. Gaussian identities}
+\sub{conditioning:} $\binom ab\sim\Nn\!\big(\binom{\mu_a}{\mu_b},\big[\begin{smallmatrix}\Sigma_{aa}&\Sigma_{ab}\\ \Sigma_{ba}&\Sigma_{bb}\end{smallmatrix}\big]\big)$: $a|b\sim\Nn\big(\mu_a{+}\Sigma_{ab}\Sigma_{bb}^{-1}(b{-}\mu_b),\,\Sigma_{aa}{-}\Sigma_{ab}\Sigma_{bb}^{-1}\Sigma_{ba}\big)$.
+\sub{Gauss integral:} $a=w\T c+\epsilon$, $c|b\sim\Nn(\mu_b,\Sigma_b)$, $\epsilon\perp c$: $a|b\sim\Nn(w\T\mu_b,\;w\T\Sigma_bw+\sigma^2)$ — propagated + intrinsic variance.
+\sub{linear-Gauss Bayes} ($z_b{=}Az_a{+}b{+}$noise): $\Sigma_{a|b}{=}(\Sigma_a^{-1}{+}A\T\Sigma_{b|a}^{-1}A)^{-1}$, $\mu_{a|b}{=}\Sigma_{a|b}\,b'$ with $b'{=}\Sigma_a^{-1}\mu_a{+}A\T\Sigma_{b|a}^{-1}(z_b{-}b)$; marginal $z_b\sim\Nn(A\mu_a{+}b,\,\Sigma_{b|a}{+}A\Sigma_aA\T)$.
+\sub{complete the square:} log-post $=-\tfrac12\theta\T A\theta+b\T\theta+c\Rightarrow\theta\sim\Nn(A^{-1}b,A^{-1})$. BLR: $A{=}\tfrac1{\sigma^2}X\T X{+}\Sigma_0^{-1}$, $b{=}\tfrac1{\sigma^2}X\T y{+}\Sigma_0^{-1}\mu_0$.
+\sub{linear map:} $x\sim\Nn(\mu,\Sigma)\Rightarrow Ax{+}c\sim\Nn(A\mu{+}c,A\Sigma A\T)$; sum of indep Gaussians is Gaussian (means/covs add).
+
+\sect{B9. Kernels (App.D essentials)}
+RBF $e^{-\|x-x'\|_2^2/2\ell^2}$ ($\gamma{=}\tfrac1{2\ell^2}$, smooth)  Laplacian $e^{-\|x-x'\|_1/\ell}$ (rougher, robust)  poly $(x\T x'{+}c)^d$ (interactions)  Mat\'ern$_\nu$ ($\lfloor\nu\rfloor$-diff.; $\nu{\to}\infty$ RBF). \sub{validity:} symmetric, PSD Gram $\forall$ finite sets; closed under $+,\times$, scaling.
+
+\sect{B10b. Convexity + subgradient [A3 App.A]}
+\sub{convex:} $f(t\mu{+}(1{-}t)\theta)\le tf(\mu){+}(1{-}t)f(\theta)$; differentiable case: $f(\mu)\ge f(\theta)+\nabla f(\theta)\T(\mu{-}\theta)$ (tangent lies below graph).
+\sub{subgradient:} $g\in\partial f(\theta)\Leftrightarrow f(\mu)\ge f(\theta)+g\T(\mu{-}\theta)\;\forall\mu$; nonempty everywhere for convex $f$; $=\{\nabla f(\theta)\}$ where differentiable.
+\sub{$\partial|0|$:} need $|\mu|\ge g\mu\,\forall\mu$: $\mu{>}0\Rightarrow g\le1$; $\mu{<}0\Rightarrow g\ge-1$ $\Rightarrow\partial|0|=[-1,1]$ (family of supporting lines).
+\sub{chain rule:} $f{=}h(a(\theta))$, $h$ convex, $a$ diff.: $\partial f(\theta)=\{g\,\nabla a(\theta):g\in\partial h(a(\theta))\}$ — used for $\varepsilon$-insensitive loss.
+
+\sect{B11. ``Show that'' skeletons}
+bias--var: insert $\pm\E$  cond.\ versions: total expectation/variance  logistic grad: chain + $\sigma'$  heterosk.\ NLL: read off density  complete square $\to$ Gaussian posterior  Kronecker: prove entrywise $(i,p),(j,q)$  independence kills cross-terms (Gauss integral, $\tilde y$ cov, LMC $\delta_{rs}$)  scale-invariant ratio $\gamma/\|\theta\|$ (MM$\Leftrightarrow$SVM)  rank--nullity count ($\infty$ interpolators)  induction ``iterates stay in Range$(X\T)$''  staircase $2^{-d}\le\varepsilon$ take $\log$  Chebyshev + $\Var(\bar x){=}\sigma^2/n$  subgradient from def.\ $f(\mu)\ge f(\theta)+g(\mu{-}\theta)$; $\partial|0|=[-1,1]$  Lagrange on simplex (interior, ignore $t_k\ge0$)  scaling argument $c\theta^*$, $c\to\infty$ (separation)  CLT then Delta ($g'$ rescales sd).
+
+\sect{B12. Last-look pitfalls}
+\pit{last look:} log base  $\alpha{>}1$ (1-leaf)  PR-AUC not acc.\ (imbalance)  0--1 scale-inv.\ $\Rightarrow$ no 2nd descent  $\prod$ needs cond-indep  impute$\to$scale, fit on train  CLT on sum not norm  GD min-norm needs $\theta_0{=}0$/row-space  separable logistic: finite MLE no, direction yes  MOGP missing: condition/marginalise, not fill zeros.
+
+\sect{B13. Score-hit answer frames}
+\sub{Derivation questions:} write assumptions $\to$ theorem $\to$ algebra $\to$ boxed conclusion $\to$ interpretation. E.g. distance: define $z_j,S_d,D_d$; CLT for $S_d$; Delta with $g'$; LLN for mean; compare exponents/constants; final sentence connects to neighbour ranking.
+\sub{``Why/interpret'' questions:} formula + mechanism + consequence. Tree: greedy near-ties $\to$ root split flips $\to$ child data changes $\to$ cascade. RF: feature subsampling lowers tree correlation $\rho$, so ensemble variance floor $\rho\sigma^2$ falls. SVR/KLAD: bounded $\psi$ means outliers cannot exert unbounded gradient.
+\sub{Consistency/generalisation:} split error into approximation/bias vs estimation/variance. Fixed-depth tree: estimation vanishes but leaf partition fixed, so approximation floor remains. Min-norm/SVM: lower norm or larger margin gives smaller capacity/sensitivity, hence better test behaviour among interpolators.
+\sub{Gaussian/GP proofs:} always state joint Gaussian, identify block covariances, then use conditioning formula. Independence: density/characteristic function factorises. MOGP: off-diagonal blocks $\Sigma_{mo}$ create borrowing strength; if zero, posterior mean/variance reduce to independent prior for missing output.
+\sub{Limit questions:} say which term dominates. $\tau^2{\to}\infty$: prior precision 0; $\tau^2{\to}0$: prior precision infinite. $\alpha{\to}\infty$: leaf penalty dominates. $\sigma^2{\to}\infty$ in GP: data weights $(K+\sigma^2I)^{-1}$ vanish. $\lambda{\to}\infty$: penalty forces $\theta\to0$.
+
+
+
+\end{multicols*}
+\end{document}

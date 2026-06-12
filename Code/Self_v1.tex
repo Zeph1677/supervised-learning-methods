@@ -46,8 +46,14 @@
 \newcommand{\ans}[1]{\par\addvspace{0.9pt}\nopagebreak{\centering\adjustbox{max width=\linewidth}{\setlength{\fboxsep}{2pt}\fcolorbox{black!55}{yellow!12}{\fontsize{5.8pt}{6.7pt}\selectfont$\displaystyle #1$}}\par}\addvspace{0.9pt}\nopagebreak}
 % source header bar
 \newcommand{\srcbar}[2]{\par\addvspace{2pt}\noindent\colorbox{#1}{\makebox[\dimexpr\linewidth-2\fboxsep][l]{\color{white}\bfseries\fontsize{5.8pt}{6.6pt}\selectfont #2}}\par\nopagebreak\addvspace{1pt}}
-% question run-in label
-\newcommand{\q}[3]{\par\addvspace{0.8pt}\nopagebreak\colorbox{#1!13!white}{\color{#1}\bfseries #2}~{\color{#1!75!black}\bfseries #3}\par\nopagebreak}
+% question run-in label: keep answer tightly following the question (no extra blank line)
+\newcommand{\q}[3]{\par\addvspace{0.8pt}\nopagebreak\noindent\colorbox{#1!13!white}{\color{#1}\bfseries #2}~{\color{#1!75!black}\bfseries #3}\nopagebreak\ignorespaces}
+
+% extended question with short description: usage \qdesc{<color>}{<label>}{<title>}{<short description>}
+\newcommand{\qdesc}[4]{%
+	\q{#1}{#2}{#3}% prints the question label/title without extra paragraph
+	\par\noindent{\color{black!55}\scriptsize #4}\nopagebreak\ignorespaces
+}
 
 \begin{document}
 \fontsize{5.1pt}{5.8pt}\selectfont

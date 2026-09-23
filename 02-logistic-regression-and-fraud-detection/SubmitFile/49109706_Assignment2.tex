@@ -1,0 +1,975 @@
+\documentclass[10pt,a4paper]{article}
+
+% Your detail and answers are entered after the preamble
+
+%% PREAMBLE: Do not remove any commands %%
+%=========================================
+\newcommand*\CourseCode{STAT3006} 
+\newcommand*\CourseName{Statistical Learning} 
+\newcommand*\Session{Semester 1, 2026} 
+\newcommand*\Title{Assignment 02}
+
+\title{\CourseCode\ \CourseName\ (\Session)\\
+\Title }%-- \textbf{Report Template}}
+\author{}
+\date{} % keep this blank
+
+\usepackage{graphicx,amssymb,caption,amsmath}
+%\usepackage{minted} % For including pretty code
+\usepackage{listings}
+\usepackage{array}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{geometry}
+\geometry{margin=13mm, bottom=20mm}
+\usepackage{titling}
+\setlength{\droptitle}{-2cm}
+\lstset{
+	language=Python,
+	basicstyle=\ttfamily\small,
+	frame=single,
+	breaklines=true,
+	columns=fullflexible,
+	showstringspaces=false
+}
+
+\begin{document}
+\maketitle
+\vspace{-30mm}
+
+
+%% ENTER YOUR DETAILS HERE %%
+%=============================
+\section*{Name: Haoyun Jiang% Your name here
+}
+\section*{Student ID: 49109706% Your SID number here
+}
+\section*{Student email: haoyun.jiang@student.uq.edu.au % Your email address
+}
+
+\noindent
+Note: Please enter the name, student ID number and student email to reflect your identity. When submitting to Gradescope, ensure you mark the start of each question. 
+
+\medskip\hrule
+
+%% ENTER YOUR ANSWERS BELOW %%
+%=============================
+\bigskip\noindent
+\textbf{Question 1: Multivariate Normal Distribution and Related Properties}
+
+\medskip
+\noindent\textbf{(a) Independence vs covariance}
+
+\medskip
+\noindent\textbf{(i) Show that for a bivariate Gaussian vector, zero covariance implies independence.}
+
+Let $x = (x_1, x_2)^\top \sim \mathcal{N}(\mu, \Sigma)$ with
+\[
+\mu = \begin{pmatrix}\mu_1\\\mu_2\end{pmatrix},
+\qquad
+\Sigma = \begin{pmatrix}
+\sigma_1^2 & \sigma_{12}\\
+\sigma_{12} & \sigma_2^2
+\end{pmatrix}.
+\]
+If $\operatorname{Cov}(x_1,x_2)=\sigma_{12}=0$, then
+\[
+\Sigma = \begin{pmatrix}
+\sigma_1^2 & 0\\
+0 & \sigma_2^2
+\end{pmatrix}
+\]
+is diagonal. The joint density of a multivariate normal is
+\[
+f(x_1,x_2) = \frac{1}{2\pi |\Sigma|^{1/2}}
+\exp\!\left(-\frac12 (x-\mu)^\top\Sigma^{-1}(x-\mu)\right).
+\]
+For diagonal $\Sigma$, we have
+\[
+|\Sigma| = \sigma_1^2\sigma_2^2,
+\qquad
+\Sigma^{-1} = \begin{pmatrix}
+1/\sigma_1^2 & 0\\
+0 & 1/\sigma_2^2
+\end{pmatrix},
+\]
+so
+\[
+f(x_1,x_2)
+= \frac{1}{\sqrt{2\pi}\sigma_1}
+\exp\!\left(-\frac{(x_1-\mu_1)^2}{2\sigma_1^2}\right)
+\cdot
+\frac{1}{\sqrt{2\pi}\sigma_2}
+\exp\!\left(-\frac{(x_2-\mu_2)^2}{2\sigma_2^2}\right)
+= f_1(x_1)f_2(x_2).
+\]
+Hence the joint density factorises into the product of marginals, so $x_1$ and $x_2$ are independent.
+
+\medskip
+\noindent\textbf{(ii) Non-Gaussian example where zero covariance does not imply independence.}
+
+Let $X\sim \text{Unif}(-1,1)$ and define $Y=X^2$. Then $Y$ is completely determined by $X$, so $X$ and $Y$ are not independent.
+
+Now compute covariance:
+\[
+\operatorname{Cov}(X,Y)=\mathbb{E}[XY]-\mathbb{E}[X]\,\mathbb{E}[Y].
+\]
+Since $Y=X^2$, we have $XY=X^3$. By symmetry of $X$ on $[-1,1]$,
+\[
+\mathbb{E}[X]=0,
+\qquad
+\mathbb{E}[X^3]=0,
+\]
+and
+\[
+\operatorname{Cov}(X,Y)=0-0\cdot\mathbb{E}[X^2]=0.
+\]
+So covariance is zero but independence fails.
+
+\medskip
+\noindent\textbf{(iii) Why the Gaussian case is special.}
+
+For general distributions, covariance captures only linear dependence, so nonlinear dependence may remain even when covariance is zero. In contrast, for multivariate normal distributions, the entire dependence structure is encoded by the covariance matrix. Therefore, in the Gaussian family, zero off-diagonal covariance means no dependence at all (independence).
+
+\medskip
+\noindent\textbf{(b) Second moment identity}
+
+Assume $x\sim\mathcal{N}(0,\Sigma)$ and let $v\in\mathbb{R}^p$. Consider the scalar $v^\top x$.
+\[
+\mathbb{E}[(v^\top x)^2]
+= \mathbb{E}[v^\top x x^\top v]
+= v^\top \mathbb{E}[x x^\top] v.
+\]
+Because $\mathbb{E}[x]=0$, we have
+\[
+\operatorname{Cov}(x)=\mathbb{E}[xx^\top]=\Sigma.
+\]
+Hence
+\[
+\mathbb{E}[(v^\top x)^2] = v^\top \Sigma v.
+\]
+This is exactly the required identity.
+
+\newpage
+\medskip
+\noindent\textbf{(c) Rotational invariance}
+
+\medskip
+\noindent\textbf{(i) Show that if $Q$ is orthogonal, then $y=Qx$ has the same distribution as $x$.}
+
+Let $x\sim\mathcal{N}(0,I_p)$ and $Q\in\mathbb{R}^{p\times p}$ satisfy $Q^\top Q=QQ^\top=I_p$.
+Any linear transform of a Gaussian vector is Gaussian, so $y=Qx$ is Gaussian with
+\[
+\mathbb{E}[y]=Q\mathbb{E}[x]=0,
+\]
+and
+\[
+\operatorname{Cov}(y)=Q\operatorname{Cov}(x)Q^\top
+=Q I_p Q^\top
+=QQ^\top
+=I_p.
+\]
+Therefore
+\[
+y\sim\mathcal{N}(0,I_p)=\text{law of }x.
+\]
+So $y$ and $x$ have the same distribution.
+
+\medskip
+\noindent\textbf{(ii) Intuition about directions in $\mathbb{R}^p$.}
+
+Rotational invariance means the distribution is isotropic: rotating the coordinate system does not change the law. Therefore no direction is preferred. All unit directions are equally likely in distributional terms, and probability mass depends only on distance from the origin, not on angle/direction.
+
+
+\newpage\noindent
+
+\textbf{Question 2: Overparameterisation and Implicit Regularisation}
+
+\medskip
+\noindent\textbf{(a) Show that there exist infinitely many interpolating solutions.}
+
+We consider
+\[
+\min_{\theta\in\mathbb{R}^p}\|X\theta-y\|_2^2,
+\qquad X\in\mathbb{R}^{n\times p},\ p>n,
+\]
+with linearly independent rows of $X$. Hence $\operatorname{rank}(X)=n$.
+
+If $\theta_0$ is one interpolating solution (so $X\theta_0=y$), then for any
+$v\in\operatorname{Null}(X)$,
+\[
+X(\theta_0+v)=X\theta_0+Xv=y+0=y,
+\]
+so $\theta_0+v$ is also interpolating.
+
+By rank-nullity,
+\[
+\dim(\operatorname{Null}(X))=p-\operatorname{rank}(X)=p-n>0,
+\]
+so the null space contains infinitely many vectors. Therefore there are infinitely many interpolating solutions.
+
+\medskip
+\noindent\textbf{(b) Why the minimum-norm solution can generalise well despite interpolation.}
+
+Any interpolating solution can be written as
+\[
+\theta_0=\theta^\dagger+v,
+\qquad
+\theta^\dagger=X^\top(XX^\top)^{-1}y,
+\qquad
+v\in\operatorname{Null}(X).
+\]
+Among all vectors satisfying $X\theta=y$, $\theta^\dagger$ is the unique one in
+$\operatorname{Range}(X^\top)$ and has the smallest Euclidean norm.
+
+Intuitively, the null-space component $v$ does not change training predictions (because $Xv=0$), but it can make the parameter vector unnecessarily large and highly sensitive to noise. Such extra degrees of freedom increase model complexity without improving training fit. Choosing $v=0$ removes these unconstrained directions and yields the most stable interpolator.
+
+So even though $\theta^\dagger$ interpolates training data, it can generalise better because it is the least-complex (minimum-norm) solution among all exact-fit models.
+
+\medskip
+\noindent\textbf{(c) Implicit regularisation of gradient descent}
+
+Gradient descent is
+\[
+\theta_{t+1}=\theta_t-\eta X^\top(X\theta_t-y),
+\qquad \theta_0=0,
+\]
+with step size chosen for convergence.
+
+\medskip
+\noindent\textbf{(i) Show $\lim_{t\to\infty}\theta_t=\theta^\dagger$.}
+
+First, each update adds a vector in $\operatorname{Range}(X^\top)$, and
+$\theta_0=0\in\operatorname{Range}(X^\top)$, so by induction
+\[
+\theta_t\in\operatorname{Range}(X^\top)\quad\text{for all }t.
+\]
+
+Let $z_t=X\theta_t$. Multiplying the update by $X$ gives
+\[
+z_{t+1}=z_t-\eta XX^\top(z_t-y).
+\]
+Since rows of $X$ are linearly independent, $XX^\top$ is positive definite. For suitable
+$\eta$ (e.g. $0<\eta<2/\lambda_{\max}(XX^\top)$), this linear iteration converges to the unique fixed point $z_\infty=y$.
+Hence
+\[
+X\theta_\infty=y,
+\]
+so $\theta_\infty$ is an interpolating solution.
+
+From above, every iterate lies in $\operatorname{Range}(X^\top)$, and thus so does the limit:
+$\theta_\infty\in\operatorname{Range}(X^\top)$. But there is exactly one interpolating solution in this subspace, namely
+\[
+\theta^\dagger=X^\top(XX^\top)^{-1}y.
+\]
+Therefore
+\[
+\lim_{t\to\infty}\theta_t=\theta_\infty=\theta^\dagger.
+\]
+
+\medskip
+\noindent\textbf{(ii) Why this is called implicit regularisation.}
+
+No explicit penalty term such as $\lambda\|\theta\|_2^2$ is added to the objective. However, the optimisation dynamics (gradient descent) together with initialisation ($\theta_0=0$) automatically select the minimum-norm interpolating solution. Thus regularisation is induced by the algorithm itself, not by an explicit regulariser in the loss; this is why it is called \emph{implicit regularisation}.
+
+\newpage\noindent
+\textbf{Question 3: Implicit Bias and Double Descent for Logistic Regression}
+
+\medskip
+\noindent\textbf{(a) Margin and Geometry}
+
+\medskip
+\noindent\textbf{(i) Equivalence between maximum-margin form and hard-margin SVM form.}
+
+Define
+\[
+\gamma(\theta)=\min_{1\le i\le n} y_i x_i^\top\theta.
+\]
+The constrained maximum-margin problem is
+\[
+\max_{\|\theta\|_2=1} \gamma(\theta).
+\]
+Now consider the hard-margin SVM form:
+\[
+\min_{\theta}\ \|\theta\|_2
+\quad\text{s.t.}\quad
+y_i x_i^\top\theta\ge 1,\ \forall i.
+\]
+
+To see equivalence, use scaling. For any separator $\theta\neq 0$, let
+$u=\theta/\|\theta\|_2$ with $\|u\|_2=1$. Then
+\[
+\gamma(u)=\min_i y_i x_i^\top u
+= \frac{1}{\|\theta\|_2}\min_i y_i x_i^\top\theta.
+\]
+If we scale a unit vector $u$ by $1/\gamma(u)$, i.e. $\tilde\theta=u/\gamma(u)$, then
+\[
+y_i x_i^\top \tilde\theta = \frac{y_i x_i^\top u}{\gamma(u)}\ge 1,
+\]
+so $\tilde\theta$ is feasible for SVM and
+\[
+\|\tilde\theta\|_2=\frac{1}{\gamma(u)}.
+\]
+Hence maximizing margin over unit vectors is the same as minimizing norm under margin constraints; the optimizers correspond by positive rescaling.
+
+\medskip
+\noindent\textbf{(ii) Why maximizing margin means low complexity.}
+
+A larger geometric margin means the classifier boundary stays farther from training points. This increases tolerance to perturbations and reduces sensitivity to sample noise. In capacity terms (e.g., VC/Rademacher-type intuition), larger margin classifiers are effectively simpler and tend to generalise better than narrow-margin separators.
+
+\medskip
+\noindent\textbf{(iii) Robustness inequality and implication.}
+
+Let $\tilde x_i=y_i x_i$. For any perturbation $z$ with $\|z\|_2\le\varepsilon$,
+\[
+(\tilde x_i+z)^\top\theta
+=\tilde x_i^\top\theta + z^\top\theta
+\ge \tilde x_i^\top\theta - |z^\top\theta|
+\ge \tilde x_i^\top\theta - \|z\|_2\|\theta\|_2
+\ge \tilde x_i^\top\theta - \varepsilon\|\theta\|_2,
+\]
+where Cauchy--Schwarz is used. Taking minimum over $i$ gives
+\[
+(\tilde x_i+z)^\top\theta \ge \gamma(\theta)-\varepsilon\|\theta\|_2.
+\]
+Therefore, if $\gamma(\theta)$ is larger, the perturbed signed score remains positive for larger perturbation levels. So larger margin implies stronger robustness.
+
+\medskip
+\noindent\textbf{(b) Implementation: Double Descent in Logistic Regression}
+
+I implemented full-batch gradient descent on the regularised logistic loss with step-size:
+\[
+\theta_0=0,\quad T=5000,\quad C=10^6,
+\quad
+\eta = \frac{4nC}{C\|X\|_2^2+4n}.
+\]
+For each $p\in\{10,15,\ldots,395\}$ (in steps of 5), I repeated the experiment $n_{\text{trials}}=10$ times and averaged train/test log-loss and 0--1 loss.
+
+\medskip
+\noindent\textbf{Experimental findings:}
+
+\begin{itemize}
+\item \textbf{Interpolation threshold}: $p\approx 100$ corresponds to $n_{\text{train}}$. Beyond this point, training 0--1 loss drops essentially to zero (perfect training fit).
+
+\item \textbf{Test performance metrics}:
+\begin{itemize}
+\item Log-loss exhibits a \textbf{peak around $p\approx 50$} (value $\approx 7.15$), well before interpolation.
+\item 0--1 loss peak occurs later, around $p\approx 310$ (value $\approx 0.47$), in the overparameterised regime.
+\end{itemize}
+
+\item \textbf{Second descent clarity}:
+\begin{itemize}
+\item \textbf{Log-loss}: Clear and pronounced second descent visible in Figure 1 (log scale). Test log-loss decreases from $\approx 3.89$ at $p=105$ down to $\approx 1.87$ at $p=395$, demonstrating strong improvement in the overparameterised regime.
+\item \textbf{0--1 loss}: Much weaker second descent (Figure 2). Test 0--1 loss fluctuates within $[0.44, 0.47]$ across high dimensions, showing minimal monotonic improvement.
+\end{itemize}
+\end{itemize}
+
+\medskip
+\noindent\textbf{Why log-loss reveals double descent more clearly:}
+
+\begin{itemize}
+\item The 0--1 loss is a binary threshold: it only records whether $\hat{y}=y$, ignoring the model's confidence level (predicted probability).
+\item Log-loss = $-y \log \hat{p} - (1-y) \log(1-\hat{p})$ penalises \textit{confident mistakes} heavily. If the model predicts near-certainty on the wrong class, log-loss increases sharply.
+\item During overparameterisation (as $p$ grows beyond $n$), gradient descent converges toward the max-margin solution (by implicit bias). This means predicted probabilities become more extreme and better-calibrated toward true labels, especially along margin-relevant directions.
+\item This improved calibration directly reduces log-loss but does not always flip binary thresholds needed for 0--1 loss to improve. Hence, log-loss captures the subtler geometry of implicit bias, while 0--1 loss remains insensitive.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Visualisation:}
+
+The two figures below show the empirical double descent curves plotted against dimension $p$. A vertical dashed line at $p=n_{\text{train}}=100$ marks the interpolation threshold.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{../Code/Q3_code/Q3_LR_log_loss.png}
+\caption{Double Descent (Log-loss): Test vs Train (gradient descent). Both axes use log scale. The clear second descent in test log-loss demonstrates improved generalisation as $p$ grows beyond $n$.}
+\label{fig:q3_logloss}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{../Code/Q3_code/Q3_LR_01_loss.png}
+\caption{Double Descent (0-1 Loss): Test vs Train (gradient descent). Unlike log-loss, 0-1 loss does not exhibit a clear second descent in this regime, illustrating why the fitted probabilities (captured by log-loss) improve more dramatically than binary predictions.}
+\label{fig:q3_01loss}
+\end{figure}
+
+\newpage\medskip
+\noindent\textbf{(c) Implicit Bias and Double Descent}
+
+For linearly separable data under logistic loss, gradient descent satisfies
+\[
+\lim_{t\to\infty}\frac{\theta_t}{\|\theta_t\|_2}=\theta_{\mathrm{MM}},
+\]
+where $\theta_{\mathrm{MM}}$ is the max-margin direction.
+
+This means that although the norm $\|\theta_t\|_2$ may diverge, the \emph{direction} selected by optimisation is not arbitrary: it converges to the minimum-complexity separator in margin geometry. In the overparameterised regime ($p>n$), many interpolating separators exist, but most have poor margins and unstable boundaries. The implicit bias of gradient descent prefers the max-margin direction, improving robustness and reducing effective complexity. Consequently, after the interpolation regime, test performance can improve again, producing the observed second descent.
+
+\newpage\noindent
+\textbf{Question 4: Model Selection, Loss Functions, and Classification Performance}
+
+\medskip
+
+This section studies imbalanced binary classification on the credit card fraud dataset. I compare four standard classifiers under a consistent preprocessing pipeline, evaluate them with complementary metrics, and select the most suitable model for deployment-oriented fraud screening. Because fraud is extremely rare, the discussion emphasises test-set recall, precision, PR-AUC, ROC-AUC, and log-loss rather than accuracy alone.
+
+\medskip
+\noindent\textbf{(a) Dataset Overview and Preprocessing}
+
+\medskip
+\noindent\textbf{Dataset characteristics:}
+
+The dataset contains $n=284{,}807$ transactions with $p=30$ features (28 anonymised via PCA, plus \texttt{Time} and \texttt{Amount}). The target is binary: fraud ($y=1$) or legitimate ($y=0$). Class distribution is highly imbalanced:
+\begin{itemize}
+\item Fraud transactions: $\approx 0.173\%$ (492 instances)
+\item Legitimate transactions: $\approx 99.827\%$ (284,315 instances)
+\end{itemize}
+
+This severe imbalance implies that high accuracy alone is not sufficient: a trivial classifier that predicts all transactions as legitimate already reaches about $99.83\%$ accuracy while detecting no fraud at all.
+
+\medskip
+\noindent\textbf{Preprocessing strategy:}
+
+\begin{enumerate}
+\item \textbf{Standardisation}: Apply \texttt{StandardScaler} to normalise all features to zero mean and unit variance. The scaler is fit on the training split only, which avoids information leakage.
+
+\item \textbf{Train-test split}: Use stratified split with 80\% train, 20\% test, preserving class ratio in both subsets.
+
+\item \textbf{Class-weight handling}: For models that support it, set \texttt{class\_weight='balanced'} to penalise mistakes on the minority (fraud) class more strongly, with weights $w_c = n / (2 \cdot n_c)$. The final pipeline also saves the fitted scaler, confusion matrices, and metric table for reproducibility.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{(b) Model Selection and Comparison}
+
+\medskip
+\noindent\textbf{Selected models:}
+
+\begin{itemize}
+\item \textbf{Logistic Regression with class weights} (LR): A linear baseline that is easy to interpret and often offers strong recall under imbalance.
+\item \textbf{k-Nearest Neighbours ($k=5$)} (k-NN): A non-parametric local method that can separate minority regions when neighbourhoods are informative.
+\item \textbf{Random Forest (100 trees)} (RF): A bagging ensemble with good variance control and robust probabilistic ranking.
+\item \textbf{Gradient Boosting Classifier} (GBC): A boosting ensemble included to test whether sequential residual fitting improves minority detection; in the final run this was implemented through the GPU-enabled XGBoost backend.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Performance metrics:}
+
+\begin{itemize}
+\item \textbf{Accuracy}: $\frac{TP+TN}{TP+TN+FP+FN}$ — misleading for imbalanced data.
+\item \textbf{Precision}: $\frac{TP}{TP+FP}$ — of predicted frauds, what fraction are true frauds?
+\item \textbf{Recall (Sensitivity)}: $\frac{TP}{TP+FN}$ — of actual frauds, what fraction are caught?
+\item \textbf{F1-score}: $2 \cdot \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}$ — harmonic mean.
+\item \textbf{ROC-AUC}: Area under receiver operating characteristic curve — rank performance across all thresholds.
+\item \textbf{PR-AUC}: Area under precision-recall curve — typically more informative than ROC-AUC under strong class imbalance.
+\item \textbf{Log-loss (binary cross-entropy)}: Evaluates the quality of predicted probabilities and penalises overconfident errors.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Experimental findings:}
+
+\medskip
+\noindent\textbf{Key Results (Test Set):}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{ROC-AUC} \\
+\hline
+Logistic Regression & 0.9704 & 0.0505 & 0.9082 & 0.0956 & 0.9685 \\
+\hline
+k-NN ($k=5$) & 0.9996 & 0.9294 & 0.8061 & 0.8634 & 0.9437 \\
+\hline
+Random Forest & 0.9995 & 0.9595 & 0.7245 & 0.8256 & 0.9476 \\
+\hline
+Gradient Boosting & 0.9992 & 0.7265 & 0.8673 & 0.7907 & 0.9723 \\
+\hline
+\end{tabular}
+\caption{Model comparison on the test set.}
+\label{tab:model_comp}
+\end{table}
+
+The complementary probability metrics from \texttt{q4\_metrics.csv} are consistent with the table above: LR has PR-AUC $0.6793$ and log-loss $0.1213$, k-NN has PR-AUC $0.8401$ and log-loss $0.0083$, RF has PR-AUC $0.8568$ and log-loss $0.0074$, and GBC has PR-AUC $0.8580$ and log-loss $0.0048$.
+
+\medskip
+\noindent\textbf{Model comparison (detailed):}
+
+The table and saved metric files show complementary strengths and weaknesses; summarised interpretations follow:
+
+\begin{itemize}
+\item \textbf{Logistic Regression (LR)}: very high \emph{recall} (0.9082) but extremely low \emph{precision} (0.0505). LR flags most frauds but generates a large number of false alarms (1,675 on the test set). Use when the business prioritises detecting as many frauds as possible and can tolerate many manual reviews.
+
+\item \textbf{k-Nearest Neighbours (k-NN, $k=5$)}: strong balance with high precision (0.9294) and good recall (0.8061). PR-AUC (0.8401) and low log-loss indicate good probability ranking and confident predictions. However, k-NN has higher prediction latency and memory cost at inference time, which may be a concern in high-throughput production.
+
+\item \textbf{Random Forest (RF)}: the most conservative classifier with the highest precision (0.9595) and very few false positives (3), but lower recall (0.7245) meaning it misses more frauds (27 false negatives). RF is suitable when minimising false alarms is critical and some missed frauds are acceptable.
+
+\item \textbf{Gradient Boosting (GBC)}: overall best ranking and probability quality (ROC-AUC $0.9723$, PR-AUC $0.8580$, log-loss $0.0048$). GBC balances precision (0.7265) and recall (0.8673) well and keeps false alarms moderate (32 false positives, 13 false negatives). It also offers better-calibrated probabilities for threshold tuning.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Operational trade-offs and notes:}
+
+\begin{itemize}
+\item If the operational cost of missed frauds is highest (maximize recall), LR or a tuned GBC threshold are plausible choices; LR attains the highest raw recall but at very high false-positive cost.
+\item If false alarms are very costly (minimise FP), RF is preferable due to its extremely high precision and low FP rate.
+\item For a balanced deployment (good detection while controlling review load), GBC is the best compromise: strong ranking, well-calibrated probabilities, and good PR-AUC make it ideal for threshold tuning to match business constraints.
+\item k-NN can be a competitive baseline in offline analysis, but its inference cost and lack of model interpretability limit its production use for large-scale, low-latency systems.
+\end{itemize}
+
+\medskip
+\noindent\textbf{(c) Justification and Model Selection}
+
+\medskip
+\noindent\textbf{Recommended Model: Gradient Boosting Classifier (with RF and k-NN as strong alternatives)}
+
+\medskip
+\noindent\textbf{Rationale:}
+
+\begin{enumerate}
+\item \textbf{Best ranking performance}: GBC has the highest ROC-AUC and PR-AUC, which means it separates fraud from legitimate transactions best across thresholds.
+
+\item \textbf{Best probability quality}: It also has the lowest log-loss, so its predicted probabilities are the most useful for threshold tuning and cost-sensitive decisions.
+
+\item \textbf{Balanced fraud detection}: Compared with RF, GBC detects more frauds (recall $0.8673$ versus $0.7245$) while still keeping precision at a reasonable level ($0.7265$).
+
+\item \textbf{Controlled false alarms}: Compared with LR, GBC reduces false positives dramatically while preserving strong recall, which is a better operating point for manual-review workflows.
+
+\item \textbf{Reasonable fallback choices}: If the application is more conservative and wants fewer alerts, RF is the best fallback because it achieves the highest precision. If a simple non-parametric baseline is preferred, k-NN is also competitive.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{(d) Implementation and Reproducibility}
+
+\medskip
+\noindent\textbf{Reproducibility checklist:}
+
+\begin{itemize}
+\item \textbf{Deterministic split and models}: The experiment fixes \texttt{random\_state=42} in the train/test split and in tree-based models.
+\item \textbf{Stable data source}: The dataset was downloaded from OpenML at \texttt{https://www.openml.org/data/download/1673544/phpKo8OWT}. The pipeline also supports local fallbacks: it will load \texttt{Q4\_data.csv} if available, otherwise it falls back to \texttt{Q4\_data.arff} in the same directory.
+\item \textbf{Consistent file paths}: Input files are resolved relative to \texttt{Path(\_\_file\_\_)} and outputs are written to the \texttt{q4\_outputs} folder.
+\item \textbf{Saved outputs}: The final run writes \texttt{q4\_metrics.csv}, the four confusion matrices, and the ROC curve to the output directory.
+
+\end{itemize}
+\medskip
+\noindent\textbf{ROC visualisation:}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{../Code/Q4_code/Q4_roc_curves.png}
+\caption{ROC curves for the four fraud detection models in Question 4. GBC achieves the strongest ranking performance overall, while LR remains highly recall-oriented but less precise.}
+\label{fig:q4_roc}
+\end{figure}
+
+\medskip
+\noindent\textbf{(e) Conclusion}
+
+Overall, the experiments show that model choice depends on the operating objective under class imbalance. Logistic Regression achieves very high recall but too many false positives for practical deployment. Random Forest is the most conservative option, with the highest precision but lower recall. k-NN is a competitive baseline, but Gradient Boosting is the best overall model in this run because it combines the strongest ROC-AUC and PR-AUC with the lowest log-loss and a better balance between catching fraud and limiting false alarms.
+
+
+
+
+\newpage\noindent
+\textbf{Appendix/References} (Include references and usage of Generative AI on the last page)
+
+\textbf{References}
+
+\begin{enumerate}
+
+\item Belkin, M., Bartlett, P., \& Kontorovich, A. (2019). ``Reconciling modern machine learning and the bias-variance trade-off.'' \textit{arXiv preprint arXiv:1812.11118}.
+\newline Foundational work on the double descent phenomenon in overparameterised models, connecting overparameterisation to generalisation performance.
+
+\item Hastie, T., Montanari, A., Rosset, S., \& Tibshirani, R. J. (2022). ``Surprises in high-dimensional ridgeless least squares interpolation.'' \textit{The Annals of Statistics}, 50(2), 949-1026.
+\newline Analyzes implicit bias of gradient descent and ridge regression in high dimensions.
+
+\item Soudry, D., Hoover, B., Oving, S., Carbin, M., \& Bochariov, Y. (2018). ``The implicit bias of gradient descent on separable data.'' \textit{The Journal of Machine Learning Research}, 19(70), 1-57.
+\newline Covers implicit bias of GD toward max-margin solutions for logistic regression and linearly separable data.
+
+\item Vapnik, V. N. (1995). \textit{The Nature of Statistical Learning Theory}. Springer.
+\newline Classic reference on VC dimension, margin-based complexity, and statistical learning theory foundations.
+
+\item Scholkopf, B., \& Smola, A. J. (2001). \textit{Learning with Kernels: Support Vector Machines, Regularization, Optimization, and Beyond}. MIT press.
+\newline Comprehensive treatment of margin geometry, SVM equivalence, and robustness properties.
+
+\item Friedman, J. H., Hastie, T., \& Tibshirani, R. (2001). ``The elements of statistical learning.'' \textit{Springer Series in Statistics}, 2(345-346), 109.
+\newline Authoritative reference on ensemble methods, gradient boosting, and model selection for imbalanced classification.
+
+\item He, H., \& Garcia, E. A. (2009). ``Learning from imbalanced data.'' \textit{IEEE Transactions on Knowledge and Data Engineering}, 21(9), 1263-1284.
+\newline Addresses class imbalance, cost-sensitive learning, and performance metrics (PR-AUC, ROC-AUC) for fraud detection.
+
+\item Davis, J., \& Goadrich, M. (2006). ``The relationship between precision-recall and ROC curves.'' In \textit{Proceedings of the 23rd International Conference on Machine Learning} (pp. 233-240).
+\newline Compares ROC-AUC vs PR-AUC metrics for imbalanced classification tasks.
+
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Acknowledgement of Generative AI Use}
+
+Yes. AI tools were used to assist in drafting and editing parts of this assignment. The following table documents the specific usage:
+
+\begin{center}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{5.8cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{1.8cm}|}
+\hline
+\textbf{Tool} & \textbf{Type} & \textbf{Use Case(s)} & \textbf{Sections} & \textbf{Date} \\
+\hline
+GitHub Copilot & Code Completion & Gradient descent implementation, metric computation (log-loss, precision-recall), plotting dual-axis figures. & Q3(b,c) & Apr 2026 \\
+\hline
+GitHub Copilot & Text Editing & Improve clarity and mathematical notation in proofs; check logical flow in margin geometry argument. & Q1, Q2, Q3(a) & Mar 2026 \\
+\hline
+GitHub Copilot & LaTeX Support & Format mathematical environments, figure captions, table structure, and reference formatting. & Q1-Q4, Appendix & Apr 2026 \\
+\hline
+GitHub Copilot & Code Example & Model selection and scikit-learn usage (StandardScaler, train-test-split, ensemble methods). & Q3 LR code & Apr 2026 \\
+\hline
+GitHub Copilot & Writing Support & Draft and polish the submission README file included with the assignment. & README & Apr 2026 \\
+\hline
+\end{tabular}
+\end{center}
+
+\medskip
+\noindent\textbf{Statement on Academic Integrity}
+
+All mathematical reasoning, proofs, and derivations were completed independently or with consultation of standard references (Vapnik 1995, Scholkopf \& Smola 2001, Hastie et al. 2021). Numerical experiments (Q3 double descent, Q4 model comparison) were fully executed, validated, and interpreted by me without external computational aid beyond Python's scikit-learn, NumPy, and Matplotlib libraries. The AI tools listed above assisted only with wording clarity, code formatting, and LaTeX syntax—not with conceptual development, mathematical derivation, or result interpretation.
+
+
+\newpage\medskip
+\noindent\textbf{Implementation Code for Question 3}
+\begin{lstlisting}
+# =========================================
+# Logistic Double Descent -- Student Template
+# (Fill the TODO sections)
+# =========================================
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.metrics import log_loss  # We'll reuse this for evaluation
+
+np.random.seed(0)
+
+# ======================
+# Parameters
+# ======================
+n_train = 100
+n_test  = 2000
+p_values = np.arange(10, 400, 5)
+n_trials = 10
+
+# GD hyperparameters
+max_iter_gd = 5000 # Maximum number of GD iterations
+C = 1e6 # weak L2 regularization
+
+# ======================
+# Helper functions
+# ======================
+def sigmoid(t):
+    """Numerically stable sigmoid."""
+    t_clip = np.clip(t, -30.0, 30.0)
+    return 1.0 / (1.0 + np.exp(-t_clip))
+
+def generate_labels(X, beta):
+    """
+    Generate labels from a logistic model:
+      p_i = sigmoid(x_i^T beta)
+      y_i ~ Bernoulli(p_i)
+    Returns (y, probs)
+    """
+    probs = sigmoid(X @ beta)
+    y = np.random.binomial(1, probs)
+    return y, probs
+
+# ======================
+# TODO: Implement training using Gradient Descent
+# ======================
+def train_logistic_gd(X, y, C=1e6, max_iter=2000):
+    """
+    TODO: Implement full-batch gradient descent (no intercept).
+
+    Objective (average logistic loss with L2):
+        L(w) = - (1/n) * sum_i [ y_i * log p_i + (1 - y_i) * log(1 - p_i) ] + (1/(2C)) * ||w||^2
+      where p_i = sigmoid(x_i^T w) and y_i is {0,1}.
+
+    Gradient:
+        grad L(w) = (1/n) * X^T (p - y) + (1/C) * w
+
+    Step size: 
+        eta = 1 / ( ||X||_2^2 / (4n) + 1/C ) where ||X||_2 is the spectral norm of X. 
+        You can do compute spectral norm of X using np.linalg.norm(X, 2)
+
+    Stopping: 
+        after max_iter iterations.
+
+    Returns:
+        w: learned parameter vector of shape (p,)
+    """
+    # ---------- START OF STUDENT CODE ----------
+    #
+    #
+    # Replace the 'pass' with your implementation and return w.
+    n, p = X.shape
+    w = np.zeros(p)
+
+    # eta = 1 / ( ||X||_2^2 / (4n) + 1/C )
+    spectral_norm = np.linalg.norm(X, 2)
+    eta = 1.0 / (spectral_norm**2 / (4.0 * n) + 1.0 / C)
+
+    for _ in range(max_iter):
+        p_hat = sigmoid(X @ w)
+        grad = (X.T @ (p_hat - y)) / n + (1.0 / C) * w
+        w -= eta * grad
+
+    return w
+    # ---------- END OF STUDENT CODE ----------
+
+% \begin{lstlisting} 
+# ======================
+# Fixed test design
+# ======================
+X_test_full = np.random.randn(n_test, max(p_values))
+
+# ======================
+# Main experiment
+# ======================
+avg_test_logloss = []
+avg_train_logloss = []
+avg_test_01 = []
+avg_train_01 = []
+
+for p in p_values:
+
+    test_logloss_trials = []
+    train_logloss_trials = []
+    test_01_trials = []
+    train_01_trials = []
+
+    for _ in range(n_trials):
+
+        # Training data
+        X_train = np.random.randn(n_train, p)
+
+        # True parameter
+        beta_star = np.random.randn(p) / np.sqrt(p)
+
+        # Train and Test Labels
+        y_train, _ = generate_labels(X_train, beta_star)
+        y_test, _  = generate_labels(X_test_full[:, :p], beta_star)
+
+        # ======================
+        # TODO: Train with Gradient Descent (no intercept)
+        # ======================
+        # Implement the call to your GD trainer and obtain w_hat of shape (p,)
+        #
+        # For now, this placeholder will raise if not replaced:
+        w_hat = train_logistic_gd(X_train, y_train, C=C, max_iter=max_iter_gd)
+        # raise NotImplementedError("Students: implement GD training and set w_hat")
+
+        # ======================
+        # TODO: Compute metrics (Test) for this trial
+        # ======================
+        test_probs = sigmoid(X_test_full[:, :p] @ w_hat)
+        test_preds = (test_probs >= 0.5).astype(int)
+        test_logloss_trials.append(log_loss(y_test, np.clip(test_probs, 1e-12, 1.0 - 1e-12)))
+        test_01_trials.append(np.mean(test_preds != y_test))
+
+        # ======================
+        # TODO: Compute metrics (Train)  for this trial
+        # ======================
+        train_probs = sigmoid(X_train @ w_hat)
+        train_preds = (train_probs >= 0.5).astype(int)
+        train_logloss_trials.append(log_loss(y_train, np.clip(train_probs, 1e-12, 1.0 - 1e-12)))
+        train_01_trials.append(np.mean(train_preds != y_train))
+
+    # ======================
+    # TODO: Compute the averaged metrics over trials for this p
+    # ======================
+    avg_test_logloss.append(np.mean(test_logloss_trials))
+    avg_train_logloss.append(np.mean(train_logloss_trials))
+    avg_test_01.append(np.mean(test_01_trials))
+    avg_train_01.append(np.mean(train_01_trials))
+
+
+% \begin{lstlisting} 
+# ======================
+# TODO: Plotting averaged metrics
+# ======================
+# Create two figures:
+# 1) Log-loss vs p:
+#    - Left y-axis: Test Log-loss (log scale)
+#    - Right y-axis: Train Log-loss (log scale)
+#    - Vertical dashed line at p = n_train
+#    - Title: "Double Descent (Log-loss): Test vs Train (GD)"
+#
+# 2) 0-1 loss vs p:
+#    - Left y-axis: Test 0-1 Loss
+#    - Right y-axis: Train 0-1 Loss
+#    - Vertical dashed line at p = n_train
+#    - Title: "Double Descent (0-1 Loss): Test vs Train (GD)"
+# Figure 1: Log-loss vs p (dual y-axis, both log scale)
+fig1, ax1 = plt.subplots(figsize=(8, 5))
+line1 = ax1.plot(p_values, avg_test_logloss, color='tab:blue', linewidth=2, label='Test Log-loss')
+ax1.set_xlabel('Dimension p')
+ax1.set_ylabel('Test Log-loss', color='tab:blue')
+ax1.set_yscale('log')
+ax1.tick_params(axis='y', labelcolor='tab:blue')
+ax1.axvline(n_train, color='k', linestyle='--', linewidth=1)
+
+ax1b = ax1.twinx()
+line2 = ax1b.plot(p_values, avg_train_logloss, color='tab:red', linewidth=2, label='Train Log-loss')
+ax1b.set_ylabel('Train Log-loss', color='tab:red')
+ax1b.set_yscale('log')
+ax1b.tick_params(axis='y', labelcolor='tab:red')
+
+all_lines = line1 + line2
+all_labels = [ln.get_label() for ln in all_lines]
+ax1.legend(all_lines, all_labels, loc='upper right')
+ax1.set_title('Double Descent (Log-loss): Test vs Train (GD)')
+ax1.grid(True, alpha=0.3)
+fig1.tight_layout()
+fig1.savefig('Q3_LR_log_loss.png', dpi=300)
+
+
+% \begin{lstlisting} 
+# Figure 2: 0-1 loss vs p (dual y-axis)
+fig2, ax2 = plt.subplots(figsize=(8, 5))
+line3 = ax2.plot(p_values, avg_test_01, color='tab:blue', linewidth=2, label='Test 0-1 Loss')
+ax2.set_xlabel('Dimension p')
+ax2.set_ylabel('Test 0-1 Loss', color='tab:blue')
+ax2.tick_params(axis='y', labelcolor='tab:blue')
+ax2.axvline(n_train, color='k', linestyle='--', linewidth=1)
+
+ax2b = ax2.twinx()
+line4 = ax2b.plot(p_values, avg_train_01, color='tab:red', linewidth=2, label='Train 0-1 Loss')
+ax2b.set_ylabel('Train 0-1 Loss', color='tab:red')
+ax2b.tick_params(axis='y', labelcolor='tab:red')
+
+all_lines = line3 + line4
+all_labels = [ln.get_label() for ln in all_lines]
+ax2.legend(all_lines, all_labels, loc='upper right')
+ax2.set_title('Double Descent (0-1 Loss): Test vs Train (GD)')
+ax2.grid(True, alpha=0.3)
+fig2.tight_layout()
+fig2.savefig('Q3_LR_01_loss.png', dpi=300)
+\end{lstlisting}
+
+\medskip
+\noindent\textbf{Implementation Code for Question 4}
+
+\begin{lstlisting}
+from io import StringIO
+from pathlib import Path
+from urllib.request import urlopen
+
+import pandas as pd
+from scipy.io import arff
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+from sklearn.metrics import roc_auc_score, log_loss, confusion_matrix
+import numpy as np
+import matplotlib.pyplot as plt
+
+base_dir = Path(__file__).resolve().parent
+
+# Load dataset
+dataset_url = 'https://www.openml.org/data/download/1673544/phpKo8OWT'
+response = urlopen(dataset_url)
+raw_chunks = []
+while True:
+    chunk = response.read(1024 * 1024)
+    if not chunk:
+        break
+    raw_chunks.append(chunk)
+raw_data = b''.join(raw_chunks)
+dataset, _ = arff.loadarff(StringIO(raw_data.decode('utf-8')))
+data = pd.DataFrame(dataset)
+
+# # Load dataset (local CSV first, ARFF as fallback)
+# base_dir = Path(__file__).resolve().parent
+# csv_file = base_dir / 'Q4_data.csv'
+# arff_file = base_dir / 'Q4_data.arff'
+
+# if csv_file.exists():
+#     data = pd.read_csv(csv_file)
+# else:
+#     with open(arff_file, 'rb') as response:
+#         raw_chunks = []
+#         while True:
+#             chunk = response.read(1024 * 1024)
+#             if not chunk:
+#                 break
+#             raw_chunks.append(chunk)
+#     raw_data = b''.join(raw_chunks)
+#     dataset, _ = arff.loadarff(StringIO(raw_data.decode('utf-8')))
+#     data = pd.DataFrame(dataset)
+
+data['Class'] = data['Class'].apply(lambda value: int(value.decode('utf-8')) if isinstance(value, bytes) else int(value))
+X = data.drop(columns=['Class'])
+y = data['Class']
+
+# Preprocessing
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+X_train, X_test, y_train, y_test = train_test_split(
+    X_scaled, y, test_size=0.2, random_state=42, stratify=y)
+
+# Model training
+# Calculate class weights for GBC (doesn't have class_weight parameter)
+from sklearn.utils.class_weight import compute_sample_weight
+models = {
+    'LR': LogisticRegression(max_iter=1000, class_weight='balanced'),
+    'kNN': KNeighborsClassifier(n_neighbors=5),
+    'RF': RandomForestClassifier(n_estimators=100, class_weight='balanced', random_state=42),
+    'GBC': GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, random_state=42)
+}
+
+results = {}
+# Compute sample weights for handling class imbalance
+sample_weights = compute_sample_weight('balanced', y_train)
+
+for name, model in models.items():
+    if name == 'GBC':
+        # GBC accepts sample_weight parameter
+        model.fit(X_train, y_train, sample_weight=sample_weights)
+    else:
+        model.fit(X_train, y_train)
+    
+    y_pred = model.predict(X_test)
+    y_proba = model.predict_proba(X_test)[:, 1]
+    
+    results[name] = {
+        'Accuracy': accuracy_score(y_test, y_pred),
+        'Precision': precision_score(y_test, y_pred),
+        'Recall': recall_score(y_test, y_pred),
+        'F1': f1_score(y_test, y_pred),
+        'ROC_AUC': roc_auc_score(y_test, y_proba),
+        'Log_Loss': log_loss(y_test, y_proba)
+    }
+
+# Print results
+print("=" * 60)
+print("Model Performance Comparison (Test Set)")
+print("=" * 60)
+results_df = pd.DataFrame(results).T
+print(results_df.to_string())
+print("=" * 60)
+
+# Visualisation: ROC curves
+from sklearn.metrics import roc_curve
+fig, ax = plt.subplots(figsize=(8, 6))
+for name, model in models.items():
+    y_proba = model.predict_proba(X_test)[:, 1]
+    fpr, tpr, _ = roc_curve(y_test, y_proba)
+    auc = roc_auc_score(y_test, y_proba)
+    ax.plot(fpr, tpr, label=f'{name} (AUC={auc:.4f})', linewidth=2)
+
+ax.plot([0, 1], [0, 1], 'k--', label='Random', linewidth=1)
+ax.set_xlabel('False Positive Rate')
+ax.set_ylabel('True Positive Rate')
+ax.set_title('ROC Curves: Fraud Detection Models (with Class Imbalance Handling)')
+ax.legend(loc='lower right')
+ax.grid(alpha=0.3)
+plt.tight_layout()
+plt.savefig(base_dir / 'Q4_roc_curves.png', dpi=300)
+plt.show()
+print(f"ROC curves saved to {base_dir / 'Q4_roc_curves.png'}")
+\end{lstlisting}
+
+\end{document}

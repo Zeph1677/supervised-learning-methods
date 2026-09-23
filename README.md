@@ -66,5 +66,6 @@ materials, and supporting files used during the course.
 
 ## About
 
-Applied statistical learning projects: reproducible experiments in
-classification, regression, model selection, robustness, and evaluation.
+STAT3006 Statistical Learning projects. Includes A1 (k-NN, cross-validation,
+and decision trees), A2 (logistic regression and fraud detection), and A3
+(robust regression and housing prediction).

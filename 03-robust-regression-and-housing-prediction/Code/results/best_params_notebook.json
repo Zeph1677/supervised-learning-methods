@@ -1,0 +1,41 @@
+{
+  "KRR_linear": {
+    "alpha": 0.01
+  },
+  "KRR_rbf": {
+    "alpha": 0.01,
+    "gamma": 0.05
+  },
+  "KRR_poly": {
+    "alpha": 0.01,
+    "degree": 3,
+    "gamma": 0.01
+  },
+  "KLAD_linear": {
+    "C": 31.25
+  },
+  "KLAD_rbf": {
+    "C": 31.25,
+    "gamma": 0.1
+  },
+  "KLAD_poly": {
+    "C": 31.25,
+    "degree": 3,
+    "gamma": 0.5
+  },
+  "SVR_linear": {
+    "C": 31.25,
+    "epsilon": 5739.92
+  },
+  "SVR_rbf": {
+    "C": 31.25,
+    "epsilon": 40179.44,
+    "gamma": 0.1
+  },
+  "SVR_poly": {
+    "C": 31.25,
+    "degree": 3,
+    "epsilon": 5739.92,
+    "gamma": 0.5
+  }
+}

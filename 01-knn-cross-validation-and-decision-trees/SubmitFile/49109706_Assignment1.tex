@@ -1,0 +1,618 @@
+\documentclass[10pt,a4paper]{article}
+
+% Your detail and answers are entered after the preamble
+
+%% PREAMBLE: Do not remove any commands %%
+%=========================================
+\newcommand*\CourseCode{STAT3006} 
+\newcommand*\CourseName{Statistical Learning} 
+\newcommand*\Session{Semester 1, 2026} 
+\newcommand*\Title{Assignment 01}
+
+\title{\CourseCode\ \CourseName\ (\Session)\\
+\Title }%-- \textbf{Report Template}}
+\author{}
+\date{} % keep this blank
+
+\usepackage{graphicx,amssymb,caption,amsmath}
+%\usepackage{minted} % For including pretty code
+\usepackage{listings}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{geometry}
+\geometry{margin=13mm, bottom=20mm}
+\usepackage{titling}
+\setlength{\droptitle}{-2cm}
+\lstset{
+	language=Python,
+	basicstyle=\ttfamily\small,
+	frame=single,
+	breaklines=true,
+	columns=fullflexible,
+	showstringspaces=false
+}
+
+\begin{document}
+\maketitle
+\vspace{-30mm}
+
+
+%% ENTER YOUR DETAILS HERE %%
+%=============================
+\section*{Name: Haoyun Jiang% Your name here
+}
+\section*{Student ID: 49109706% Your SID number here
+}
+\section*{Student email: haoyun.jiang@student.uq.edu.au % Your email address
+}
+
+\noindent
+Note: Please enter the name, student ID number and student email to reflect your identity. When submitting to Gradescope, ensure you mark the start of each question. 
+
+\medskip\hrule
+
+%% ENTER YOUR ANSWERS BELOW %%
+%=============================
+\bigskip\noindent
+\textbf{Question 1: The Anatomy of Distance in High Dimensions}
+
+\textbf{High-Dimensional Distance Analysis}
+
+\textbf{(a) CLT and Delta Method for $D_d$}
+
+Let $x = (x_1, \ldots, x_d)^\top$, $y = (y_1, \ldots, y_d)^\top \in \mathbb{R}^d$. For each coordinate $j = 1, \ldots, d$:
+\begin{itemize}
+	\item $x_j$ and $y_j$ are independent;
+	\item $(x_j, y_j)$ are independent across $j$;
+	\item All coordinates are IID.
+\end{itemize}
+
+Define $z_j = |x_j - y_j|^p$, so $z_1, \ldots, z_d$ are IID with $\mathbb{E}[z_j] = \mu_z$, $\mathrm{Var}(z_j) = \sigma_z^2$.
+
+Let $S_d = \sum_{j=1}^d z_j$, and $D_d = (S_d)^{1/p}$.
+
+\textbf{Step 1: CLT for $S_d$}
+
+By the Central Limit Theorem (CLT):
+\begin{align*}
+	S_d &\approx N(d\mu_z, d\sigma_z^2)
+\end{align*}
+
+\textbf{Step 2: Delta Method for $D_d$}
+
+$D_d = g(S_d)$, where $g(s) = s^{1/p}$.
+
+By the Delta Method:
+\begin{align*}
+	\mathrm{Var}(D_d) &\approx [g'(d\mu_z)]^2 \cdot \mathrm{Var}(S_d) \\
+	g'(s) &= \frac{1}{p} s^{1/p - 1} \\
+	g'(d\mu_z) &= \frac{1}{p} (d\mu_z)^{1/p - 1}
+\end{align*}
+
+So,
+\begin{align*}
+	\mathrm{Var}(D_d) &\approx \left[ \frac{1}{p} (d\mu_z)^{1/p - 1} \right]^2 d\sigma_z^2 \\
+	\mathrm{std}(D_d) &\approx \frac{1}{p} (d\mu_z)^{1/p - 1} \sqrt{d}\sigma_z
+\end{align*}
+
+The expectation:
+\begin{align*}
+	\mathbb{E}[D_d] &\approx (d\mu_z)^{1/p}
+\end{align*}
+
+\textbf{(b) Contrast Ratio and Suitability for k-NN}
+
+Consider the ratio:
+\begin{align*}
+	\frac{\mathrm{std}(D_d)}{\mathbb{E}[D_d]} &\approx \frac{\frac{1}{p} (d\mu_z)^{1/p - 1} \sqrt{d}\sigma_z}{(d\mu_z)^{1/p}} \\
+	&= \frac{1}{p} \frac{\sigma_z}{\mu_z} d^{-1/2}
+\end{align*}
+
+As $d \to \infty$, $\frac{\mathrm{std}(D_d)}{\mathbb{E}[D_d]} \to 0$, meaning the contrast between nearest and farthest points vanishes.
+
+For $p=1$ (Manhattan norm), the convergence is slower, so the distance distribution remains more spread out, making k-NN more effective at distinguishing neighbors. For $p=2$ (Euclidean norm), the ratio shrinks faster, and distances concentrate, reducing k-NN effectiveness.
+
+\textbf{Conclusion:} The Manhattan norm ($\ell_1$) is more suitable for k-NN in high dimensions because it preserves greater contrast between distances, improving neighbor discrimination.
+
+\newpage\noindent
+\textbf{Question 2: k-NN Classification and Cross-Validation}
+
+\textbf{(a) Numerically Estimating TestErr(k) for k = 1, ..., 200}
+
+Using the provided data generation function with $n = 500$ training samples and $m = 10,000$ test samples, I trained $k$-NN classifiers for $k = 1, 2, \ldots, 200$ and computed the test misclassification error. Key results:
+\begin{itemize}
+	\item At $k=1$: TestErr$(1) = 0.3306$
+	\item At $k=44$: TestErr$(44) = 0.2211$ (minimum)
+	\item At $k=200$: TestErr$(200) = 0.3166$
+\end{itemize}
+
+\textbf{(b) Computing 5-Fold Cross-Validation Error}
+
+Using 5-fold cross-validation on the training set, I estimated CV$(k)$ for the same range of $k$. Key results:
+\begin{itemize}
+	\item At $k=1$: CV$(1) = 0.3640$
+	\item At $k=30$: CV$(30) = 0.2200$ (minimum)
+	\item At $k=200$: CV$(200) = 0.3100$
+\end{itemize}
+
+\textbf{(c) Comparison Plot}
+
+The figure below displays both the test error and cross-validation error curves:
+
+\begin{center}
+	\includegraphics[width=0.85\textwidth]{../SubmitFile/figures/question2_plot.png}
+\end{center}
+
+\textbf{(d) Comparison of CV Estimate to True Test Error}
+
+\begin{enumerate}
+    \item \textbf{Overall trend:} The CV curve follows the test-error curve quite closely. Their correlation is $r = 0.9537$, which shows a strong positive relationship.
+
+    \item \textbf{Best $k$:} The best $k$ from CV is 30, while the best $k$ from test error is 44. Although they are not exactly the same, both are in the low-error region ($k \approx 30$--50), so the selected model complexity is very similar.
+
+    \item \textbf{Slight overestimation:} On average, CV is a bit higher than the test error (mean CV error $\approx 0.2726$ vs. mean test error $\approx 0.2638$). This is reasonable because each CV model is trained on fewer samples in each fold, so the estimate is often slightly conservative.
+
+    \item \textbf{Practical takeaway:} Since the two curves are close and highly correlated, 5-fold CV works well for choosing $k$ when a true test set is not available.
+\end{enumerate}
+\textbf{(e) Comments on k-NN Performance}
+
+\begin{enumerate}
+    \item \textbf{Predictive performance:} The error curve is clearly U-shaped as $k$ changes. When $k$ is very small (e.g., 1--10), the model is sensitive to noise and tends to overfit, so the error is relatively high. When $k$ is very large (e.g., $>100$), the model becomes too smooth and underfits, so the error also rises. In this experiment, a moderate $k$ (around 30--50) gives the best generalization performance, which matches the usual bias-variance trade-off in $k$-NN.
+    
+    \item \textbf{Compute time:} The training stage of $k$-NN is fast because it mainly stores the training data. The main computational cost is at prediction time: for each query point, distances to many training samples must be computed, and then the $k$ nearest neighbors are selected. As $k$ increases, neighbor voting is slightly more expensive, although distance computation over all training points remains the dominant cost.
+    
+    \item \textbf{Storage:} $k$-NN is a memory-based method, so its storage requirement is relatively high compared with parametric models. It needs to keep almost all training features and labels, so memory usage grows approximately linearly with both sample size $n$ and feature dimension $d$.
+    
+    \item \textbf{Practical implication:} For this dataset, selecting $k$ by 5-fold CV gives a value close to the test-optimal range, so CV provides a good balance between accuracy and robustness in model selection. However, even with a well-chosen $k$, $k$-NN can still be expensive at prediction time and memory-demanding on large datasets.
+\end{enumerate}
+\textbf{Code Snippet Used for Question 2}
+
+% 第一部分代码
+\begin{lstlisting}
+import numpy as np
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.model_selection import cross_val_score
+
+# Generate data function from assignment
+def generate_data(n):
+    X = np.random.uniform(-3, 3, (n, 2))
+    # True nonlinear boundary (circle)
+    r = np.sqrt(X[:, 0]**2 + X[:, 1]**2)
+    y = (r > 1.5).astype(int)
+    # Add strong label noise (20%)
+    noise_idx = np.random.choice(n, int(0.2 * n), replace=False)
+    y[noise_idx] = 1 - y[noise_idx]
+    return X, y
+
+np.random.seed(0)
+X_train, y_train = generate_data(500)
+X_test, y_test = generate_data(10000)
+
+# (a) Numerically estimate TestErr(k) for k = 1,...,200
+k_values = np.arange(1, 201)
+test_errors = []
+
+for k in k_values:
+    knn = KNeighborsClassifier(n_neighbors=k)
+    knn.fit(X_train, y_train)
+    y_pred = knn.predict(X_test)
+    test_err = np.mean(y_pred != y_test)
+    test_errors.append(test_err)
+
+test_errors = np.array(test_errors)
+
+# (b) Computing 5-fold CV error
+cv_errors = []
+for k in k_values:
+    knn = KNeighborsClassifier(n_neighbors=k)
+    scores = cross_val_score(knn, X_train, y_train, cv=5)
+    cv_errors.append(1 - scores.mean())
+cv_errors = np.array(cv_errors)
+
+# Save data to file for later plotting
+np.savez('Code/question2_data.npz', k_values=k_values, test_errors=test_errors, cv_errors=cv_errors)
+
+# (d) Analysis - Compare CV to Test Error
+print("\n===== Simple Analysis =====")
+print("Best k (Test Error):", np.argmin(test_errors)+1, "Error:", np.min(test_errors))
+print("Best k (CV Error):", np.argmin(cv_errors)+1, "Error:", np.min(cv_errors))
+
+print("\nk   TestErr   CVErr   Diff")
+for k in [1,5,10,20,50,100,150,200]:
+    print(f"{k:3d}  {test_errors[k-1]:.4f}  {cv_errors[k-1]:.4f}  {cv_errors[k-1]-test_errors[k-1]:.4f}")
+
+cor = np.corrcoef(test_errors, cv_errors)[0,1]
+print("Correlation between Test and CV error:", round(cor,4))
+
+print("\nSome observations:")
+print("- Small k: low bias, high variance. Test error at k=1:", round(test_errors[0],4))
+print("- Large k: high bias, low variance. Test error at k=200:", round(test_errors[199],4))
+print("- CV curve is similar to test error curve, so CV is useful for model selection.")
+print("- Data has 20% label noise, so best k is not too large.")
+
+\end{lstlisting}
+
+% 第二部分代码
+\begin{lstlisting}
+import numpy as np
+import matplotlib.pyplot as plt
+
+data = np.load('Code/question2_data.npz')
+k = data['k_values']
+test_err = data['test_errors']
+cv_err = data['cv_errors']
+
+plt.plot(k, test_err, label='Test Error')
+plt.plot(k, cv_err, label='CV Error')
+
+best_k_test = np.argmin(test_err) + 1
+best_k_cv = np.argmin(cv_err) + 1
+plt.plot(best_k_test, test_err[best_k_test-1], 'bo', label=f'Best k(Test)={best_k_test}')
+plt.plot(best_k_cv, cv_err[best_k_cv-1], 'rs', label=f'Best k(CV)={best_k_cv}')
+
+plt.xlabel('k')
+plt.ylabel('Error')
+plt.title('kNN Test/CV Error')
+plt.legend()
+plt.grid(True)
+plt.savefig('Code/question2_plot.png')
+print('Plot saved as question2_plot.png')
+plt.show()
+
+\end{lstlisting}
+
+\newpage\noindent
+\textbf{Question 3: Approximation and Stability of Decision Trees}
+
+\textbf{(a) Approximating a Diagonal Boundary}
+
+Let the Bayes region for class 1 be
+\[
+\mathcal{A} = \{(x_1,x_2)\in [0,1]^2: x_2 > x_1\},
+\]
+whose boundary is the diagonal line $x_2=x_1$.
+
+\textbf{(i) Why depth-1 is poor.}
+
+A depth-1 CART tree makes exactly one axis-aligned split, either $x_1\le t$ (vertical line) or $x_2\le t$ (horizontal line). So its decision boundary is one vertical/horizontal line, producing two rectangles. But the Bayes boundary is diagonal. Geometrically, no single vertical/horizontal line can align with the diagonal, so one large triangular region is always misclassified. Hence depth-1 has large irreducible approximation error.
+
+\textbf{(ii) Depth lower bound for error $\varepsilon$.}
+
+For an axis-aligned tree of depth $d$, the number of leaves is at most
+\[
+L \le 2^d.
+\]
+Any such tree induces a piecewise-constant region that can approximate $\mathcal{A}$ by a staircase-type union of rectangles. Let the staircase have $m$ vertical steps ($m\le L$). Write step widths as $w_1,\dots,w_m$ with $w_i>0$ and $\sum_{i=1}^m w_i=1$.
+
+Within each strip, the best constant height approximation to the diagonal gives area error at least $\frac{1}{2}w_i^2$. Therefore total symmetric-difference area satisfies
+\[
+\operatorname{Err} \ge \frac12\sum_{i=1}^m w_i^2.
+\]
+By Cauchy (or Jensen),
+\[
+\sum_{i=1}^m w_i^2 \ge \frac{(\sum_i w_i)^2}{m}=\frac1m,
+\]
+so
+\[
+\operatorname{Err} \ge \frac{1}{2m} \ge \frac{1}{2L} \ge \frac{1}{2\cdot 2^d}.
+\]
+If we require $\operatorname{Err}\le \varepsilon$, then necessarily
+\[
+\frac{1}{2\cdot 2^d} \le \varepsilon
+\quad\Longrightarrow\quad
+2^d \ge \frac{1}{2\varepsilon}
+\quad\Longrightarrow\quad
+d \ge \log_2\!\left(\frac{1}{2\varepsilon}\right).
+\]
+Hence
+\[
+d \ge C\log(1/\varepsilon)
+\]
+for some constant $C>0$ (e.g. $C=1/\log 2$ up to additive constants), i.e. required depth grows on the order of $O(\log(1/\varepsilon))$.
+
+\textbf{(b) Instability of Trees}
+
+\textbf{(i) Why a tiny perturbation can drastically change a tree.}
+
+CART is trained in a greedy way: at each node, it chooses the split that gives the largest impurity reduction among many candidate thresholds. Because of this, even a very small change in one observation can change which split is selected at a node (especially when several candidates perform similarly). If an early split changes, the data sent to later child nodes also changes, and this effect can propagate through the rest of the tree-building process. As a result, the final tree structure and predictions over large regions can be quite different.
+
+\textbf{(ii) Why k-NN is usually more stable.}
+
+k-NN does not build a global recursive partition of the feature space. If one training observation is slightly changed, only query points for which that observation enters or leaves the local set of $k$ nearest neighbors are affected. So the influence is usually local (mainly near Voronoi boundaries) and often limited, especially when $k$ is moderate or large. Therefore, under small perturbations, k-NN is generally more stable than a single decision tree.
+
+\textbf{(c) Statistical Consistency of Fixed-Depth Trees}
+
+In general, the answer is \textbf{no}: a decision tree with fixed depth is not universally statistically consistent.
+
+The key reason is that fixed depth corresponds to a fixed-capacity hypothesis class (with at most $2^d$ leaves and axis-aligned piecewise-constant decision boundaries). As $n\to\infty$, the estimation error within this class may go to zero, but the approximation error to the Bayes classifier does not necessarily vanish. For example, for a diagonal boundary such as $x_2=x_1$, any fixed-depth axis-aligned tree still has a strictly positive approximation gap. Therefore, its risk converges to the best achievable risk in this restricted class, which is not guaranteed to equal the Bayes risk.
+
+So, to obtain consistency, model complexity usually needs to grow with $n$ (for example, increasing tree depth or number of leaves under suitable regularity conditions).
+
+\newpage\noindent
+\textbf{Question 4: Cost-complexity Pruning for Decision Trees}
+
+\textbf{(a) Why a fully grown tree can have $R_n(T)=0$}
+
+If we grow a classification tree until each leaf contains exactly one training observation, then each leaf is pure (its label is exactly that observation's label). Therefore the fitted tree predicts every training point correctly, so
+\[
+R_n(T)=\frac{1}{n}\sum_{i=1}^n \mathbf{1}\{\hat f_T(x_i)\neq y_i\}=0.
+\]
+
+\textbf{(b) Why this does not imply small test error}
+
+Zero training error only means interpolation of the training sample. A very deep tree has high variance and can fit noise/idiosyncrasies in the sample, so its generalization error can still be large. In other words, $R_n(T)$ can be small while test error remains high (overfitting).
+
+\textbf{(c) Why $\alpha\to\infty$ gives a single-leaf tree}
+
+Cost-complexity objective is
+\[
+R_\alpha(T)=R_n(T)+\alpha|T|, \qquad \alpha\ge 0.
+\]
+For any tree, $|T|\ge 1$. As $\alpha\to\infty$, the penalty term $\alpha|T|$ dominates $R_n(T)\in[0,1]$. Hence minimizing $R_\alpha(T)$ is asymptotically equivalent to minimizing $|T|$, whose minimum is achieved at $|T|=1$ (the stump with no split, i.e., a single leaf). So the minimizer converges to the single-leaf tree.
+
+\textbf{(d) Why increasing $\alpha$ trades variance for bias}
+
+Larger $\alpha$ penalizes complexity more strongly, so the selected tree has fewer leaves and smoother decision boundaries.
+\begin{itemize}
+	\item Variance decreases: simpler trees are less sensitive to sample fluctuations.
+	\item Bias increases: overly simple partitions underfit nonlinear structure.
+\end{itemize}
+Thus increasing $\alpha$ performs the standard variance-bias tradeoff.
+
+\textbf{(e) Empirical pruning path on noisy nonlinear data}
+
+Using the exact setup in the question:
+\begin{itemize}
+	\item Data: \texttt{make\_moons(n\_samples=1000, noise=0.5, random\_state=0)}
+	\item Split: 50\% train / 50\% test with \texttt{random\_state=0}
+	\item Model: \texttt{DecisionTreeClassifier} and \texttt{cost\_complexity\_pruning\_path}
+\end{itemize}
+
+Numerical summary from the pruning path:
+\begin{itemize}
+	\item Number of candidate $\alpha$ values: $33$
+	\item Fully grown tree ($\alpha=0$): leaves $=98$, train error $=0.0000$, test error $=0.2860$
+	\item Best test error: $0.1960$ at $\alpha=0.00536646$ with $6$ leaves
+	\item Extreme pruning (largest $\alpha=0.14892285$): leaves $=1$, train error $=0.4920$, test error $=0.5080$
+\end{itemize}
+
+The first plot shows that training error increases monotonically as $\alpha$ grows (tree is pruned more). Test error first decreases (variance reduction), reaches a minimum at intermediate complexity, then increases again (bias dominates). The second plot confirms that leaf count decreases sharply with $\alpha$, linking model complexity directly to this bias-variance pattern.
+
+\begin{center}
+	\includegraphics[width=0.85\textwidth]{../SubmitFile/figures/question4_error_vs_alpha.png}
+\end{center}
+
+\begin{center}
+	\includegraphics[width=0.85\textwidth]{../SubmitFile/figures/question4_leaves_vs_alpha.png}
+\end{center}
+
+\textbf{Code Snippet Used for Question 4}
+
+\begin{lstlisting}
+def misclassification_error(y_true, y_pred):
+    return np.mean(y_true != y_pred)
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_moons
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+def err(y1, y2):
+    return np.mean(y1 != y2)
+
+X, y = make_moons(n_samples=1000, noise=0.5, random_state=0)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.5, random_state=0)
+
+tree = DecisionTreeClassifier(random_state=0)
+tree.fit(X_train, y_train)
+path = tree.cost_complexity_pruning_path(X_train, y_train)
+ccp_alphas = path.ccp_alphas
+
+train_err = []
+test_err = []
+leaves = []
+for a in ccp_alphas:
+    clf = DecisionTreeClassifier(random_state=0, ccp_alpha=a)
+    clf.fit(X_train, y_train)
+    train_err.append(err(y_train, clf.predict(X_train)))
+    test_err.append(err(y_test, clf.predict(X_test)))
+    leaves.append(clf.get_n_leaves())
+train_err = np.array(train_err)
+test_err = np.array(test_err)
+leaves = np.array(leaves)
+best = np.argmin(test_err)
+
+print("alphas:", len(ccp_alphas))
+print("full tree leaves:", leaves[0], "train error:", train_err[0], "test error:", test_err[0])
+print("best alpha:", ccp_alphas[best], "best test error:", test_err[best], "leaves:", leaves[best])
+print("most pruned leaves:", leaves[-1], "train error:", train_err[-1], "test error:", test_err[-1])
+
+np.savez("Code/question4_data.npz", ccp_alphas=ccp_alphas, train_err=train_err, test_err=test_err, leaves=leaves, best=best)
+
+plt.figure()
+plt.plot(ccp_alphas, train_err, label="Train Error")
+plt.plot(ccp_alphas, test_err, label="Test Error")
+plt.scatter(ccp_alphas[best], test_err[best], color="red", label="Best Test Error")
+plt.xscale("log")
+plt.xlabel("ccp_alpha")
+plt.ylabel("Error")
+plt.title("Error vs ccp_alpha")
+plt.legend()
+plt.savefig("Code/question4_error_vs_alpha.png")
+
+plt.figure()
+plt.plot(ccp_alphas, leaves, label="Leaves", color="purple")
+plt.xscale("log")
+plt.xlabel("ccp_alpha")
+plt.ylabel("Leaves")
+plt.title("Leaves vs ccp_alpha")
+plt.savefig("Code/question4_leaves_vs_alpha.png")
+
+print("Saved: question4_data.npz, question4_error_vs_alpha.png, question4_leaves_vs_alpha.png")
+
+\end{lstlisting}
+
+\newpage\noindent
+\textbf{Question 5: Bayesian Linear Regression}
+
+Consider
+\[
+y = X\theta + \varepsilon, \qquad \varepsilon\sim N(0,\sigma^2 I_n), \qquad
+\theta\sim N(0,\tau^2 I_p),
+\]
+with $X\in\mathbb{R}^{n\times p}$ full column rank and $\sigma^2$ known.
+
+By Gaussian conjugacy, the posterior is
+\[
+\theta\mid y \sim N(m_n,\Sigma_n),
+\]
+where
+\[
+\Sigma_n^{-1} = \frac{1}{\sigma^2}X^\top X + \frac{1}{\tau^2}I_p,
+\qquad
+m_n = \Sigma_n\frac{1}{\sigma^2}X^\top y.
+\]
+Equivalently,
+\[
+\Sigma_n = \left(\frac{1}{\sigma^2}X^\top X + \frac{1}{\tau^2}I_p\right)^{-1},
+\qquad
+m_n = \left(X^\top X + \frac{\sigma^2}{\tau^2}I_p\right)^{-1}X^\top y.
+\]
+
+\textbf{(a) Regime $\tau^2 \to \infty$}
+
+When $\tau^2 \to \infty$, we have $1/\tau^2 \to 0$. Hence
+\[
+\Sigma_n \to \left(\frac{1}{\sigma^2}X^\top X\right)^{-1}
+= \sigma^2(X^\top X)^{-1},
+\]
+and
+\[
+m_n \to (X^\top X)^{-1}X^\top y = \hat\theta_{\mathrm{OLS}}.
+\]
+
+Interpretation: as $\tau^2$ becomes very large, the prior is very flat (almost non-informative), so the posterior is mainly determined by the data likelihood. Therefore, the posterior mean approaches the OLS estimator, and the posterior covariance approaches the usual Gaussian linear-model covariance around OLS.
+
+\textbf{(b) Regime $\tau^2 \to 0$}
+
+\textbf{Result:} As $\tau^2 \to 0$, we get
+\[
+m_n \to 0_p, \qquad \Sigma_n \to 0_{p\times p}.
+\]
+
+From
+\[
+\Sigma_n^{-1} = \frac{1}{\sigma^2}X^\top X + \frac{1}{\tau^2}I_p,
+\]
+when $\tau^2 \to 0$, the term $\frac{1}{\tau^2}I_p \to \infty$ and dominates, so $\Sigma_n^{-1}$ becomes very large and therefore $\Sigma_n \to 0$.
+
+Also,
+\[
+m_n = \left(X^\top X + \frac{\sigma^2}{\tau^2}I_p\right)^{-1}X^\top y.
+\]
+Since $\frac{\sigma^2}{\tau^2}I_p$ dominates $X^\top X$ as $\tau^2 \to 0$, the inverse term goes to $0$, hence $m_n \to 0$.
+
+So in this regime, the prior is very concentrated at zero, and the posterior is almost completely controlled by the prior rather than the data.
+
+\textbf{Connection to ridge form.}
+
+The posterior mean can be written as
+\[
+m_n = \arg\min_\theta \left\{\frac{1}{2\sigma^2}\|y-X\theta\|_2^2 + \frac{1}{2\tau^2}\|\theta\|_2^2\right\},
+\]
+so $\lambda=\sigma^2/\tau^2$ is the ridge penalty strength. Therefore:
+\begin{itemize}
+	\item $\tau^2\to\infty$ corresponds to $\lambda\to 0$ (no shrinkage, OLS);
+	\item $\tau^2\to 0$ corresponds to $\lambda\to\infty$ (complete shrinkage to zero).
+\end{itemize}
+
+\newpage\noindent
+\textbf{Question 6: Logistic Regression and Perfect Separation Paradox}
+
+Let $s_i = 2y_i-1\in\{-1,+1\}$ and logistic link $\sigma(t)=\frac{1}{1+e^{-t}}$.  
+For data $(x_i,y_i)_{i=1}^n$, the log-likelihood is
+\[
+\ell(\theta)
+= \sum_{i=1}^n \Big[y_i\log\sigma(x_i^\top\theta)+(1-y_i)\log(1-\sigma(x_i^\top\theta))\Big]
+= -\sum_{i=1}^n \log\big(1+e^{-s_i x_i^\top\theta}\big).
+\]
+
+\textbf{(a) Why the MLE does not exist under perfect separation}
+
+Perfect separation means there exists some $\theta^\star$ such that
+\[
+s_i x_i^\top\theta^\star > 0,\qquad i=1,\dots,n.
+\]
+Now consider the direction $\theta_t=t\theta^\star$ with $t>0$. For each $i$,
+\[
+s_i x_i^\top\theta_t = t\,s_i x_i^\top\theta^\star \to \infty,
+\]
+so each log-likelihood term satisfies
+\[
+-\log\big(1+e^{-s_i x_i^\top\theta_t}\big) \uparrow 0.
+\]
+Therefore,
+\[
+\ell(\theta_t) \uparrow 0 \quad \text{as } t\to\infty.
+\]
+However, for any finite $\theta$, every term is strictly negative, so $\ell(\theta)<0$. Hence
+\[
+\sup_\theta \ell(\theta)=0,
+\]
+but this value is never achieved at any finite parameter. This means a finite MLE does not exist, and the optimizer pushes $\|\hat\theta\|$ to infinity along a separating direction.
+
+Intuitively, under perfect separation, the model can always increase the likelihood by pushing predicted probabilities closer to 1 for one class and 0 for the other, which requires coefficients with larger and larger magnitude.
+
+\textbf{(b) Why regularization gives a finite solution}
+
+With ridge regularization, maximize
+\[
+\ell_\lambda(\theta)=\ell(\theta)-\frac{\lambda}{2}\|\theta\|_2^2,\qquad \lambda>0.
+\]
+Equivalent minimization form:
+\[
+\min_\theta\; \Big[-\ell(\theta)+\frac{\lambda}{2}\|\theta\|_2^2\Big].
+\]
+The quadratic penalty is coercive (goes to $\infty$ as $\|\theta\|\to\infty$ in minimization form), so it prevents divergence. Also, adding $\frac{\lambda}{2}\|\theta\|_2^2$ makes the objective strongly convex (equivalently, $\ell_\lambda$ is strictly concave), yielding a unique finite optimizer.
+
+Effects of regularization:
+\begin{itemize}
+	\item Coefficients are shrunk toward zero and remain finite even under separation.
+	\item Predicted probabilities stay away from exact 0/1, improving numerical stability.
+	\item Training likelihood is no longer pushed to its unregularized supremum (0), but variance is reduced and out-of-sample generalization is typically better.
+\end{itemize}
+
+\newpage\noindent
+\textbf{Appendix/References} (Include references and usage of Generative AI on the last page)
+
+\textbf{References}
+
+\begin{enumerate}
+\item Hastie, T., Tibshirani, R., \& Friedman, J. (2009). \textit{The Elements of Statistical Learning} (2nd ed.). Springer.
+\item James, G., Witten, D., Hastie, T., \& Tibshirani, R. (2021). \textit{An Introduction to Statistical Learning} (2nd ed.). Springer.
+\item Murphy, K. P. (2012). \textit{Machine Learning: A Probabilistic Perspective}. MIT Press.
+\item Bishop, C. M. (2006). \textit{Pattern Recognition and Machine Learning}. Springer.
+\item Scikit-learn Developers. (2026). \textit{scikit-learn documentation}. \texttt{https://scikit-learn.org/stable/}
+\item Lecture notes and tutorial materials for STAT3006/7305 (Semester 1, 2026), The University of Queensland.
+\item GitHub. (2026). \textit{GitHub Copilot} [Large language model]. \texttt{https://github.com/features/copilot}
+\item OpenAI. (2026). \textit{ChatGPT} [Large language model]. \texttt{https://chatgpt.com/}
+\end{enumerate}
+
+\textbf{Acknowledgement of Generative AI Use}
+
+Yes. AI tools were used to assist in drafting and editing parts of this assignment.
+
+\begin{center}
+\begin{tabular}{|p{2.6cm}|p{3.6cm}|p{5.2cm}|p{2.1cm}|p{1.8cm}|}
+\hline
+\textbf{Tool} & \textbf{Use} & \textbf{Prompt(s)} & \textbf{Section} & \textbf{Date} \\
+\hline
+GitHub Copilot (GPT-5.3-Codex) & Editing wording and structure; checking explanation clarity & ``Improve wording and structure of my answer while keeping statistical meaning unchanged.'' & Q1, Q3, Q4 and appendix & Mar 2026 \\
+\hline
+GitHub Copilot (GPT-5.3-Codex) & Drafting Python/LaTeX snippets and formatting support & ``Help draft code for k-NN/CV and pruning plots; help format LaTeX sections and references.'' & Q2, Q4, Appendix & Mar 2026 \\
+\hline
+\end{tabular}
+\end{center}
+
+All mathematical reasoning, code execution, numerical outputs, figure generation, and final verification were completed and validated by me before submission.
+
+\end{document}

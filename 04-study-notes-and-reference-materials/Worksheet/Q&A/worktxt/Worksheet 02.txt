@@ -1,0 +1,141 @@
+STAT3006/7305: Worksheet 02
+1. Bias–Variance Decomposition
+(a) Let h be a random estimator of a deterministic target h?. Assume expectations are
+taken with respect to the randomness in h. Show that
+E[(h−h?)2] = Var(h)+(E[h]−h?)2.
+(b) In the lecture, we saw that for a fixed test point x , the regression tree estimator
+0
+f(n)(x ) satisfies the conditional bias–variance decomposition
+0
+(cid:20)(cid:16) (cid:17)2 (cid:21) (cid:20)
+E f(n)(x )−f?(x ) = E Var(f(n)(x ) | R(n)(x ))
+0 0 0 0
+(cid:21)
++(E[f(n)(x ) | R(n)(x )]−f?(x ))2 . (1)
+0 0 0
+Here R(n)(x ) denotes the random region (e.g. the leaf of the tree) containing x ,
+0 0
+whose randomness arises from the training data. Thus (1) can be interpreted as
+the usual bias–variance decomposition applied conditionally on the random region,
+and then averaged over the randomness of the training sample.
+Use the bias–variance decomposition to prove (1).
+Hint. Define
+h (cid:44) f(n)(x ), h? (cid:44) f?(x ),
+0 0
+and apply the laws of total expectation and total variance with respect to the
+random region R(n)(x ) (see Appendix A).
+0
+1
+2. Entropy and Information Gain in Decision Trees
+Decision trees are widely used classification models that recursively partition the input
+space. At each node of the tree, the algorithm chooses a split of the data that makes the
+resulting subsets as pure as possible, meaning that observations in each subset mostly
+belong to a single class.
+To quantify the purity of a node, decision tree algorithms use an impurity measure. One
+of the most common measures is entropy, which originates from information theory.
+Intuitively, entropy measures the uncertainty or disorder in a set of class labels:
+• If all observations belong to the same class, the node is perfectly pure and entropy
+is 0.
+• If the classes are evenly mixed, entropy is large.
+In a classification problem with C classes and dataset D, suppose we evaluate a split of
+D into two subsets D and D based on some feature and threshold.
+L r
+(a) Read Appendix B. Define the entropy of the class labels in D before the split and
+the conditional entropy after the split.
+(b) Show that the information gain of a split can be written as
+|R |
+IG = Entropy(parent)− X child Entropy(child).
+|R |
+child parent
+Explain why maximizing information gain is equivalent to minimizing the weighted
+post-split entropy.
+(c) Consider a binary classification problem with two classes: Positive and Negative.
+A node contains 10 observations:
+6 Positive, 4 Negative.
+A candidate split produces the following subsets:
+D : (4 Positive, 1 Negative), D : (2 Positive, 3 Negative).
+L r
+Compute:
+(i) the entropy of the parent node,
+(ii) the entropy of each child node,
+(iii) the conditional entropy after the split,
+(iv) the information gain of the split.
+Interpret the result.
+2
+A Law of Total Expectation and Law of Total Variance.
+Let X and Y be random variables.
+Law of Total Expectation. The expectation of a random variable can be computed by
+first conditioning on another variable and then averaging:
+h i
+E[X] = E E[X | Y] .
+This identity states that the overall mean of X equals the average of its conditional means.
+Law of Total Variance. The variance of X can be decomposed into the expected condi-
+tional variance plus the variance of the conditional mean:
+h i (cid:16) (cid:17)
+Var(X) = E Var(X | Y) +Var E[X | Y] .
+The first term measures the variability of X within each value of Y, while the second term
+measures how the conditional means vary across different values of Y.
+These identities are frequently used in statistical learning theory to separate sources of
+randomness, for example when analysing estimators that depend on random training data.
+B Entropy and Information Gain
+Entropy
+Entropy is a concept originating in information theory that measures the uncertainty or
+disorder ofarandomvariable. ItwasintroducedbyClaudeShannoninhisfoundationalwork
+on communication theory and is widely used in machine learning to quantify the impurity
+of class labels in a dataset. Suppose a categorical random variable y can take C possible
+values (classes) with probabilities
+C
+p ≥ 0, c = 1,...,C, and X p = 1.
+c c
+c=1
+The entropy of y is defined as
+C
+H(y) = − X p logp .
+c c
+c=1
+The logarithm is typically taken in base 2, in which case entropy is measured in bits. Other
+bases only scale the value by a constant factor.
+Entropy has several useful properties:
+• Non-negativity: H(y) ≥ 0.
+3
+• Minimum entropy: If one class occurs with probability 1, then H(y) = 0. In this
+case there is no uncertainty about the class label.
+• Maximum entropy: Entropy is largest when all classes occur with equal probability,
+i.e., p = 1/C for c = 1,...,C.
+c
+Interpretation. Larger entropy corresponds to greater uncertainty or class mixing. In
+classification problems, entropy therefore provides a natural way to measure how impure a
+set of labels is.
+Conditional Entropy
+If y and s are random variables, the conditional entropy H(y | s) measures the remaining
+uncertainty in y after observing s. It is defined as
+H(y | s) = X p(s0)H(y | s = s0).
+s0
+In the context of decision trees, “s” represents the outcome of a split. For example, a
+binary split divides the dataset into two subsets D and D . If |D| is the total number of
+‘ r
+observations, the conditional entropy becomes
+|D | |D |
+H(y | s) = ‘ H(y | D )+ r H(y | D ).
+‘ r
+|D| |D|
+This quantity represents the expected impurity after performing the split.
+Information Gain
+Decision tree algorithms select splits that reduce uncertainty about the class labels. The
+reduction in entropy produced by a split is called the information gain. Formally,
+IG(y,s) = H(y)−H(y | s).
+This measures how much information about the class label y is obtained by knowing the
+outcome of the split s.
+Role in Decision Trees
+During training, decision tree algorithms evaluate many candidate splits of the form
+x ≤ t,
+j
+4
+where x is a feature and t is a threshold. For each candidate split the information gain
+j
+is computed, and the split with the largest information gain is chosen. Equivalently, the
+algorithm selects the split that minimizes the weighted post-split entropy
+H(y | s).
+This greedy procedure is repeated recursively until a stopping criterion is met, such as
+reaching a maximum depth or obtaining sufficiently pure nodes.
+5

@@ -1,0 +1,101 @@
+STAT3006/7305: Worksheet 07
+1. Gaussian Processes for Classification.
+In class, we studied Gaussian processes (GPs) for regression, where the outputs are real-
+valued and the model remains fully Gaussian. In this setting, the observed data are
+viewed as (possibly noisy) evaluations of an underlying function.
+We now extend this framework to binary classification, where the observed outputs take
+values in {−1,+1}. The key idea is to assume that these discrete labels arise from
+an underlying real-valued function, but are observed only through a coarse (binary)
+measurement of its sign or magnitude. This introduces important conceptual and com-
+putational challenges, since the observations are no longer Gaussian.
+Let f(x) be an unknown real-valued function with a Gaussian process prior:
+f(x) ∼ GP(0,k(x,x0)).
+At each input x , we do not directly observe f(x ). Instead, we observe a binary label
+i i
+y ∈ {−1,+1}, which reflects whether the underlying function value is positive or neg-
+i
+ative (possibly with uncertainty). Thus, the labels can be viewed as noisy, discretised
+observations of the latent function f.
+(a) Explain why, in GP classification, we place a GP prior on a latent function f(.)
+rather than directly modeling the observed labels y.
+(b) Let f = [f(x ),...,f(x )]>. Write down the joint prior distribution of f induced
+1 n
+by the GP prior.
+(c) We model the output using the logistic function as:
+1
+p(y = 1 | f ) = σ(f ), σ(z) = .
+i i i 1+e−z
+(i) Write the full likelihood p(y | f) assuming conditional independence of the
+data.
+(ii) Show how the expression simplifies using the encoding y ∈ {−1,+1}.
+i
+1
+(iii) Explain clearly why the posterior p(f | y) is not Gaussian.
+(d) Write the posterior distribution p(f | y) up to proportionality and formulate the
+maximum a posteriori (MAP) optimization problem.
+(e) In practice, GP classification often uses the Laplace approximation, which approx-
+imates the posterior as:
+ˆ
+p(f | y) ≈ N(f,Σ),
+ˆ
+where f is the MAP estimate.
+ˆ
+(i) Explain the role of f in this approximation.
+(ii) Show how the covariance matrix Σ is constructed using a second-order Taylor
+expansion.
+(f) For a test input x , define f = f(x ).
+∗ ∗ ∗
+(i) Find an explicit form for the predictive distribution of f given y under the
+∗
+Laplace approximation. (Hint: For this, the derivations in Appendix A might
+be useful).
+(ii) Explain how to compute the predictive probability p(y = 1 | y) under the
+∗
+Laplace approximation.
+(g) Whatcharacterizesthedecision boundary inGPclassification? Howdoesthechoice
+of kernel k(·,·) affect the geometry and flexibility of this boundary?
+A Integrals of Products of Gaussian Densities
+Consider the integral
+Z
+p(a | b) = p(a | c)p(c | b)dc,
+where
+p(c | b) = N(µ ,Σ ),
+b b
+and for some fixed vector w,
+p(a | c) = N (cid:16) w (cid:124) c,σ2 (cid:17) .
+In this setting, we can derive a closed form for p(a | b).
+Step 1: Conditional representation.
+Conditioned on c, we can write
+a = w (cid:124) c+ε, ε ∼ N(0,σ2),
+2
+where, importantly, we assume that:
+ε ⊥⊥ c | b.
+That is, the noise term ε is conditionally independent of c. Note that the variance σ2 does
+not depend on c. Therefore, the conditional model can be written as a = w>c+ε, where
+ε ∼ N(0,σ2) is independent of c (conditioned on b).
+Step 2: Distribution of the linear term.
+Since c | b ∼ N(µ ,Σ ), and w (cid:124) c is a linear function of c, we have
+b b
+w (cid:124) c | b ∼ N(w (cid:124) µ ,w (cid:124) Σ w).
+b b
+Step 3: Independence and summation.
+From Step 1, a is the sum of two random variables:
+a = w (cid:124) c+ε.
+Conditioned on b:
+• w (cid:124) c is Gaussian,
+• ε is Gaussian,
+• and they are independent (since ε is independent of c).
+Therefore, a | b is the sum of two independent Gaussian random variables.
+Step 4: Result. Since the sum of independent Gaussians is Gaussian, we obtain
+a | b ∼ N (cid:16) w (cid:124) µ , w (cid:124) Σ w+σ2 (cid:17) .
+b b
+Interpretation. The variance decomposes into two components:
+• w (cid:124) Σ w: uncertainty propagated from c,
+b
+• σ2: intrinsic uncertainty in a given c.
+This shows that the integral
+Z
+p(a | c)p(c | b)dc
+canbeevaluatedinclosedformbecauseitcorrespondstopropagatingaGaussiandistribution
+through a linear Gaussian model.
+3

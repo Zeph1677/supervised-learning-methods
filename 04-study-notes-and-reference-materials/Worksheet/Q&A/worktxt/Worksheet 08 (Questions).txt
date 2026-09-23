@@ -1,0 +1,53 @@
+STAT3006/7305: Worksheet 08
+1. (PCA and Eigenfaces)
+In this tutorial, we explore Principal Component Analysis (PCA) on real face images
+and interpret the resulting low-dimensional structure.
+You will use the provided Jupyter notebook to complete the missing implementations
+and answer conceptual questions.
+(a) Load and Visualise the Dataset
+• Load the Olivetti faces dataset using: fetch_olivetti_faces.
+• Display a grid of sample face images.
+• Record:
+– number of samples n
+– image dimension d
+Question: Why is this dataset high-dimensional even though it contains relatively
+few samples?
+(b) Fit PCA Model
+• Fit a PCA model:
+k = 50
+• Compute the total captured variance.
+Question: What do the principal components represent in this context?
+(c) Visualise Eigenfaces
+• Plot the mean face.
+• Visualise the top 10 eigenfaces.
+1
+Question: What types of variation do you observe in the eigenfaces (e.g., lighting,
+pose, identity)?
+(d) Reconstruction Experiment
+• Recall that we can (approximately) reconstruct images from their latent space
+representation as:
+x = µ+Pz ,
+bi i
+where µ ∈ Rd is the mean image, and P ∈ Rd×k is the matrix whose jth column
+is the jth principal component (eigenface in vector form). The vector z ∈ Rk
+i
+denotes the latent representation of the ith image x .
+i
+Reconstruct images using different values of k:
+k ∈ {5,10,25,50,100}.
+• Compare reconstruction quality as a function of k.
+Question: What happens as k increases? Why?
+(e) Plot the cumulative explained variance.
+Question: What does the cumulative explained variance curve tell you about the
+intrinsicdimensionalityofthefacedataset? Howmanyprincipalcomponentswould
+you choose to retain to preserve most of the variance, and why?
+(f) Face Generation (Isotropic Sampling): Usingk = 50, generatenewfacesusing
+x = µ+Pz, z ∼ N(0,I).
+Question: Do these faces look realistic? Why or why not?
+(g) Face Generation from Data Distribution Using k = 50, sample latent vectors
+uniformly from:
+{z }n
+i i=1
+and generate new faces using these samples.
+Question: How do these faces differ from isotropic Gaussian samples?
+2

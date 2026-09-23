@@ -11,7 +11,7 @@ The recommended exploration order is **Project 1 -> Project 2 -> Project 3**.
 
 ### Project 1 - k-NN, Cross-Validation, and Decision Trees
 
-Directory: [01-knn-cross-validation-and-decision-trees/](01-knn-cross-validation-and-decision-trees/)
+Directory: [STAT3006-A1-knn-cross-validation-and-decision-trees/](STAT3006-A1-knn-cross-validation-and-decision-trees/)
 
 Start here for:
 
@@ -19,11 +19,11 @@ Start here for:
 - k-nearest-neighbour classification and five-fold cross-validation; and
 - cost-complexity pruning for decision trees.
 
-More details: [project README](01-knn-cross-validation-and-decision-trees/README.md)
+More details: [project README](STAT3006-A1-knn-cross-validation-and-decision-trees/README.md)
 
 ### Project 2 - Logistic Regression and Fraud Detection
 
-Directory: [02-logistic-regression-and-fraud-detection/](02-logistic-regression-and-fraud-detection/)
+Directory: [STAT3006-A2-logistic-regression-and-fraud-detection/](STAT3006-A2-logistic-regression-and-fraud-detection/)
 
 Start here for:
 
@@ -31,22 +31,22 @@ Start here for:
 - fraud-detection model comparison using logistic regression, k-nearest
   neighbours, random forests, and gradient boosting.
 
-More details: [project README](02-logistic-regression-and-fraud-detection/README.md)
+More details: [project README](STAT3006-A2-logistic-regression-and-fraud-detection/README.md)
 
 ### Project 3 - Robust Regression and Housing Prediction
 
-Directory: [03-robust-regression-and-housing-prediction/](03-robust-regression-and-housing-prediction/)
+Directory: [STAT3006-A3-robust-regression-and-housing-prediction/](STAT3006-A3-robust-regression-and-housing-prediction/)
 
 Start here for:
 
 - robustness analysis with SVR, KRR, and KLAD; and
 - California housing regression, diagnostics, and hyperparameter analysis.
 
-More details: [project README](03-robust-regression-and-housing-prediction/README.md)
+More details: [project README](STAT3006-A3-robust-regression-and-housing-prediction/README.md)
 
 ### Study Notes and Reference Materials
 
-Directory: [04-study-notes-and-reference-materials/](04-study-notes-and-reference-materials/)
+Directory: [STAT3006-study-notes-and-reference-materials/](STAT3006-study-notes-and-reference-materials/)
 
 This private directory retains personal notes, worksheets, LaTeX revision
 materials, and supporting files used during the course.

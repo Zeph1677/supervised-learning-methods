@@ -11,7 +11,7 @@ This repository contains the code and report files for UQ STAT3006 (Statistical 
 ## Directory Structure
 
 ```text
-STAT3006-A1/
+STAT3006-A1-knn-cross-validation-and-decision-trees/
 ├─ assign01.txt                      # Assignment description (text)
 ├─ assign01.pdf                      # Assignment description (PDF)
 ├─ Code/

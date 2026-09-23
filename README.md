@@ -1,4 +1,4 @@
-# Applied Statistical Learning Projects
+# Supervised Learning Methods
 
 This private portfolio archive collects reproducible statistical-learning
 projects completed at The University of Queensland in Semester 1, 2026. The
@@ -66,6 +66,6 @@ materials, and supporting files used during the course.
 
 ## About
 
-STAT3006 Statistical Learning projects. Includes A1 (k-NN, cross-validation,
-and decision trees), A2 (logistic regression and fraud detection), and A3
-(robust regression and housing prediction).
+Supervised learning coursework for STAT3006. Includes A1 (k-NN,
+cross-validation, and decision trees), A2 (logistic regression and fraud
+detection), and A3 (robust regression and housing prediction).
